@@ -34,7 +34,7 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
   // Estas las escriben los componentes y renderizar() en cada caso, con un valor de reserva en la hoja si pueden faltar.
   const escritas = ["columnas", "tamano", "linea", "alineacion", "guiones", "peso", "inclinacion", "peso-titular",
     "ancho", "recorte", "encuadre", "grosor",
-    "letras", "total", "valores", "minimo", "parte"];
+    "letras", "total", "valores", "minimo", "parte", "hoja"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);
   for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);

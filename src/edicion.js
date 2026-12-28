@@ -3,8 +3,8 @@
 import { leerPaleta } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
-import { ESTILOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
+import { letrasDe, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { ESTILOS, plantillaDe, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
 
@@ -15,12 +15,6 @@ const PLANTILLAS = {
 
 /** Fichas de las plantillas disponibles, con sus distribuciones y zonas. */
 export const fichas = Object.values(PLANTILLAS).map(({ ficha }) => ficha);
-
-/** Nombre de la plantilla de una edición. Si no se indica o no existe, se deduce de sus campos. */
-export function plantillaDe(edicion) {
-  if (Object.keys(PLANTILLAS).includes(edicion?.plantilla)) return edicion.plantilla;
-  return Array.isArray(edicion?.secciones) && falta(edicion.bloques) ? "secciones" : "clasica";
-}
 
 const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
 const conocida = (valor, opciones) => (opciones.includes(valor) ? valor : opciones[0]);
@@ -101,7 +95,8 @@ function dibujarSecciones(edicion) {
           ...variablesColor({ fondo }, paleta),
         }),
       fondo: (color) => escribirEstilo(variablesColor({ fondo: color }, paleta)),
-      bloque: (bloque, aspecto) => dibujarBloque(bloque, aspecto, false, variablesBloque(bloque, paleta, edicion.fuentes)),
+      bloque: (bloque, aspecto) =>
+        dibujarBloque(bloque, aspecto, false, { ...variablesBloque(bloque, paleta, edicion.fuentes), ...letrasDe(bloque) }),
     }
   );
   return { atributos: escribirEstilo(variablesPagina(edicion.fuentes, paleta)), cuerpo };

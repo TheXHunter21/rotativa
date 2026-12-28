@@ -54,6 +54,17 @@ export function variablesCabecera(aspecto, paleta) {
   };
 }
 
+/** Campos con letra grande, donde una palabra larga podría no caber en su columna. */
+const GRANDES = { titular: "titulo", articulo: "titulo", grafica: "titulo", palabra: "palabra", cifra: "valor", cita: "texto" };
+
+/** Letras de la palabra más larga del texto grande de un bloque, para ajustarla al imprimir. */
+export function letrasDe({ tipo, datos }) {
+  const texto = typeof tipo === "string" && Object.hasOwn(GRANDES, tipo) && esObjeto(datos) ? datos[GRANDES[tipo]] : null;
+  if (typeof texto !== "string") return {};
+  const letras = texto.split(/\s+/).reduce((maximo, palabra) => Math.max(maximo, palabra.length), 0);
+  return letras > 0 ? { letras } : {};
+}
+
 /** Variables del estilo de un bloque. Recibe las fuentes de la edición por si el bloque no elige la suya. */
 export function variablesBloque({ tipo, estilo }, paleta, fuentes) {
   if (!esObjeto(estilo)) return {};

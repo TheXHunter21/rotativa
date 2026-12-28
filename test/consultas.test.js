@@ -1,0 +1,114 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { avisos, fuentesDe, validar } from "../src/rotativa.js";
+
+const demo = JSON.parse(readFileSync(new URL("../demo/edicion.json", import.meta.url)));
+const bloque = (tipo, datos, estilo) => ({ id: "b", tipo, datos, ...(estilo ? { estilo } : {}) });
+const breve = (estilo, texto = "Texto.") => bloque("breve", { titulo: "T", texto }, estilo);
+const edicion = (contenido, seccion, cambios) => ({
+  version: 1,
+  plantilla: "secciones",
+  colores: { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" },
+  secciones: [{ id: "s", columnas: [12], contenido: [contenido], ...seccion }],
+  ...cambios,
+});
+const tipos = (...datos) => avisos(edicion(...datos)).map(({ id, tipo }) => `${id} ${tipo}`);
+
+test("una edición bien terminada no tiene avisos", () => {
+  assert.deepEqual(avisos(edicion([breve()], {}, { cabecera: { nombre: "N" }, pie: { texto: "P" } })), []);
+});
+
+test("avisa de un color que se lee mal sobre el fondo que tiene detrás", () => {
+  const [aviso] = avisos(edicion([breve({ color: "secundario" })]));
+  assert.deepEqual(aviso, {
+    id: "b",
+    tipo: "contraste",
+    mensaje: "El texto se lee mal sobre su fondo: tiene un contraste de 1,2:1 y necesita 4,5:1.",
+  });
+  assert.deepEqual(tipos([breve({ color: "secundario" })], { fondo: "principal" }), []);
+  assert.deepEqual(tipos([breve({ color: "principal" })], { fondo: "principal" }), ["b contraste"]);
+  assert.deepEqual(tipos([breve({ color: "principal" })], { fondo: "secundario", fondosColumnas: ["principal"] }), ["b contraste"]);
+  assert.deepEqual(tipos([breve({ color: "principal", fondo: "principal" })]), []);
+  const codigo = (estilo) => tipos([bloque("codigo", { codigo: "a" }, estilo)]);
+  assert.deepEqual(codigo({ color: "principal", fondo: "principal" }), ["b contraste"]);
+  assert.deepEqual(codigo({ fondo: "principal" }), []);
+});
+
+test("la letra grande necesita menos contraste", () => {
+  const con = (tamano) => tipos([bloque("titular", { titulo: "T" }, { color: "#888888", tamano })]);
+  assert.deepEqual(con(24), []);
+  assert.deepEqual(con(20), ["b contraste"]);
+  assert.deepEqual(con(undefined), ["b contraste"]);
+});
+
+test("avisa de los colores de la cabecera y del pie", () => {
+  const partes = { cabecera: { nombre: "N", aspecto: { color: "papel" } }, pie: { texto: "P", fondo: "tinta", color: "tinta" } };
+  assert.deepEqual(tipos([breve()], {}, partes), ["cabecera contraste", "pie contraste"]);
+});
+
+test("avisa de las imágenes sin poner o sin descripción", () => {
+  assert.deepEqual(avisos(edicion([bloque("foto", { alternativo: "Un faro" })])), [
+    { id: "b", tipo: "imagen", mensaje: "La imagen está sin poner." },
+  ]);
+  assert.deepEqual(tipos([bloque("foto", { imagen: "a.png", alternativo: " " })]), ["b imagen"]);
+  assert.deepEqual(tipos([bloque("foto", { imagen: "a.png", alternativo: "Un faro" })]), []);
+  assert.deepEqual(tipos([bloque("articulo", { titulo: "T", parrafos: ["P"], foto: {} })]), ["b imagen", "b imagen"]);
+  assert.deepEqual(tipos([breve()], {}, { cabecera: { nombre: "N", logos: [{ imagen: "a.png" }] } }), ["cabecera imagen"]);
+});
+
+test("avisa de los textos entre corchetes sin completar, pero no de los enlaces", () => {
+  const huecos = (texto) => avisos(edicion([breve(undefined, texto)])).map(({ mensaje }) => mensaje);
+  assert.deepEqual(huecos("Por [tu nombre]."), ["Falta completar [tu nombre]."]);
+  assert.deepEqual(huecos("[a] [b] [a] [c] [d]"), ["Falta completar [a], [b], [c] y 1 más."]);
+  assert.deepEqual(huecos("[tu nombre](pendiente)"), ["Falta completar [tu nombre]."]);
+  for (const texto of ["[web](https://a.es/x_(y))", "[yo](mailto:a@b.es)", "[1]", "[0, 1]", "[]", "[sin cerrar", "[…]"]) {
+    assert.deepEqual(huecos(texto), [], texto);
+  }
+  assert.deepEqual(tipos([bloque("codigo", { codigo: "a[i] = b[j]" })]), []);
+  assert.deepEqual(tipos([bloque("formula", { piezas: [{ pieza: "texto", texto: "[a, b]" }] })]), []);
+  assert.deepEqual(tipos([bloque("tabla", { filas: [["A"], ["[dato]"]] })]), ["b hueco"]);
+});
+
+test("avisa de las secciones sin bloques", () => {
+  assert.deepEqual(avisos(edicion([])), [{ id: "s", tipo: "vacia", mensaje: "Esta sección no tiene ningún bloque." }]);
+  assert.deepEqual(tipos([], { columnas: [6, 6], contenido: [[], [breve()]] }), []);
+});
+
+test("avisos sirve también para la plantilla clasica y no se mezcla con validar", () => {
+  const clasica = { version: 1, cabecera: { nombre: "[Nombre]" }, bloques: [{ ...bloque("foto", { alternativo: "Un faro" }), zona: "principal" }] };
+  assert.deepEqual(validar(clasica), []);
+  assert.deepEqual(avisos(clasica).map(({ id, tipo }) => `${id} ${tipo}`), ["cabecera hueco", "b imagen"]);
+});
+
+test("avisos y fuentesDe aguantan una edición mal escrita o enorme", { timeout: 20000 }, () => {
+  for (const rara of [undefined, null, "x", 5, [], {}, { secciones: "x" }, { secciones: [null, {}, { contenido: 5 }, { contenido: [5, [6]] }] }]) {
+    assert.ok(Array.isArray(avisos(rara)));
+    assert.ok(Array.isArray(fuentesDe(rara)));
+  }
+  assert.equal(avisos({ secciones: [{ id: { a: 1 }, contenido: [] }] })[0].id, null);
+  let hondo = "[hueco]";
+  for (let i = 0; i < 50000; i++) hondo = [hondo];
+  assert.equal(avisos(edicion([bloque("breve", { titulo: hondo })])).length, 1);
+  const inicio = performance.now();
+  for (const trozo of ["[", "[a", "[a](", "[a](https://a.es", "]", "[a]"]) avisos(edicion([breve(undefined, trozo.repeat(200000))]));
+  assert.ok(performance.now() - inicio < 10000);
+});
+
+test("fuentesDe devuelve solo las fuentes que se usan, sin repetir", () => {
+  const nombres = (datos) => fuentesDe(datos).map((direccion) => /family=([^:&]+)/.exec(direccion)[1]);
+  assert.deepEqual(nombres(edicion([breve()])), ["Old+Standard+TT", "Source+Serif+4"]);
+  const completa = edicion([breve({ fuente: "bodoni" }), breve({ fuente: "stix" }), bloque("formula", { piezas: [] })], {}, {
+    fuentes: { titulos: "stix", textos: "stix" },
+    cabecera: { nombre: "N", aspecto: { fuente: "gotica" } },
+  });
+  assert.deepEqual(nombres(completa), ["STIX+Two+Text", "UnifrakturMaguntia", "Bodoni+Moda", "STIX+Two+Math"]);
+  for (const direccion of fuentesDe(completa)) assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,@.;&=]+&display=swap$/);
+  assert.deepEqual(nombres(edicion([breve({ fuente: "https://x.es/a.css" })], {}, { fuentes: { titulos: "constructor" } })), ["Old+Standard+TT", "Source+Serif+4"]);
+});
+
+test("fuentesDe incluye las del tema en la plantilla clasica", () => {
+  const familias = (rotulo) => fuentesDe({ ...demo, estilo: { rotulo } }).join(" ");
+  assert.match(familias("gotica"), /Unifraktur.*Old\+Standard.*Source\+Serif.*Archivo\+Narrow/);
+  assert.doesNotMatch(familias("moderna"), /Unifraktur/);
+});

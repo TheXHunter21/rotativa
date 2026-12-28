@@ -26,6 +26,7 @@ import {
   TAMANOS,
   TIPOS_FILETE,
 } from "./componentes.js";
+import { falta } from "./datos.js";
 import { FUENTES } from "./fuentes.js";
 
 export const VERSION = 1;
@@ -279,3 +280,9 @@ export const EDICIONES = {
     pie: objeto(PIE),
   }),
 };
+
+/** Nombre de la plantilla de una edición. Si no se indica o no existe, se deduce de sus campos. */
+export function plantillaDe(edicion) {
+  if (Object.keys(EDICIONES).includes(edicion?.plantilla)) return edicion.plantilla;
+  return Array.isArray(edicion?.secciones) && falta(edicion.bloques) ? "secciones" : "clasica";
+}

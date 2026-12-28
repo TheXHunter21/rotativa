@@ -22,6 +22,7 @@ export {
   texto,
   titular,
 } from "./componentes.js";
+export { avisos, fuentesDe } from "./consultas.js";
 export { ErrorRotativa } from "./datos.js";
 export { fichas, renderizar } from "./edicion.js";
 export { montar } from "./montar.js";

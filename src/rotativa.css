@@ -1230,6 +1230,7 @@
 .rt-secciones {
   --rt-reduccion: 0.42;
   --rt-paso: var(--rt-unidad);
+  --rt-minimo: 0px;
   --rt-tamano-pie: calc(15 * var(--rt-paso));
   box-sizing: border-box;
   max-width: var(--rt-ancho-secciones);
@@ -1377,7 +1378,7 @@
 .rt-secciones .rt-grafica__titulo,
 .rt-secciones .rt-referencias,
 .rt-secciones .rt-articulo__cuerpo {
-  font-size: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
+  font-size: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
 
 .rt-secciones .rt-titular {
@@ -1447,7 +1448,7 @@
 .rt-secciones .rt-tabla,
 .rt-secciones .rt-formula,
 .rt-secciones .rt-codigo {
-  --rt-letra: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
+  --rt-letra: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
 
 .rt-secciones .rt-formula__texto,
@@ -1606,6 +1607,18 @@
 
 /* Impresión: los títulos no se separan de su contenido y las piezas pequeñas no se parten.
    El titular principal sí puede separarse de su foto: si no, dejaría la primera hoja casi vacía. */
+@page rt-secciones {
+  size: A4 portrait;
+  margin: 12mm 0 14mm;
+  background: var(--rt-hoja, white);
+
+  @bottom-center {
+    content: counter(page);
+    color: var(--rt-numero-hoja);
+    font: 9pt var(--rt-fuente-datos);
+  }
+}
+
 @media print {
   .rt-titular--2,
   .rt-titular--3,
@@ -1750,5 +1763,93 @@
   /* La letra sobresale un poco por arriba: sin este hueco, la punta saldría en la hoja anterior. */
   .rt-articulo__parrafo--capital {
     padding-top: var(--rt-espacio-s);
+  }
+
+  /* Plantilla secciones: una hoja A4 sin márgenes laterales, para que los fondos lleguen al borde. La letra
+     baja al 80 %, como la hoja respecto a la pantalla, pero nunca de 9 puntos. */
+  .rt-secciones {
+    --rt-paso: calc(0.8 * var(--rt-unidad));
+    --rt-minimo: 9pt;
+    --rt-tamano-datos: 9pt;
+    --rt-tamano-pie: 9pt;
+    --rt-tamano-texto-menor: max(9pt, 15 * var(--rt-paso));
+    --rt-tamano-texto: max(9pt, 16 * var(--rt-paso));
+    --rt-tamano-ejemplo: max(9pt, 16 * var(--rt-paso));
+    --rt-tamano-subtitulo-3: max(9pt, 17 * var(--rt-paso));
+    --rt-tamano-capital: calc(76 * var(--rt-paso));
+    page: rt-secciones;
+    background: var(--rt-papel);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    orphans: 3;
+    widows: 3;
+  }
+
+  /* Para la última hoja, si la página no define --rt-hoja: conserva el color del papel hasta el margen. */
+  .rt-secciones::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: var(--rt-papel);
+  }
+
+  /* Una sección corta pasa entera a la hoja siguiente. Una larga se parte, y repite su aire en cada hoja. */
+  .rt-parte,
+  .rt-seccion:not(.rt-seccion--larga) {
+    break-inside: avoid;
+  }
+
+  .rt-seccion--larga,
+  .rt-seccion--larga > .rt-seccion__columna,
+  .rt-codigo__marco {
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+
+  .rt-parte--cabecera,
+  .rt-secciones .rt-titular {
+    break-after: avoid;
+  }
+
+  .rt-parte--pie {
+    break-before: avoid;
+  }
+
+  /* Sin caja propia: si no, Chrome no busca un corte mejor dentro de ella y el pie se queda solo en su hoja. */
+  .rt-secciones__cuerpo {
+    display: contents;
+  }
+
+  /* Una palabra que no cabe reduce la letra, hasta menos de un tercio, antes de partirse. */
+  .rt-seccion__columna {
+    container-type: inline-size;
+  }
+
+  .rt-secciones :is(.rt-titular__titulo, .rt-palabra__termino, .rt-cifra__valor, .rt-cita__texto, .rt-grafica__titulo) {
+    --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
+    font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * 0.62), var(--rt-elegido));
+  }
+
+  .rt-secciones .rt-palabra {
+    --rt-marco: 40px;
+  }
+
+  .rt-secciones :is(.rt-foto__imagen, .rt-foto__hueco) {
+    max-height: 13cm;
+  }
+}
+
+/* Reglas con :has(), aparte por si el navegador no lo conoce. */
+@media print {
+  /* El fondo de @page solo se imprime sin marcar «Gráficos de fondo» si lo pide la raíz. */
+  :root:has(.rt-secciones) {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Una sección que solo tiene un título va con la siguiente. */
+  .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete))) {
+    break-after: avoid;
   }
 }

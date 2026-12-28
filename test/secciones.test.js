@@ -75,12 +75,12 @@ test("el estilo de un bloque se escribe en variables", () => {
   const titular = (estilo) => conEstilo("titular", { titulo: "T" }, estilo);
   assert.deepEqual(titular({ tamano: 58, alineacion: "centro", negrita: false, cursiva: true }), [
     "rt-bloque",
-    "--rt-tamano:58;--rt-alineacion:center;--rt-peso:400;--rt-inclinacion:italic",
+    "--rt-tamano:58;--rt-alineacion:center;--rt-peso:400;--rt-inclinacion:italic;--rt-letras:1",
   ]);
-  assert.match(titular({ alineacion: "justificado" })[1], /^--rt-alineacion:justify;--rt-guiones:auto$/);
+  assert.match(titular({ alineacion: "justificado" })[1], /^--rt-alineacion:justify;--rt-guiones:auto;--rt-letras:1$/);
   assert.match(titular({ fuente: "bodoni" })[1], /--rt-fuente-titular:&quot;Bodoni Moda&quot;.*--rt-peso-titular:600/);
   for (const estilo of [undefined, null, {}, "x", { tamano: 200, color: "red", fuente: "Arial", fondo: "principal" }]) {
-    assert.deepEqual(titular(estilo), ["rt-bloque", undefined]);
+    assert.deepEqual(titular(estilo), ["rt-bloque", "--rt-letras:1"]);
   }
   const recuadro = conEstilo("recuadro", { titulo: "T", contenido: [{ texto: "x" }] }, { fondo: "principal" });
   assert.equal(recuadro[0], "rt-bloque rt-bloque--fondo");
@@ -122,4 +122,21 @@ test("cada fuente tiene familia con alternativas, peso y dirección de Google Fo
     assert.ok([400, 600, 700, 800].includes(peso), nombre);
     assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,;@.]+(&family=[\w+:,;@.]+)?&display=swap$/, nombre);
   }
+});
+
+test("solo una sección larga puede partirse entre dos hojas", () => {
+  const larga = (bloque, columnas = [12]) => /rt-seccion--larga/.test(renderizar(edicion([seccion({ columnas, contenido: [[{ id: "a", ...bloque }]] })])));
+  const texto = (letras) => ({ tipo: "texto", datos: { texto: "a ".repeat(letras / 2) } });
+  const tabla = (filas) => ({ tipo: "tabla", datos: { filas: Array(filas).fill(["a", "b"]) } });
+  assert.deepEqual([texto(600), texto(6000), tabla(4), tabla(40)].map((bloque) => larga(bloque)), [false, true, false, true]);
+  assert.equal(larga(texto(1200)), false);
+  assert.equal(larga(texto(1200), [3, 9]), true);
+  assert.equal(larga({ tipo: "codigo", datos: { codigo: "a\n".repeat(40) } }), true);
+  assert.equal(larga({ tipo: "foto", datos: { alternativo: "A", imagen: `data:image/png;base64,${"A".repeat(90000)}` } }), false);
+});
+
+test("un bloque de letra grande dice cuántas letras tiene su palabra más larga", () => {
+  const html = renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo: "palabra", datos: { palabra: "bonjour à tous", significado: "hola" } }, breve("b")]] })]));
+  assert.match(html, /data-rt-bloque="a" style="--rt-letras:7"/);
+  assert.match(html, /data-rt-bloque="b">/);
 });

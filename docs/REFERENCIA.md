@@ -84,7 +84,7 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fuente` | una de la lista de `fuentes` |
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
-| `fondo` | un color. Solo en `recuadro` |
+| `fondo` | un color. Solo en `recuadro` y `codigo` |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -281,8 +281,44 @@ Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en
 | `montar(selector, html)` | Coloca el HTML en un elemento de la página y devuelve ese elemento |
 | `validar(edicion)` | Devuelve la lista de errores, vacía si todo está bien |
 | `importar(texto)` | Lee el texto de una IA y devuelve `{ edicion, errores }` |
+| `avisos(edicion)` | Devuelve una lista de `{ id, tipo, mensaje }` con lo que no es un error, pero conviene revisar |
+| `fuentesDe(edicion)` | Devuelve las direcciones de Google Fonts que necesita la edición |
 | `fichas` | Lista con el nombre, las distribuciones y las zonas de cada plantilla |
 | `ErrorRotativa` | Clase de los errores por datos mal escritos |
+
+**`avisos`** mira cuatro cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"` o `"pie"`:
+
+| `tipo` | Qué avisa |
+|---|---|
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más |
+| `imagen` | una imagen o un logotipo sin poner o sin descripción |
+| `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
+| `vacia` | una sección sin bloques |
+
+**`fuentesDe`** no carga nada. Para enlazar las fuentes de una edición:
+
+```js
+for (const direccion of fuentesDe(edicion)) {
+  const enlace = document.createElement("link");
+  enlace.rel = "stylesheet";
+  enlace.href = direccion;
+  document.head.append(enlace);
+}
+```
+
+## Imprimir y guardar en PDF
+
+La plantilla `secciones` se imprime en A4 vertical, con las columnas en su sitio, los fondos de color hasta el borde y el número de página. No hay que cambiar nada en el diálogo de impresión.
+
+- La letra baja al 80 % para que quepa lo mismo que en pantalla, pero nunca de 9 puntos. Los exponentes y subíndices de una fórmula sí son menores.
+- Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
+- El número de página y el color del papel en los márgenes de la hoja solo salen, por ahora, en Chrome y Edge.
+
+`montar` guarda el color del papel en la variable `--rt-hoja` de la raíz, que es de donde lo lee la hoja. Si colocas el HTML por tu cuenta, defínela tú:
+
+```js
+document.documentElement.style.setProperty("--rt-hoja", edicion.colores.papel);
+```
 
 ## Cambiar colores y fuentes
 

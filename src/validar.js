@@ -15,8 +15,18 @@ import {
   mostrar,
   recortar,
 } from "./datos.js";
-import { fichas, plantillaDe } from "./edicion.js";
-import { BLOQUES, camposDePieza, EDICIONES, estiloDe, MAX_COLUMNAS_SECCION, SECCION, TIPOS_BLOQUE, TOTAL_COLUMNAS } from "./formato.js";
+import { fichas } from "./edicion.js";
+import {
+  BLOQUES,
+  camposDePieza,
+  EDICIONES,
+  estiloDe,
+  MAX_COLUMNAS_SECCION,
+  plantillaDe,
+  SECCION,
+  TIPOS_BLOQUE,
+  TOTAL_COLUMNAS,
+} from "./formato.js";
 import { MAX_NIVELES, PIEZAS } from "./formulas.js";
 import { AYUDA_ENLACE, esEnlaceAdmitido } from "./marcas.js";
 

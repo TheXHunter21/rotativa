@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { BLOQUES, CABECERA, ENCABEZADO, estiloDe, PIE, SECCION, TITULOS_ZONA } from "../src/formato.js";
-import { importar, renderizar, validar } from "../src/rotativa.js";
+import { avisos, fuentesDe, importar, renderizar, validar } from "../src/rotativa.js";
 
 const ATAQUES = [
   "<script>alert(1)</script>",
@@ -90,6 +90,8 @@ const seccionesCon = (texto) => ({
 const sinForma = (html) =>
   html
     .replace(/ rt-grafica--(tumbada|vertical)| class="rt-tabla__larga"/g, "")
+    .replace(/;?--rt-letras:\d+(?=[";])| rt-seccion--larga/g, "")
+    .replace(/ style=""/g, "")
     .replace(/ style="--rt-(letras|total):[\d.]+"/g, "")
     .replace(/(class="rt-caja") tabindex="0" role="region" aria-label="[^"]*"/g, "$1");
 
@@ -135,6 +137,7 @@ test("ningún valor inesperado detiene la librería ni entra en el HTML, esté d
         let html;
         assert.doesNotThrow(() => { html = renderizar(rota); }, donde);
         assert.doesNotThrow(() => validar(rota), donde);
+        assert.doesNotThrow(() => [avisos(rota), fuentesDe(rota)], donde);
         assert.doesNotMatch(html, /<(script|iframe|style|img src=x|svg\/)|undefined|\[object/, donde);
       }
     }

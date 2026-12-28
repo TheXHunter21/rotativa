@@ -77,6 +77,17 @@ export function buscarFuente(nombre) {
 /** Fuente de las fórmulas: sin una fuente matemática, el navegador no dibuja las raíces. */
 export const DIRECCION_FORMULAS = google("STIX+Two+Math");
 
+/** Direcciones de las fuentes del tema en la plantilla clasica, según el rótulo que elige la edición. */
+export function direccionesClasica(rotulo) {
+  const { "old-standard": titulos, "source-serif": textos, gotica } = FUENTES;
+  return [
+    ...(["clasica", "moderna"].includes(rotulo) ? [] : [gotica.direccion]),
+    titulos.direccion,
+    textos.direccion,
+    google("Archivo+Narrow:wght@400..700"),
+  ];
+}
+
 /** Familia para texto corrido, negrita y cursiva. */
 export const familiaDeTexto = ({ familia, deTexto }) => deTexto ?? familia;
 

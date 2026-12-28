@@ -70,6 +70,9 @@
   --rt-seccion-hueco-ancho: 36px;
   --rt-alto-logos: 52;
 
+  /* Número de página al imprimir: un gris que se lee sobre papel claro y oscuro */
+  --rt-numero-hoja: #767676;
+
   /* Filetes */
   --rt-filete-fino: 1px;
   --rt-filete-medio: 3px;
