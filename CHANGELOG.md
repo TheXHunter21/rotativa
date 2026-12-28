@@ -6,6 +6,7 @@
 - Componentes `encabezado` y `pie`.
 - Bloques `texto`, `lista` y `cifra`. Los dos primeros admiten negrita, cursiva y enlaces.
 - Bloques `tabla`, con marcas en las celdas, y `grafica`, de barras o de línea.
+- Bloques `formula`, en MathML y sin nada externo, `codigo` y `referencias`, que ordena y da formato a la bibliografía.
 - `foto` admite `ancho`, `recorte`, `encuadre` y `rodeada`; `filete`, `grosor`.
 
 ## 0.1.0

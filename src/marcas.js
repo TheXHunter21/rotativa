@@ -11,6 +11,8 @@ export function esEnlaceAdmitido(url) {
   return /^(https?:\/\/|mailto:)[^\u0000-\u0020]+$/i.test(url);
 }
 
+export const AYUDA_ENLACE = "Usa una que empiece por https://, http:// o mailto:.";
+
 const ETIQUETAS = { 1: "em", 2: "strong" };
 
 /**

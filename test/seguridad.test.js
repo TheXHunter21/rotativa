@@ -40,6 +40,12 @@ const EJEMPLOS = {
   opcion: ({ opciones }) => opciones[0],
   numero: ({ limites }) => limites.min,
   punto: () => [50, 20],
+  enlace: (_campo, texto) => `https://ejemplo.es/${texto.replace(/\s/g, "")}`,
+  // El texto de una fórmula se divide en signos: sus ataques están en test/formula.test.js.
+  piezas: () => [
+    { pieza: "raiz", dentro: [{ pieza: "texto", texto: "x^2" }], indice: [{ pieza: "texto", texto: "3" }] },
+    { pieza: "matriz", filas: [[[{ pieza: "texto", texto: "a" }], []]] },
+  ],
   cantidad: () => "1.234,5",
   filas: (_campo, texto) => [[texto, texto], [texto]],
   color: () => "principal",
@@ -111,7 +117,8 @@ test("un ataque en todos los campos a la vez solo produce texto", () => {
       // La imagen no admite caracteres de control: ese campo se comprueba en test/foto.test.js.
       const html = renderizar(JSON.parse(JSON.stringify(crear(texto)).replaceAll("\\u0000", "")));
       const limpio = escapado(texto.replaceAll("\u0000", ""));
-      assert.equal(sinForma(html.replaceAll(limpio, "MARCA")), sinForma(inofensivo), ataque);
+      const sinEspacios = limpio.replace(/\s/g, "");
+      assert.equal(sinForma(html.replaceAll(limpio, "MARCA").replaceAll(sinEspacios, "MARCA")), sinForma(inofensivo), ataque);
     }
   }
 });

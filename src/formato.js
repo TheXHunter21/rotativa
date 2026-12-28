@@ -5,6 +5,7 @@
 // Las clases de campo están definidas en validar.js y en herramientas/esquema.js.
 
 import { COLORES } from "./colores.js";
+import { MAX_COLUMNAS_MATRIZ, MAX_NIVELES, PIEZAS } from "./formulas.js";
 import {
   ALINEACIONES,
   ALTOS_LOGO,
@@ -148,13 +149,51 @@ export const BLOQUES = {
     titulo: texto,
     nota: con("Aquí se dice la unidad", texto),
   },
+  formula: {
+    piezas: con(`Partes de la fórmula, con ${MAX_NIVELES} niveles como máximo`, { clase: "piezas", nivel: 1, obligatorio: true }),
+    texto: con("Explicación", texto),
+  },
+  codigo: {
+    codigo: con("Se respetan los espacios y los saltos de línea", obligatorio(texto)),
+    lenguaje: con("Rótulo, por ejemplo Java", texto),
+    texto: con("Explicación", texto),
+  },
+  referencias: {
+    lista: obligatorio(
+      objetos({
+        autor: con("Apellido, Inicial", texto),
+        anio: texto,
+        titulo: obligatorio(texto),
+        editorial: con("Editorial, revista o web", texto),
+        enlace: con("https://, http:// o mailto:", { clase: "enlace" }),
+      })
+    ),
+    titulo: texto,
+  },
   cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
 };
+
+/** Campos de una pieza de fórmula que está en un nivel. Sus huecos son del nivel siguiente. */
+export function camposDePieza(tipo, nivel) {
+  const claseDe = {
+    texto: texto,
+    matriz: { clase: "matriz", maxColumnas: MAX_COLUMNAS_MATRIZ, nivel: nivel + 1 },
+  };
+  return {
+    pieza: obligatorio(opcion(Object.keys(PIEZAS))),
+    ...Object.fromEntries(
+      Object.entries(PIEZAS[tipo]).map(([hueco, necesario]) => [
+        hueco,
+        { ...(claseDe[tipo] ?? { clase: "piezas", nivel: nivel + 1 }), ...(necesario ? { obligatorio: true } : {}) },
+      ])
+    ),
+  };
+}
 
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
 
 /** Tipos de bloque que pueden llevar un color de fondo propio. */
-const CON_FONDO = ["recuadro"];
+const CON_FONDO = ["recuadro", "codigo"];
 
 const FUENTE = opcion(Object.keys(FUENTES));
 const ALINEACION = opcion(Object.keys(ALINEACIONES));

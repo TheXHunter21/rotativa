@@ -8,6 +8,7 @@ import { CANTIDAD, INVISIBLES, MAX_CANTIDAD } from "../src/datos.js";
 import { fichas } from "../src/edicion.js";
 import {
   BLOQUES,
+  camposDePieza,
   EDICIONES,
   estiloDe,
   MAX_COLUMNAS_SECCION,
@@ -15,10 +16,13 @@ import {
   TIPOS_BLOQUE,
   TOTAL_COLUMNAS,
 } from "../src/formato.js";
+import { MAX_NIVELES, PIEZAS } from "../src/formulas.js";
 
 const VACIOS = ["", null];
 const ref = (nombre) => ({ $ref: `#/$defs/${nombre}` });
 const oVacio = (regla) => ({ anyOf: [ref("vacio"), regla] });
+/** Una lista de piezas. Pasado el último nivel solo puede estar vacía. */
+const refPiezas = (nivel) => (nivel > MAX_NIVELES ? { type: "array", maxItems: 0 } : ref(`piezas${nivel}`));
 const opcional = (opciones) => ({ enum: [...opciones, ...VACIOS] });
 
 /** Regla de JSON Schema de cada clase de campo. Deben ser las mismas clases que en validar.js. */
@@ -46,6 +50,13 @@ const CLASES = {
     type: "array",
     items: { type: "array", maxItems: maxColumnas, items: ref("textoOpcional") },
     contains: { contains: ref("textoObligatorio") },
+  }),
+  enlace: () => oVacio(ref("enlace")),
+  piezas: ({ nivel, obligatorio }) => (obligatorio ? { ...refPiezas(nivel), minItems: 1 } : oVacio(refPiezas(nivel))),
+  matriz: ({ nivel, maxColumnas }) => ({
+    type: "array",
+    minItems: 1,
+    items: { type: "array", minItems: 1, maxItems: maxColumnas, items: oVacio(refPiezas(nivel)) },
   }),
   punto: ({ limites }) =>
     oVacio({
@@ -88,6 +99,20 @@ function reglaObjeto(campos) {
     ...(obligatorios.length > 0 ? { required: obligatorios } : {}),
     additionalProperties: false,
     properties: Object.fromEntries(Object.entries(campos).map(([nombre, campo]) => [nombre, reglaCampo(campo)])),
+  };
+}
+
+/** Piezas de una fórmula en un nivel. Hay una regla por nivel, para limitar cuántos se encajan. */
+function reglaPiezas(nivel) {
+  const tipos = Object.keys(PIEZAS);
+  return {
+    type: "array",
+    items: {
+      type: "object",
+      required: ["pieza"],
+      properties: { pieza: { enum: tipos } },
+      allOf: tipos.map((tipo) => ({ if: siEs("pieza", tipo), then: reglaObjeto(camposDePieza(tipo, nivel)) })),
+    },
   };
 }
 
@@ -181,6 +206,12 @@ export function generarEsquema() {
         { type: "string", pattern: `^\\s*(${CANTIDAD})\\s*$` },
       ],
     },
+    enlace: {
+      description: "https://, http:// o mailto:",
+      type: "string",
+      pattern: "^\\s*([Hh][Tt][Tt][Pp][Ss]?://|[Mm][Aa][Ii][Ll][Tt][Oo]:)[^\\u0000-\\u0020]+\\s*$",
+    },
+    ...Object.fromEntries(Array.from({ length: MAX_NIVELES }, (_, i) => [`piezas${i + 1}`, reglaPiezas(i + 1)])),
     imagen: {
       description: "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
       type: ["string", "null"],

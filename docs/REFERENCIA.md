@@ -88,7 +88,7 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
-`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla` y el texto en `articulo`, `breve`, `recuadro`, `texto` y `lista`.
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla`, la fórmula en `formula`, el código en `codigo` y el texto en `articulo`, `breve`, `recuadro`, `texto`, `lista` y `referencias`. `formula` no cambia de fuente, negrita ni cursiva, porque ahí significan otra cosa.
 
 Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
 
@@ -101,7 +101,7 @@ La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
 
 filete({ tipo: "adorno" });
 
@@ -132,6 +132,12 @@ lista({ puntos: ["Cuelga la tuerca", "Suéltala **sin empujar**"], forma: "numer
 tabla({ titulo: "Gases del aire", filas: [["Gas", "Porcentaje"], ["Nitrógeno", "**78 %**"], ["Oxígeno", "21 %"]] });
 
 grafica({ titulo: "Llueve el doble en mayo", datos: [{ nombre: "Abril", valor: "12,5" }, { nombre: "Mayo", valor: "25" }] });
+
+formula({ piezas: [{ pieza: "texto", texto: "E = m c^2" }], texto: "La energía de un cuerpo en reposo." });
+
+codigo({ lenguaje: "Java", codigo: "int suma = a + b;" });
+
+referencias({ titulo: "Bibliografía", lista: [{ autor: "Galilei, G.", anio: 1638, titulo: "Discorsi" }] });
 
 cifra({ valor: "2,01 s", texto: "tarda un péndulo de un metro" });
 
@@ -197,6 +203,13 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
 | | `forma` | `barras` o `linea` | `barras` |
 | | `titulo`, `nota` | textos | |
+| `formula` | `piezas` * | lista de [piezas](#piezas-de-una-fórmula) | |
+| | `texto` | texto | |
+| `codigo` | `codigo` * | texto; se respetan sus espacios y saltos de línea | |
+| | `lenguaje` | rótulo encima del código, por ejemplo `Java`. No lo colorea | |
+| | `texto` | texto | |
+| `referencias` | `lista` * | lista de `{ autor, anio, titulo, editorial, enlace }`; solo `titulo` es obligatorio. `enlace` empieza por `https://`, `http://` o `mailto:`. Se ordena por autor o, si no hay, por título | |
+| | `titulo` | texto | |
 | `cifra` | `valor` * | texto, tal como debe verse | |
 | | `texto` | texto | |
 | `rejilla` | `contenido` * | lista de HTML de otros componentes. **No se escapa** | |
@@ -228,9 +241,36 @@ En `grafica`, `valor` lleva solo el número, como texto o como número, y se ve 
 
 No se admiten negativos. La escala empieza siempre en cero.
 
-### Tablas y gráficas que no caben
+### Piezas de una fórmula
+
+`formula` genera MathML, sin nada externo. Cada pieza dice cuál es en `pieza`:
+
+| `pieza` | Campos |
+|---|---|
+| `texto` | `texto` * |
+| `fraccion` | `arriba` *, `abajo` * |
+| `raiz` | `dentro` *, `indice` |
+| `sumatorio`, `integral` | `desde`, `hasta`, `dentro` * |
+| `limite` | `cuando` *, `dentro` |
+| `matriz` | `filas` *: lista de filas de huecos, con 20 columnas como máximo |
+
+Cada campo es un **hueco**: otra lista de piezas, con 5 niveles como máximo. Solo cambian `texto`, que es un texto, y `filas`.
+
+En `texto`, `^` eleva y `_` pone subíndice. Afectan a un carácter, a un número (`x^-1`) o a un grupo entre paréntesis, que no se ven: `x^(n − 1)`. Las letras van en cursiva; los números y las funciones (`sen`, `cos`, `ln`, `lím`…), no. También se puede escribir `<=`, `>=`, `!=`, `->`, `*` y `'`.
+
+Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en medio: `texto` con `(`, una `fraccion` y `texto` con `)`.
+
+> [!IMPORTANT]
+> Las raíces y los paréntesis que crecen necesitan una fuente matemática. Windows y macOS traen una; para que se vea igual en todas partes, carga STIX Two Math:
+>
+> ```html
+> <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
+> ```
+
+### Lo que no cabe a lo ancho
 
 - Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
+- Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza sin cambiar de letra. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir.
 - Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.
 
 ### Las demás funciones

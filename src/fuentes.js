@@ -74,6 +74,9 @@ export function buscarFuente(nombre) {
   return typeof nombre === "string" && Object.hasOwn(FUENTES, nombre) ? FUENTES[nombre] : null;
 }
 
+/** Fuente de las fórmulas: sin una fuente matemática, el navegador no dibuja las raíces. */
+export const DIRECCION_FORMULAS = google("STIX+Two+Math");
+
 /** Familia para texto corrido, negrita y cursiva. */
 export const familiaDeTexto = ({ familia, deTexto }) => deTexto ?? familia;
 

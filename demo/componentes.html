@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Componentes de rotativa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=UnifrakturMaguntia&display=swap">
 <link rel="stylesheet" href="../src/temas/clasico.css">
 <link rel="stylesheet" href="../src/rotativa.css">
@@ -63,6 +64,15 @@
   <h2>grafica: barras, barras tumbadas y línea</h2>
   <div id="grafica" class="pareja"></div>
 
+  <h2>formula</h2>
+  <div id="formula" class="pareja"></div>
+
+  <h2>codigo</h2>
+  <div id="codigo"></div>
+
+  <h2>referencias: ordenadas y con sangría francesa</h2>
+  <div id="referencias"></div>
+
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
@@ -70,7 +80,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, grafica, lista, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, palabra, pie, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -257,6 +267,48 @@
       titulo: "La Luna crece en dos semanas",
       datos: [["0", 0], ["3", 10], ["6", 36], ["9", 67], ["12", 92], ["15", 100]].map(([nombre, valor]) => ({ nombre, valor })),
       nota: "Tanto por ciento iluminado, según los días que han pasado desde la luna nueva.",
+    }),
+  ]);
+
+  const t = (texto) => [{ pieza: "texto", texto }];
+  mostrar("formula", [
+    formula({
+      piezas: [
+        ...t("v ="),
+        { pieza: "raiz", dentro: [{ pieza: "fraccion", arriba: t("2GM"), abajo: t("R") }] },
+      ],
+      texto: "Velocidad para escapar de un astro de masa M y radio R.",
+    }),
+    formula({
+      piezas: [
+        { pieza: "sumatorio", desde: t("n = 1"), hasta: t("∞"), dentro: [{ pieza: "fraccion", arriba: t("1"), abajo: t("n^2") }] },
+        ...t("="),
+        { pieza: "fraccion", arriba: t("π^2"), abajo: t("6") },
+      ],
+      texto: "Problema de Basilea.",
+    }),
+    formula({
+      piezas: [...t("R ="), { pieza: "matriz", filas: [[t("cos θ"), t("−sen θ")], [t("sen θ"), t("cos θ")]] }],
+      texto: "Giro de un ángulo θ en el plano.",
+    }),
+  ]);
+
+  mostrar("codigo", [
+    codigo({
+      lenguaje: "Java",
+      codigo: "for (int dia = 1; dia <= 28; dia++) {\n    if (dia % 7 == 0) {\n        System.out.println(\"Cambia la fase: \" + dia);\n    }\n}",
+      texto: "Avisa cada siete días.",
+    }),
+  ]);
+
+  mostrar("referencias", [
+    referencias({
+      titulo: "Bibliografía",
+      lista: [
+        { autor: "Newton, I.", anio: 1687, titulo: "Philosophiæ naturalis principia mathematica" },
+        { autor: "Galilei, G.", anio: 1610, titulo: "Sidereus nuncius", enlace: "https://es.wikipedia.org/wiki/Sidereus_nuncius" },
+        { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", editorial: "Johannes Petreius" },
+      ],
     }),
   ]);
 

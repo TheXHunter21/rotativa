@@ -79,7 +79,14 @@ const DATOS = {
   cifra: { valor: "3" },
   tabla: { filas: [["A", "B"], ["1"]] },
   grafica: { datos: [{ nombre: "N", valor: "1,5" }] },
+  formula: { piezas: [{ pieza: "texto", texto: "x^2" }] },
+  codigo: { codigo: "a = 1;" },
+  referencias: { lista: [{ titulo: "T" }] },
 };
+
+const X = [{ pieza: "texto", texto: "x" }];
+const raices = (niveles) => (niveles === 1 ? X : [{ pieza: "raiz", dentro: raices(niveles - 1) }]);
+const conPiezas = (...piezas) => bloque("formula", { piezas });
 const base = (cambios) => ({ version: 1, cabecera: { nombre: "N" }, bloques: [], ...cambios });
 const bloque = (tipo, datos, cambios) =>
   base({ bloques: [{ id: "a", tipo, zona: "principal", datos: { ...DATOS[tipo], ...datos }, ...cambios }] });
@@ -142,6 +149,17 @@ const VALIDAS = {
     ["0", 0, 2.5, " 1,5 ", "1.5", "1.234,5", "1 234", "1.000.000", "007"].map((valor) =>
       [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }], forma: "linea" })])
   ),
+  "todas las piezas": conPiezas(
+    ...X, { pieza: "fraccion", arriba: X, abajo: X }, { pieza: "raiz", dentro: X, indice: X }, { pieza: "sumatorio", desde: X, hasta: X, dentro: X },
+    { pieza: "integral", dentro: X, desde: "", hasta: [] }, { pieza: "limite", cuando: X }, { pieza: "matriz", filas: [[X, X], [X], [null, []]] }
+  ),
+  "cinco niveles": bloque("formula", { piezas: raices(5) }),
+  "cinco niveles y huecos opcionales vacíos": conPiezas({ pieza: "raiz", dentro: raices(4), indice: [] }),
+  "código completo": bloque("codigo", { codigo: "  if (a < b) {\n\t}", lenguaje: "Java", texto: "" }),
+  "referencia completa": bloque("referencias", {
+    titulo: "", lista: [{ autor: "A", anio: 1999, titulo: "T", editorial: "E", enlace: " https://a.es/x?y=1 " }, { titulo: 1984, enlace: "" }],
+  }),
+  "referencia con correo": bloque("referencias", { lista: [{ titulo: "T", enlace: "mailto:a@b.es" }] }),
   "filete con grosor": bloque("filete", { tipo: "doble", grosor: 12 }),
   "texto completo": bloque("texto", { columnas: 3, capital: true }),
   "lista de números": bloque("lista", { puntos: [1984, "", null], forma: "casillas" }),
@@ -249,6 +267,30 @@ const INVALIDAS = {
   ...Object.fromEntries(
     [-1, "-1", "−1", "2 s", "5 %", "1,5,3", "1.00.000", "1e3", "Infinity", "mucho", "9".repeat(16), 1e16, true].map((valor) =>
       [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }] })])
+  ),
+  "fórmula sin piezas": bloque("formula", { piezas: [] }),
+  "fórmula en LaTeX": bloque("formula", { piezas: "\\frac{1}{2}" }),
+  "pieza que es un texto": conPiezas("x"),
+  "pieza sin tipo": conPiezas({ texto: "x" }),
+  "pieza desconocida": conPiezas({ pieza: "producto", dentro: X }),
+  "pieza con un campo de más": conPiezas({ pieza: "texto", texto: "x", dentro: X }),
+  "texto vacío en una pieza": conPiezas({ pieza: "texto", texto: " " }),
+  "fracción sin denominador": conPiezas({ pieza: "fraccion", arriba: X }),
+  "hueco obligatorio vacío": conPiezas({ pieza: "raiz", dentro: [] }),
+  "hueco que es un texto": conPiezas({ pieza: "raiz", dentro: "x" }),
+  "error en un hueco": conPiezas({ pieza: "raiz", dentro: [{ pieza: "raiz", dentro: [{ pieza: "x" }] }] }),
+  "seis niveles": bloque("formula", { piezas: raices(6) }),
+  "matriz sin filas": conPiezas({ pieza: "matriz", filas: [] }),
+  "matriz con una fila vacía": conPiezas({ pieza: "matriz", filas: [[X], []] }),
+  "matriz con textos sueltos": conPiezas({ pieza: "matriz", filas: [["1", "0"]] }),
+  "matriz de veintiuna columnas": conPiezas({ pieza: "matriz", filas: [Array(21).fill(X)] }),
+  "código vacío": bloque("codigo", { codigo: " \n " }),
+  "código en lista": bloque("codigo", { codigo: ["a"] }),
+  "referencias sin obras": bloque("referencias", { lista: [] }),
+  "referencia sin título": bloque("referencias", { lista: [{ autor: "A" }] }),
+  ...Object.fromEntries(
+    ["javascript:alert(1)", "www.a.es", "//a.es", "https://a.es/con espacio", "ftp://a.es", 5].map((enlace) =>
+      [`enlace ${enlace}`, bloque("referencias", { lista: [{ titulo: "T", enlace }] })])
   ),
   "filete sin grosor": bloque("filete", { grosor: 0 }),
   "texto vacío": bloque("texto", { texto: " \n " }),

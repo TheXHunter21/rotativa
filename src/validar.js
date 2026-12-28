@@ -16,7 +16,9 @@ import {
   recortar,
 } from "./datos.js";
 import { fichas, plantillaDe } from "./edicion.js";
-import { BLOQUES, EDICIONES, estiloDe, MAX_COLUMNAS_SECCION, SECCION, TIPOS_BLOQUE, TOTAL_COLUMNAS } from "./formato.js";
+import { BLOQUES, camposDePieza, EDICIONES, estiloDe, MAX_COLUMNAS_SECCION, SECCION, TIPOS_BLOQUE, TOTAL_COLUMNAS } from "./formato.js";
+import { MAX_NIVELES, PIEZAS } from "./formulas.js";
+import { AYUDA_ENLACE, esEnlaceAdmitido } from "./marcas.js";
 
 const usa = (opciones) => `Usa uno de estos: ${opciones.join(", ")}.`;
 const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
@@ -86,6 +88,42 @@ const CLASES = {
     if (valor.every((fila) => Array.isArray(fila) && fila.every(falta))) {
       errores.push(`${ruta}: necesita al menos una celda con texto.`);
     }
+  },
+  enlace(valor, _campo, ruta, errores) {
+    if (typeof valor !== "string" || !esEnlaceAdmitido(valor.trim())) {
+      errores.push(`${ruta}: ${mostrar(valor)} no es una dirección admitida. ${AYUDA_ENLACE}`);
+    }
+  },
+  piezas(valor, { nivel, obligatorio }, ruta, errores) {
+    if (!Array.isArray(valor)) {
+      errores.push(`${ruta}: debe ser una lista de piezas, por ejemplo [{ "pieza": "texto", "texto": "x^2" }].`);
+    } else if (valor.length === 0) {
+      if (obligatorio) errores.push(`${ruta}: necesita al menos una pieza.`);
+    } else if (nivel > MAX_NIVELES) {
+      errores.push(`${ruta}: una fórmula admite como mucho ${MAX_NIVELES} niveles de piezas dentro de piezas.`);
+    } else {
+      valor.forEach((pieza, i) => {
+        const conocida = esObjeto(pieza) && Object.keys(PIEZAS).includes(pieza.pieza);
+        // Los huecos dependen de la pieza: con una desconocida no se pueden revisar.
+        if (conocida || !esObjeto(pieza)) {
+          revisarObjeto(pieza, conocida ? camposDePieza(pieza.pieza, nivel) : {}, `${ruta}[${i}]`, errores);
+        } else if (falta(pieza.pieza)) {
+          errores.push(`${ruta}[${i}].pieza: falta y es obligatorio. ${usa(Object.keys(PIEZAS))}`);
+        } else {
+          CLASES.opcion(pieza.pieza, { opciones: Object.keys(PIEZAS) }, `${ruta}[${i}].pieza`, errores);
+        }
+      });
+    }
+  },
+  matriz(valor, { nivel, maxColumnas }, ruta, errores) {
+    if (!Array.isArray(valor) || valor.length === 0 || !valor.every((fila) => Array.isArray(fila) && fila.length > 0)) {
+      errores.push(`${ruta}: debe ser una lista de filas; cada fila, una lista de huecos, y cada hueco, una lista de piezas.`);
+      return;
+    }
+    valor.forEach((fila, i) => {
+      if (fila.length > maxColumnas) errores.push(`${ruta}[${i}]: admite como mucho ${maxColumnas} columnas.`);
+      else fila.forEach((hueco, j) => falta(hueco) || CLASES.piezas(hueco, { nivel }, `${ruta}[${i}][${j}]`, errores));
+    });
   },
   punto(valor, { limites }, ruta, errores) {
     if (!Array.isArray(valor) || valor.length !== 2 || !valor.every((n) => enLimites(n, limites))) {

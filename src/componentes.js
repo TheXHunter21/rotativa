@@ -5,6 +5,7 @@ import {
   AYUDA_FECHA,
   ErrorRotativa,
   elegir,
+  escapar,
   enLimites,
   escribirEstilo,
   esObjeto,
@@ -22,7 +23,8 @@ import {
   mostrar,
   terminar,
 } from "./datos.js";
-import { aplicarMarcas, separarParrafos } from "./marcas.js";
+import { escribirTramos } from "./formulas.js";
+import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos } from "./marcas.js";
 
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
 export const NIVELES = [1, 2, 3];
@@ -689,6 +691,130 @@ export function grafica(datos) {
     ) +
     (nota && `<p class="rt-grafica__nota">${nota}</p>`) +
     "</figure>"
+  );
+}
+
+/** Letras de una fórmula que caben, más o menos, en un móvil estrecho. */
+const FORMULA_MOVIL = 22;
+
+/**
+ * Fórmula matemática, en MathML. Las piezas están en formulas.js; ^ eleva y _ pone subíndice.
+ *
+ * @param {object} datos
+ * @param {object[]} datos.piezas por ejemplo [{ pieza: "raiz", dentro: [{ pieza: "texto", texto: "x^2 + 1" }] }]
+ * @param {string} [datos.texto] explicación
+ * @returns {string} HTML
+ */
+export function formula(datos) {
+  exigirObjeto("formula", datos);
+  const { tramos, ancho } = escribirTramos(datos.piezas);
+  const larga = ancho > FORMULA_MOVIL && tramos.length > 1;
+  const html = larga ? tramos.map((tramo) => `<mrow>${tramo}</mrow>`).join("") : tramos.join("");
+  const explicacion = leerTexto("formula", "texto", datos.texto);
+  const math = `<math class="rt-formula__math${larga ? " rt-formula__math--larga" : ""}" displaystyle="true">${html}</math>`;
+  return (
+    `<div class="rt-formula"${escribirEstilo({ total: Number(ancho.toFixed(1)) })}>` +
+    escribirCaja("Fórmula", math, ancho > FORMULA_MOVIL) +
+    (explicacion && `<p class="rt-formula__texto">${explicacion}</p>`) +
+    "</div>"
+  );
+}
+
+/** Letras de una línea de código que caben, más o menos, en un móvil estrecho. */
+const CODIGO_MOVIL = 34;
+
+/**
+ * Código de programación, con sus espacios y saltos de línea, sin colorear.
+ *
+ * @param {object} datos
+ * @param {string} datos.codigo
+ * @param {string} [datos.lenguaje] rótulo encima del código, por ejemplo "Java"
+ * @param {string} [datos.texto] explicación
+ * @returns {string} HTML
+ */
+export function codigo(datos) {
+  exigirObjeto("codigo", datos);
+  exigirTexto("codigo", "codigo", datos.codigo);
+  // Solo se quitan las líneas en blanco del principio y del final: el sangrado de la primera línea cuenta.
+  const lineas = String(datos.codigo).split(/\r\n?|\n/);
+  const primera = lineas.findIndex((linea) => linea.trim() !== "");
+  const ultima = lineas.findLastIndex((linea) => linea.trim() !== "");
+  const visibles = lineas.slice(primera, ultima + 1).map((linea) => linea.trimEnd());
+  const lenguaje = leerTexto("codigo", "lenguaje", datos.lenguaje);
+  const explicacion = leerTexto("codigo", "texto", datos.texto);
+  return (
+    '<figure class="rt-codigo"><div class="rt-codigo__marco">' +
+    (lenguaje && `<p class="rt-codigo__lenguaje">${lenguaje}</p>`) +
+    escribirCaja(
+      lenguaje ? `Código ${lenguaje}` : "Código",
+      `<pre class="rt-codigo__lineas"><code>${escapar(visibles.join("\n"))}</code></pre>`,
+      visibles.some((linea) => linea.length > CODIGO_MOVIL)
+    ) +
+    "</div>" +
+    (explicacion && `<figcaption class="rt-codigo__texto">${explicacion}</figcaption>`) +
+    "</figure>"
+  );
+}
+
+/**
+ * Clave para ordenar un texto en español sin Intl: las tildes no cuentan y la ñ va detrás de la n.
+ * Un hueco por completar, como "[Apellido]", va al final.
+ */
+function claveDeOrden(texto) {
+  const letras = texto
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/ñ/g, "n\uffff")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}\uffff]+/gu, " ")
+    .trim();
+  return texto.trim().startsWith("[") ? `\uffff${letras}` : letras;
+}
+
+/**
+ * Bibliografía: Autor (año). Título. Editorial. Enlace. Se ordena por autor o, si no hay, por título.
+ *
+ * @param {object} datos
+ * @param {{autor?: string, anio?: string|number, titulo: string, editorial?: string, enlace?: string}[]} datos.lista
+ * @param {string} [datos.titulo]
+ * @returns {string} HTML
+ */
+export function referencias(datos) {
+  exigirObjeto("referencias", datos);
+  if (falta(datos.lista) || (Array.isArray(datos.lista) && datos.lista.length === 0)) {
+    throw new ErrorRotativa("referencias: falta lista, que es obligatorio.");
+  }
+  if (!Array.isArray(datos.lista) || !datos.lista.every(esObjeto)) {
+    throw new ErrorRotativa('referencias: lista debe ser una lista, por ejemplo [{ autor: "Galilei, G.", titulo: "…" }].');
+  }
+  const obras = datos.lista.map((obra, i) => {
+    const campo = (nombre) => leerTexto("referencias", `lista[${i}].${nombre}`, obra[nombre]);
+    const [autor, anio, editorial, enlace] = ["autor", "anio", "editorial", "enlace"].map(campo);
+    const nombre = exigirTexto("referencias", `lista[${i}].titulo`, obra.titulo);
+    if (enlace && !esEnlaceAdmitido(String(obra.enlace).trim())) {
+      throw new ErrorRotativa(`referencias: lista[${i}].enlace ${mostrar(obra.enlace)} no es una dirección admitida. ${AYUDA_ENLACE}`);
+    }
+    const punto = terminar(nombre) === nombre ? "" : ".";
+    const fecha = anio && ` (${anio})`;
+    const partes = [
+      ...(autor ? [anio ? `${autor}${fecha}.` : terminar(autor), `<em>${nombre}</em>${punto}`] : [`<em>${nombre}</em>${fecha}${fecha ? "." : punto}`]),
+      ...(editorial ? [terminar(editorial)] : []),
+      ...(enlace ? [`<a class="rt-enlace" href="${enlace}">${enlace}</a>`] : []),
+    ];
+    const clave = [falta(obra.autor) ? obra.titulo : obra.autor, falta(obra.anio) ? "" : obra.anio, obra.titulo];
+    return { clave: clave.map((texto) => claveDeOrden(String(texto))), html: partes.join(" ") };
+  });
+  obras.sort(({ clave: a }, { clave: b }) => {
+    const i = a.findIndex((texto, j) => texto !== b[j]);
+    return i === -1 ? 0 : a[i] < b[i] ? -1 : 1;
+  });
+  const titulo = leerTexto("referencias", "titulo", datos.titulo);
+  return (
+    '<section class="rt-referencias">' +
+    (titulo && `<h3 class="rt-referencias__titulo">${titulo}</h3>`) +
+    `<ul class="rt-referencias__lista" role="list">${obras.map(({ html }) => `<li class="rt-referencias__obra">${html}</li>`).join("")}</ul>` +
+    "</section>"
   );
 }
 

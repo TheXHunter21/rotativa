@@ -18,6 +18,9 @@
 .rt-cifra,
 .rt-tabla,
 .rt-grafica,
+.rt-formula,
+.rt-codigo,
+.rt-referencias,
 .rt-seccion,
 .rt-secciones__cuerpo,
 .rt-clasica__cuerpo,
@@ -44,6 +47,7 @@
 .rt-palabra__rotulo,
 .rt-tabla__titulo,
 .rt-grafica__titulo,
+.rt-referencias__titulo,
 .rt-clasica__titulo {
   padding: 0;
   background: none;
@@ -389,6 +393,8 @@
   .rt-bloque > .rt-cifra,
   .rt-bloque > .rt-tabla,
   .rt-bloque > .rt-grafica,
+  .rt-bloque > .rt-formula,
+  .rt-bloque > .rt-codigo,
   .rt-bloque > .rt-filete,
   .rt-bloque > .rt-palabra,
   .rt-bloque > .rt-recuadro {
@@ -734,7 +740,7 @@
 
 .rt-caja:focus-visible {
   outline: 2px solid var(--rt-tinta);
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 
 /* tabla
@@ -999,6 +1005,101 @@
 
 .rt-grafica--valores-girados .rt-grafica__valor {
   transform: rotate(180deg);
+}
+
+/* formula */
+.rt-formula {
+  --rt-letra: calc(24 * var(--rt-unidad));
+  color: var(--rt-tinta);
+}
+
+.rt-formula > .rt-caja {
+  overflow-y: hidden;
+}
+
+.rt-formula__math {
+  padding: 0.15em 0;
+  color: inherit;
+  font: 400 var(--rt-letra) / 1.2 var(--rt-fuente-formula);
+  /* Si le falta poco para caber, reduce la letra hasta un 25 %. Si le falta más, la caja se desplaza. */
+  font-size: clamp(0.75 * var(--rt-letra), 100cqi / (var(--rt-total) * 0.56), var(--rt-letra));
+}
+
+.rt-formula__texto,
+.rt-codigo__texto {
+  margin: 10px 0 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-texto) / 1.45 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+/* codigo */
+.rt-codigo {
+  --rt-letra: calc(14 * var(--rt-unidad));
+  color: var(--rt-tinta);
+}
+
+.rt-codigo__marco {
+  padding: var(--rt-espacio-m) 14px;
+  background: var(--rt-papel-fondo);
+  border: var(--rt-filete-fino) solid var(--rt-hilo);
+}
+
+.rt-codigo__lenguaje {
+  margin: 0 0 var(--rt-espacio-s);
+  color: inherit;
+  font: 700 var(--rt-tamano-datos) / 1.3 var(--rt-fuente-datos);
+  overflow-wrap: anywhere;
+}
+
+.rt-codigo__lineas {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: 400 var(--rt-letra) / 1.5 var(--rt-fuente-codigo);
+  text-align: left;
+  white-space: pre;
+  tab-size: 4;
+}
+
+.rt-codigo__lineas > code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+/* referencias */
+.rt-referencias {
+  color: var(--rt-tinta);
+  font: 400 var(--rt-tamano-texto-menor) / 1.45 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.rt-referencias__titulo {
+  margin: 0 0 var(--rt-espacio-s);
+  color: inherit;
+  font: 700 1.2em / 1.25 var(--rt-fuente-texto);
+}
+
+.rt-referencias__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Sangría francesa: la primera línea sale hacia fuera. */
+.rt-referencias__obra {
+  margin: 0 0 0.5em;
+  padding-left: 1.6em;
+  color: inherit;
+  text-indent: -1.6em;
+}
+
+.rt-referencias__obra:last-child {
+  margin-bottom: 0;
 }
 
 /* rejilla
@@ -1274,6 +1375,7 @@
 .rt-secciones .rt-lista,
 .rt-secciones .rt-cifra__valor,
 .rt-secciones .rt-grafica__titulo,
+.rt-secciones .rt-referencias,
 .rt-secciones .rt-articulo__cuerpo {
   font-size: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
@@ -1332,7 +1434,44 @@
 
 .rt-secciones .rt-tabla {
   --rt-base: var(--rt-tamano, 16);
+}
+
+.rt-secciones .rt-formula {
+  --rt-base: var(--rt-tamano, 28);
+}
+
+.rt-secciones .rt-codigo {
+  --rt-base: var(--rt-tamano, 14.5);
+}
+
+.rt-secciones .rt-tabla,
+.rt-secciones .rt-formula,
+.rt-secciones .rt-codigo {
   --rt-letra: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
+}
+
+.rt-secciones .rt-formula__texto,
+.rt-secciones .rt-codigo__texto {
+  font-size: calc(16 * var(--rt-paso));
+  white-space: pre-line;
+}
+
+.rt-secciones .rt-codigo__lineas,
+.rt-secciones .rt-referencias {
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-referencias {
+  --rt-base: var(--rt-tamano, 15);
+}
+
+.rt-secciones .rt-codigo__marco {
+  border-color: currentColor;
+}
+
+.rt-secciones .rt-bloque--fondo > .rt-codigo > .rt-codigo__marco {
+  border-color: transparent;
 }
 
 .rt-secciones .rt-tabla__tabla {
@@ -1483,11 +1622,15 @@
   .rt-recuadro,
   .rt-palabra,
   .rt-grafica,
+  .rt-formula,
+  .rt-referencias__obra,
   .rt-tabla__tabla tr {
     break-inside: avoid;
   }
 
   .rt-tabla__titulo,
+  .rt-codigo__lenguaje,
+  .rt-referencias__titulo,
   .rt-tabla__tabla thead {
     break-after: avoid;
   }
@@ -1500,6 +1643,25 @@
 
   .rt-tabla__tabla {
     font-size: min(var(--rt-letra), max(9pt, 100cqi / (var(--rt-total) * 0.68)));
+  }
+
+  .rt-formula__math {
+    font-size: min(var(--rt-letra), max(9pt, 100cqi / (var(--rt-total) * 0.58)));
+  }
+
+  /* En papel no se puede desplazar: una fórmula ancha, dividida en tramos, sigue en la línea de abajo. */
+  .rt-formula__math--larga {
+    display: block;
+  }
+
+  .rt-formula__math--larga > mrow {
+    display: inline math;
+  }
+
+  /* Una línea de código que no cabe sigue en la de abajo. */
+  .rt-codigo__lineas {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
   }
 
   .rt-tabla__tabla :is(th, td) {
