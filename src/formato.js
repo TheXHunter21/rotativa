@@ -8,11 +8,18 @@ import { COLORES } from "./colores.js";
 import {
   ALINEACIONES,
   ALTOS_LOGO,
+  ANCHOS_FOTO,
   COLUMNAS_ARTICULO,
+  COLUMNAS_TEXTO,
   DISPOSICIONES,
+  ENCUADRE,
+  FORMAS_LISTA,
+  GROSORES_FILETE,
   GROSORES_LINEA,
   IDIOMAS,
+  LADOS_FOTO,
   NIVELES,
+  RECORTES,
   TAMANOS,
   TIPOS_FILETE,
 } from "./componentes.js";
@@ -83,7 +90,14 @@ export const BLOQUES = {
     fuentes: con("Solo los nombres, sin la palabra Fuentes", textos),
   },
   titular: { titulo: obligatorio(texto), subtitulos: textos, nivel: opcion(NIVELES) },
-  foto: FOTO,
+  // Estos cuatro son solo del bloque: la foto de un artículo ocupa siempre su ancho.
+  foto: {
+    ...FOTO,
+    ancho: con("Tanto por ciento de la columna", numero(ANCHOS_FOTO)),
+    recorte: con("Proporción a la que se recorta", opcion(RECORTES)),
+    encuadre: con("Punto [x, y] que no debe perderse al recortar", { clase: "punto", limites: ENCUADRE }),
+    rodeada: con("Lado en el que se coloca para que el texto que sigue la rodee", opcion(LADOS_FOTO)),
+  },
   cita: CITA,
   breve: {
     titulo: obligatorio(texto),
@@ -102,7 +116,17 @@ export const BLOQUES = {
     significado: obligatorio(texto),
     ejemplo: texto,
   },
-  filete: { tipo: opcion(TIPOS_FILETE) },
+  filete: { tipo: opcion(TIPOS_FILETE), grosor: numero(GROSORES_FILETE) },
+  texto: {
+    texto: con("Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos", obligatorio(texto)),
+    columnas: opcion(COLUMNAS_TEXTO),
+    capital: con("Primera letra grande", booleano),
+  },
+  lista: {
+    puntos: con("Admite las mismas marcas que texto", obligatorio(textos)),
+    forma: opcion(FORMAS_LISTA),
+  },
+  cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
 };
 
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);

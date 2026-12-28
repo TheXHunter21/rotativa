@@ -4,14 +4,17 @@ export {
   articulo,
   breve,
   cabecera,
+  cifra,
   cita,
   encabezado,
   filete,
   foto,
+  lista,
   palabra,
   pie,
   recuadro,
   rejilla,
+  texto,
   titular,
 } from "./componentes.js";
 export { ErrorRotativa } from "./datos.js";

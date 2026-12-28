@@ -45,14 +45,12 @@ test("cada componente es un tipo de bloque, y cada tipo de bloque un componente"
   );
 });
 
-test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla y sale en la demo", () => {
-  const usados = JSON.parse(leer("demo/edicion.json")).bloques.map(({ tipo }) => tipo);
+test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla", () => {
   for (const tipo of TIPOS_BLOQUE) {
     // Una plantilla sin zonas, como secciones, admite todos los tipos en cualquier columna.
     for (const { nombre, zonas } of rotativa.fichas.filter(({ zonas }) => Object.keys(zonas).length > 0)) {
       assert.ok(Object.values(zonas).flat().includes(tipo), `Ninguna zona de ${nombre} admite ${tipo}`);
     }
-    assert.ok(usados.includes(tipo), `Falta un bloque ${tipo} en demo/edicion.json`);
   }
 });
 

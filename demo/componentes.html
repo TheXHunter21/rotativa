@@ -30,7 +30,7 @@
   <h2>titular: niveles 1, 2 y 3</h2>
   <div id="titular"></div>
 
-  <h2>foto: con imagen y pendiente de imagen</h2>
+  <h2>foto: con imagen, pendiente de imagen y recortada</h2>
   <div id="foto" class="pareja"></div>
 
   <h2>cita: con autor y sin autor</h2>
@@ -48,6 +48,15 @@
   <h2>articulo: a dos columnas, con letra capital y cita</h2>
   <div id="articulo"></div>
 
+  <h2>texto: con marcas y letra capital, en dos columnas</h2>
+  <div id="texto"></div>
+
+  <h2>lista: puntos, números y casillas</h2>
+  <div id="lista" class="pareja"></div>
+
+  <h2>cifra</h2>
+  <div id="cifra" class="pareja"></div>
+
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
@@ -55,7 +64,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cita, encabezado, filete, foto, palabra, pie, recuadro, rejilla, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, lista, palabra, pie, recuadro, rejilla, texto, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -113,6 +122,14 @@
     foto({
       alternativo: "Un astronauta junto a la bandera, con el módulo lunar detrás",
       pie: "Aldrin, durante el paseo lunar",
+    }),
+    foto({
+      imagen: "img/tierra.svg",
+      alternativo: "La Tierra sobre el horizonte lunar, recortada en un cuadrado",
+      pie: "Al 60 % del ancho y recortada, con el encuadre en la Tierra",
+      ancho: 60,
+      recorte: "1:1",
+      encuadre: [65, 40],
     }),
   ]);
 
@@ -178,12 +195,36 @@
     }),
   ]);
 
+  mostrar("texto", [
+    texto({
+      texto:
+        "La Luna se aleja de la Tierra unos **3,8 centímetros al año**. Lo sabemos gracias a los *retrorreflectores* " +
+        "que dejaron allí varias misiones, y que devuelven la luz de un láser.\n\n" +
+        "La causa está en las mareas: frenan el giro de la Tierra y empujan a la Luna hacia fuera. " +
+        "Hay más datos en la [página de la NASA](https://science.nasa.gov/moon/).",
+      columnas: 2,
+      capital: true,
+    }),
+  ]);
+
+  mostrar("lista", ["puntos", "numeros", "casillas"].map((forma) =>
+    lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
+  ));
+
+  mostrar("cifra", [
+    cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
+    cifra({ valor: "27,3" }),
+  ]);
+
   const pieza = (titulo) => breve({ titulo, texto: "Cada pieza es el HTML de otro componente." });
   mostrar("rejilla", [
     rejilla({ columnas: [2, 5, 2], contenido: [pieza("Izquierda"), pieza("Principal"), pieza("Derecha")] }),
   ]);
 
-  mostrar("filete", ["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })));
+  mostrar("filete", [
+    ...["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })),
+    filete({ grosor: 8 }),
+  ]);
 </script>
 </body>
 </html>

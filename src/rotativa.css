@@ -13,6 +13,9 @@
 .rt-palabra,
 .rt-foto,
 .rt-cita,
+.rt-texto,
+.rt-lista,
+.rt-cifra,
 .rt-seccion,
 .rt-secciones__cuerpo,
 .rt-clasica__cuerpo,
@@ -85,6 +88,12 @@
   content: "";
   flex: 1;
   border-top: var(--rt-filete-fino) solid currentColor;
+}
+
+.rt-filete--grosor:not(.rt-filete--adorno),
+.rt-filete--grosor::before,
+.rt-filete--grosor::after {
+  border-top-width: calc(var(--rt-grosor) * 1px);
 }
 
 .rt-filete__adorno {
@@ -329,6 +338,58 @@
   overflow-wrap: anywhere;
 }
 
+/* Con ancho o recorte. El margen lateral centra la foto en su columna. */
+.rt-foto--ancho {
+  width: var(--rt-ancho);
+  margin-inline: auto;
+}
+
+.rt-foto--recorte > .rt-foto__imagen,
+.rt-foto--recorte > .rt-foto__hueco {
+  aspect-ratio: var(--rt-recorte);
+}
+
+.rt-foto--recorte > .rt-foto__imagen {
+  object-fit: cover;
+  object-position: var(--rt-encuadre, 50% 50%);
+}
+
+/* Rodeada: flota en su columna y el texto de los bloques que siguen se coloca a su lado. */
+@media print, (min-width: 901px) {
+  .rt-foto--izquierda,
+  .rt-foto--derecha {
+    clear: both;
+    max-width: 100%;
+  }
+
+  .rt-foto--izquierda {
+    float: left;
+    margin: 6px var(--rt-espacio-xl) var(--rt-espacio-m) 0;
+  }
+
+  .rt-foto--derecha {
+    float: right;
+    margin: 6px 0 var(--rt-espacio-m) var(--rt-espacio-xl);
+  }
+
+  .rt-foto--izquierda:not(.rt-foto--ancho),
+  .rt-foto--derecha:not(.rt-foto--ancho) {
+    width: 50%;
+  }
+
+  /* Solo el texto rodea la foto: lo que tiene caja o línea propia espera a que termine. */
+  .rt-bloque--separado,
+  .rt-bloque > .rt-foto,
+  .rt-bloque > .rt-cita,
+  .rt-bloque > .rt-breve,
+  .rt-bloque > .rt-cifra,
+  .rt-bloque > .rt-filete,
+  .rt-bloque > .rt-palabra,
+  .rt-bloque > .rt-recuadro {
+    clear: both;
+  }
+}
+
 .rt-foto__aviso {
   font-weight: 700;
 }
@@ -541,6 +602,122 @@
   .rt-articulo__cuerpo--3 {
     columns: 3 var(--rt-ancho-columna);
   }
+}
+
+/* texto */
+.rt-texto {
+  color: var(--rt-tinta);
+  font: 400 var(--rt-tamano-texto-medio) / 1.52 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.rt-texto__parrafo {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-texto__parrafo + .rt-texto__parrafo {
+  margin-top: 1.52em;
+}
+
+/* La letra ocupa dos líneas: el párrafo las reserva aunque sea más corto, para que no pise lo que sigue. */
+.rt-texto__parrafo--capital {
+  min-height: 3.04em;
+  break-inside: avoid;
+}
+
+.rt-texto__parrafo--capital::first-letter {
+  float: left;
+  padding: 0.08em 0.09em 0 0;
+  font-weight: 700;
+  font-size: 3.35em;
+  line-height: 0.8;
+}
+
+.rt-enlace {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+@media print, (min-width: 901px) {
+  .rt-texto--2,
+  .rt-texto--3 {
+    column-gap: 28px;
+  }
+
+  .rt-texto--2 {
+    column-count: 2;
+  }
+
+  .rt-texto--3 {
+    column-count: 3;
+  }
+}
+
+/* lista
+   flow-root evita que los puntos queden bajo una foto rodeada. */
+.rt-lista {
+  display: flow-root;
+  padding-left: 1.6em;
+  color: var(--rt-tinta);
+  font: 400 var(--rt-tamano-texto-medio) / 1.48 var(--rt-fuente-texto);
+  list-style: disc outside;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.rt-lista--numeros {
+  list-style-type: decimal;
+}
+
+.rt-lista--casillas {
+  padding-left: 0;
+  list-style: none;
+}
+
+.rt-lista__punto {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-lista__punto + .rt-lista__punto {
+  margin-top: 0.4em;
+}
+
+.rt-lista--casillas > .rt-lista__punto {
+  position: relative;
+  padding-left: 1.6em;
+}
+
+.rt-lista--casillas > .rt-lista__punto::before {
+  content: "";
+  position: absolute;
+  top: 0.35em;
+  left: 0.1em;
+  box-sizing: border-box;
+  width: 0.8em;
+  height: 0.8em;
+  border: var(--rt-filete-fino) solid currentColor;
+}
+
+/* cifra */
+.rt-cifra {
+  color: var(--rt-tinta);
+  overflow-wrap: anywhere;
+}
+
+.rt-cifra__valor {
+  --rt-base: var(--rt-tamano, 60);
+  margin: 0;
+  color: var(--rt-acento);
+  font: 700 calc(var(--rt-base) * var(--rt-unidad)) / 1 var(--rt-fuente-titular);
+}
+
+.rt-cifra__texto {
+  margin: var(--rt-espacio-s) 0 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-texto) / 1.4 var(--rt-fuente-texto);
 }
 
 /* rejilla
@@ -812,6 +989,9 @@
 .rt-secciones .rt-breve,
 .rt-secciones .rt-recuadro,
 .rt-secciones .rt-foto__pie,
+.rt-secciones .rt-texto,
+.rt-secciones .rt-lista,
+.rt-secciones .rt-cifra__valor,
 .rt-secciones .rt-articulo__cuerpo {
   font-size: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
@@ -850,6 +1030,26 @@
 
 .rt-secciones .rt-foto__imagen {
   border: 0;
+}
+
+.rt-secciones .rt-texto,
+.rt-secciones .rt-lista {
+  --rt-base: var(--rt-tamano, 17.5);
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-cifra__valor {
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-cifra__texto {
+  font-size: calc(16.5 * var(--rt-paso));
+}
+
+.rt-secciones .rt-bloque > .rt-filete {
+  margin-block: 6px;
 }
 
 .rt-secciones .rt-foto__pie {

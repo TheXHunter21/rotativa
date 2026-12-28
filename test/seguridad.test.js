@@ -39,6 +39,7 @@ const EJEMPLOS = {
   entero: () => 1,
   opcion: ({ opciones }) => opciones[0],
   numero: ({ limites }) => limites.min,
+  punto: () => [50, 20],
   color: () => "principal",
   colores: () => ["secundario"],
   columnas: () => [12],
@@ -132,7 +133,7 @@ test("ningún color, fuente ni medida escribe CSS libre", () => {
     "schibsted;color:red", "Arial", "constructor", "__proto__", "12px", "1e3", -1, 1e9, NaN, Infinity,
   ];
   // Un número, un código de color, una familia de fuente o una palabra clave, o los anchos de las columnas.
-  const segura = /^--rt-[a-z-]+:(#[0-9a-f]{6}|[\w "',.-]+|minmax\(0,[\d.]+fr\)( minmax\(0,[\d.]+fr\))*)$/i;
+  const segura = /^--rt-[a-z-]+:(#[0-9a-f]{6}|[\w "',./%-]+|minmax\(0,[\d.]+fr\)( minmax\(0,[\d.]+fr\))*)$/i;
   const edicion = seccionesCon("texto");
   for (const ruta of rutas(edicion)) {
     for (const ataque of ataques) {

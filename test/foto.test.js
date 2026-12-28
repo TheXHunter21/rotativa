@@ -65,3 +65,23 @@ test("foto escapa el HTML malicioso", () => {
     assert.doesNotMatch(html, /<script|=""/);
   }
 });
+
+test("foto admite ancho, recorte, encuadre y lado", () => {
+  const medidas = { ancho: 42, recorte: "16:9", encuadre: [50, 12.5], rodeada: "izquierda" };
+  assert.match(
+    foto({ alternativo: "A", ...medidas }),
+    /^<figure class="rt-foto rt-foto--ancho rt-foto--recorte rt-foto--izquierda" style="--rt-ancho:42%;--rt-recorte:16 \/ 9;--rt-encuadre:50% 12.5%">/
+  );
+  const vacias = { ancho: "", recorte: null, encuadre: "", rodeada: undefined };
+  assert.equal(foto({ alternativo: "A", ...vacias }), foto({ alternativo: "A" }));
+});
+
+test("foto rechaza unas medidas que no valen", () => {
+  const malo = '50%"><script>alert(1)</script>';
+  const casos = [
+    [{ ancho: 10 }, /ancho debe ser un número de 20 a 100/], [{ ancho: malo }, /ancho/], [{ recorte: "2:1" }, /recorte "2:1" no existe/],
+    [{ recorte: malo }, /recorte/], [{ rodeada: malo }, /rodeada/], [{ rodeada: "centro" }, /Usa uno de estos: izquierda, derecha/],
+    ...[[50], [50, 101], [malo, malo], [NaN, 0], "50 50", { 0: 1, 1: 2, length: 2 }].map((encuadre) => [{ encuadre }, /encuadre debe ser/]),
+  ];
+  for (const [medidas, mensaje] of casos) assert.throws(() => foto({ alternativo: "A", ...medidas }), mensaje);
+});

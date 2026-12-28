@@ -4,6 +4,7 @@ import {
   AYUDA_FECHA,
   ErrorRotativa,
   elegir,
+  enLimites,
   escribirEstilo,
   esObjeto,
   escribirFecha,
@@ -19,15 +20,23 @@ import {
   mostrar,
   terminar,
 } from "./datos.js";
+import { aplicarMarcas, separarParrafos } from "./marcas.js";
 
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
+export const COLUMNAS_TEXTO = [1, 2, 3];
+export const FORMAS_LISTA = ["puntos", "numeros", "casillas"];
+export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
+export const LADOS_FOTO = ["izquierda", "derecha"];
 const MAX_COLUMNAS = 12;
 
 /** Límites de las medidas que elige quien escribe la edición. Los tamaños van en --rt-unidad. */
 export const TAMANOS = { min: 12, max: 120 };
 export const GROSORES_LINEA = { min: 0, max: 12 };
+export const GROSORES_FILETE = { min: 1, max: 12 };
+export const ANCHOS_FOTO = { min: 20, max: 100 };
+export const ENCUADRE = { min: 0, max: 100 };
 export const ALTOS_LOGO = { min: 20, max: 160 };
 
 export const DISPOSICIONES = ["linea", "izquierda", "centro"];
@@ -81,13 +90,16 @@ function escribirTitular(titulo, subtitulos, nivel) {
  *
  * @param {object} [datos]
  * @param {"fino"|"grueso"|"doble"|"corto"|"adorno"} [datos.tipo="fino"]
+ * @param {number} [datos.grosor] de 1 a 12. Si falta, el de su tipo
  * @returns {string} HTML
  */
 export function filete(datos = {}) {
   exigirObjeto("filete", datos);
   const tipo = elegir("filete", "tipo", datos.tipo, TIPOS_FILETE, "fino");
+  const grosor = leerNumero("filete", "grosor", datos.grosor, GROSORES_FILETE);
   const contenido = tipo === "adorno" ? ADORNO : "";
-  return `<div class="rt-filete rt-filete--${tipo}" aria-hidden="true">${contenido}</div>`;
+  const [clase, estilo] = grosor === undefined ? ["", ""] : [" rt-filete--grosor", escribirEstilo({ grosor })];
+  return `<div class="rt-filete rt-filete--${tipo}${clase}"${estilo} aria-hidden="true">${contenido}</div>`;
 }
 
 /**
@@ -226,6 +238,27 @@ export function titular(datos) {
   return escribirTitular(titulo, subtitulos, nivel);
 }
 
+/** Tamaño, recorte y posición de una foto: devuelve sus clases y su atributo style, vacíos si no hay nada. */
+function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
+  const clases = [];
+  const variables = {};
+  if (!falta(ancho)) {
+    variables.ancho = `${leerNumero("foto", "ancho", ancho, ANCHOS_FOTO)}%`;
+    clases.push(" rt-foto--ancho");
+  }
+  if (!falta(recorte)) {
+    variables.recorte = elegir("foto", "recorte", recorte, RECORTES).replace(":", " / ");
+    clases.push(" rt-foto--recorte");
+  }
+  if (!falta(encuadre)) {
+    const vale = Array.isArray(encuadre) && encuadre.length === 2 && encuadre.every((n) => enLimites(n, ENCUADRE));
+    if (!vale) throw new ErrorRotativa("foto: encuadre debe ser una lista de dos números de 0 a 100, como [50, 20].");
+    variables.encuadre = encuadre.map((n) => `${n}%`).join(" ");
+  }
+  if (!falta(rodeada)) clases.push(` rt-foto--${elegir("foto", "rodeada", rodeada, LADOS_FOTO)}`);
+  return [clases.join(""), escribirEstilo(variables)];
+}
+
 /**
  * Imagen con su pie. Sin imagen dibuja un hueco con la descripción, para añadirla después.
  *
@@ -234,6 +267,11 @@ export function titular(datos) {
  * @param {string} [datos.imagen] dirección https, ruta relativa o imagen data:
  * @param {string} [datos.pie]
  * @param {string} [datos.credito] por ejemplo "Foto: Ana Ruiz"
+ * @param {number} [datos.ancho=100] de 20 a 100, en tanto por ciento de la columna
+ * @param {"16:9"|"4:3"|"1:1"|"3:4"|"21:9"} [datos.recorte] proporción a la que se recorta
+ * @param {number[]} [datos.encuadre=[50, 50]] punto [x, y], de 0 a 100, que no debe perderse al recortar
+ * @param {"izquierda"|"derecha"} [datos.rodeada] lado en el que se coloca para que el texto que sigue
+ *   la rodee; en móvil va sola
  * @returns {string} HTML
  */
 export function foto(datos) {
@@ -242,6 +280,7 @@ export function foto(datos) {
   const imagen = leerImagen("foto", "imagen", datos.imagen);
   const pie = leerTexto("foto", "pie", datos.pie);
   const credito = leerTexto("foto", "credito", datos.credito);
+  const [clases, estilo] = leerMedidasFoto(datos);
 
   const dibujo = imagen
     ? `<img class="rt-foto__imagen" src="${imagen}" alt="${alternativo}">`
@@ -251,7 +290,7 @@ export function foto(datos) {
   const leyenda = pie && credito ? `${terminar(pie)} ${credito}` : pie || credito;
 
   return (
-    `<figure class="rt-foto">${dibujo}` +
+    `<figure class="rt-foto${clases}"${estilo}>${dibujo}` +
     (leyenda ? `<figcaption class="rt-foto__pie">${leyenda}</figcaption>` : "") +
     "</figure>"
   );
@@ -410,6 +449,65 @@ export function articulo(datos) {
     (falta(datos.foto) ? "" : foto(datos.foto)) +
     `<div class="rt-articulo__cuerpo rt-articulo__cuerpo--${columnas}">${cuerpo.join("")}</div>` +
     `${escribirFuentes(fuentes)}</article>`
+  );
+}
+
+/**
+ * Texto corrido, con **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa los párrafos.
+ *
+ * @param {object} datos
+ * @param {string} datos.texto
+ * @param {1|2|3} [datos.columnas=1] en móvil siempre es una
+ * @param {boolean} [datos.capital=false] letra capital en el primer párrafo
+ * @returns {string} HTML
+ */
+export function texto(datos) {
+  exigirObjeto("texto", datos);
+  const parrafos = separarParrafos(exigirTexto("texto", "texto", datos.texto));
+  const columnas = elegir("texto", "columnas", datos.columnas, COLUMNAS_TEXTO, 1);
+  const capital = leerBooleano("texto", "capital", datos.capital, false);
+  const contenido = parrafos.map((parrafo, i) => {
+    const clase = capital && i === 0 ? " rt-texto__parrafo--capital" : "";
+    return `<p class="rt-texto__parrafo${clase}">${aplicarMarcas(parrafo)}</p>`;
+  });
+  return `<div class="rt-texto rt-texto--${columnas}">${contenido.join("")}</div>`;
+}
+
+/**
+ * Lista de puntos, numerada o de casillas para marcar a mano. Admite las mismas marcas que texto.
+ *
+ * @param {object} datos
+ * @param {string[]} datos.puntos
+ * @param {"puntos"|"numeros"|"casillas"} [datos.forma="puntos"]
+ * @returns {string} HTML
+ */
+export function lista(datos) {
+  exigirObjeto("lista", datos);
+  const puntos = leerLista("lista", "puntos", datos.puntos);
+  if (puntos.length === 0) throw new ErrorRotativa("lista: falta puntos, que es obligatorio.");
+  const forma = elegir("lista", "forma", datos.forma, FORMAS_LISTA, "puntos");
+  const etiqueta = forma === "numeros" ? "ol" : "ul";
+  const contenido = puntos.map((punto) => `<li class="rt-lista__punto">${aplicarMarcas(punto)}</li>`).join("");
+  // Con role, Safari sigue anunciando la lista aunque el CSS le quite los puntos.
+  return `<${etiqueta} class="rt-lista rt-lista--${forma}" role="list">${contenido}</${etiqueta}>`;
+}
+
+/**
+ * Un dato grande con su explicación.
+ *
+ * @param {object} datos
+ * @param {string} datos.valor tal como debe verse, por ejemplo "2,01 s"
+ * @param {string} [datos.texto]
+ * @returns {string} HTML
+ */
+export function cifra(datos) {
+  exigirObjeto("cifra", datos);
+  const valor = exigirTexto("cifra", "valor", datos.valor);
+  const explicacion = leerTexto("cifra", "texto", datos.texto);
+  return (
+    `<div class="rt-cifra"><p class="rt-cifra__valor">${valor}</p>` +
+    (explicacion && `<p class="rt-cifra__texto">${explicacion}</p>`) +
+    "</div>"
   );
 }
 

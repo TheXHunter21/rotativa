@@ -23,9 +23,9 @@ const opcional = (opciones) => ({ enum: [...opciones, ...VACIOS] });
 
 /** Regla de JSON Schema de cada clase de campo. Deben ser las mismas clases que en validar.js. */
 const CLASES = {
-  texto: (campo) => ref(campo.obligatorio ? "textoObligatorio" : "texto"),
+  texto: (campo) => ref(campo.obligatorio ? "textoObligatorio" : "textoOpcional"),
   textos: (campo) =>
-    campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("texto") }),
+    campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("textoOpcional") }),
   booleano: (campo) => (campo.obligatorio ? { type: "boolean" } : opcional([true, false])),
   entero: (campo) => {
     const regla = { type: "integer", minimum: 1 };
@@ -41,6 +41,13 @@ const CLASES = {
     const regla = { type: "number", minimum: campo.limites.min, maximum: campo.limites.max };
     return campo.obligatorio ? regla : oVacio(regla);
   },
+  punto: ({ limites }) =>
+    oVacio({
+      type: "array",
+      minItems: 2,
+      maxItems: 2,
+      items: { type: "number", minimum: limites.min, maximum: limites.max },
+    }),
   codigoColor: () => oVacio(ref("codigoColor")),
   color: () => ref("color"),
   colores: () => oVacio({ type: "array", maxItems: MAX_COLUMNAS_SECCION, items: ref("color") }),
@@ -155,6 +162,33 @@ export function generarEsquema() {
   if (fichas.length !== 2) {
     throw new Error("Hay una plantilla sin regla en herramientas/esquema.js: añádela a generarEsquema().");
   }
+  const comunes = {
+    edicionClasica: reglaEdicion(clasica, opcional(["clasica"])),
+    edicionSecciones: reglaEdicion(secciones, { const: "secciones" }),
+    vacio: { type: ["string", "null"], pattern: `^[${INVISIBLES}]*$` },
+    textoOpcional: { type: ["string", "number", "null"] },
+    textoObligatorio: { type: ["string", "number"], pattern: `[^${INVISIBLES}]` },
+    textosObligatorios: { type: "array", items: ref("textoOpcional"), contains: ref("textoObligatorio") },
+    imagen: {
+      description: "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
+      type: ["string", "null"],
+      pattern:
+        "^(?!\\s*[A-Za-z][A-Za-z0-9+.-]*:)[^\\u0000-\\u001f]*$|" +
+        "^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|" +
+        "^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$",
+    },
+    codigoColor: { type: "string", pattern: "^#[0-9A-Fa-f]{6}$" },
+    color: {
+      description: `${COLORES.join(", ")} o un código #rrggbb`,
+      anyOf: [ref("vacio"), { enum: COLORES }, ref("codigoColor")],
+    },
+    bloque: reglaBloque(clasica),
+    bloqueDeSeccion: reglaBloqueDeSeccion(),
+    seccion: reglaSeccion(),
+  };
+  // Un bloque con el nombre de una regla común la sustituiría en silencio.
+  const repetido = TIPOS_BLOQUE.find((tipo) => Object.hasOwn(comunes, tipo));
+  if (repetido) throw new Error(`El bloque "${repetido}" se llama igual que una regla común de herramientas/esquema.js.`);
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     title: "Edición de rotativa",
@@ -166,28 +200,7 @@ export function generarEsquema() {
     then: ref("edicionSecciones"),
     else: ref("edicionClasica"),
     $defs: {
-      edicionClasica: reglaEdicion(clasica, opcional(["clasica"])),
-      edicionSecciones: reglaEdicion(secciones, { const: "secciones" }),
-      vacio: { type: ["string", "null"], pattern: `^[${INVISIBLES}]*$` },
-      texto: { type: ["string", "number", "null"] },
-      textoObligatorio: { type: ["string", "number"], pattern: `[^${INVISIBLES}]` },
-      textosObligatorios: { type: "array", items: ref("texto"), contains: ref("textoObligatorio") },
-      imagen: {
-        description: "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
-        type: ["string", "null"],
-        pattern:
-          "^(?!\\s*[A-Za-z][A-Za-z0-9+.-]*:)[^\\u0000-\\u001f]*$|" +
-          "^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|" +
-          "^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$",
-      },
-      codigoColor: { type: "string", pattern: "^#[0-9A-Fa-f]{6}$" },
-      color: {
-        description: `${COLORES.join(", ")} o un código #rrggbb`,
-        anyOf: [ref("vacio"), { enum: COLORES }, ref("codigoColor")],
-      },
-      bloque: reglaBloque(clasica),
-      bloqueDeSeccion: reglaBloqueDeSeccion(),
-      seccion: reglaSeccion(),
+      ...comunes,
       ...Object.fromEntries(TIPOS_BLOQUE.map((tipo) => [tipo, reglaObjeto(BLOQUES[tipo])])),
     },
   };

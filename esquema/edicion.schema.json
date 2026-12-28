@@ -120,17 +120,17 @@
             },
             "lema": {
               "description": "Recuadro a la izquierda del nombre",
-              "$ref": "#/$defs/texto"
+              "$ref": "#/$defs/textoOpcional"
             },
             "aviso": {
               "description": "Recuadro a la derecha del nombre",
-              "$ref": "#/$defs/texto"
+              "$ref": "#/$defs/textoOpcional"
             },
             "edicion": {
-              "$ref": "#/$defs/texto"
+              "$ref": "#/$defs/textoOpcional"
             },
             "lugar": {
-              "$ref": "#/$defs/texto"
+              "$ref": "#/$defs/textoOpcional"
             },
             "fecha": {
               "description": "AAAA-MM-DD",
@@ -145,7 +145,7 @@
               ]
             },
             "resumen": {
-              "$ref": "#/$defs/texto"
+              "$ref": "#/$defs/textoOpcional"
             }
           }
         },
@@ -159,7 +159,7 @@
               "additionalProperties": false,
               "properties": {
                 "inferior": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 }
               }
             }
@@ -314,17 +314,17 @@
                 },
                 "lema": {
                   "description": "Texto bajo el nombre",
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "autor": {
                   "description": "Solo el nombre, sin la palabra Por",
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "edicion": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "lugar": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "fecha": {
                   "description": "AAAA-MM-DD",
@@ -354,7 +354,7 @@
                             "$ref": "#/$defs/imagen"
                           },
                           "alternativo": {
-                            "$ref": "#/$defs/texto"
+                            "$ref": "#/$defs/textoOpcional"
                           }
                         }
                       }
@@ -498,7 +498,7 @@
       ],
       "pattern": "^[\\s\\u00ad\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0]*$"
     },
-    "texto": {
+    "textoOpcional": {
       "type": [
         "string",
         "number",
@@ -515,7 +515,7 @@
     "textosObligatorios": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/texto"
+        "$ref": "#/$defs/textoOpcional"
       },
       "contains": {
         "$ref": "#/$defs/textoObligatorio"
@@ -574,7 +574,10 @@
             "breve",
             "recuadro",
             "palabra",
-            "filete"
+            "filete",
+            "texto",
+            "lista",
+            "cifra"
           ]
         },
         "zona": {
@@ -771,6 +774,72 @@
         {
           "if": {
             "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "texto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "lista"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/lista"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cifra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cifra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
               "zona"
             ],
             "properties": {
@@ -788,7 +857,10 @@
                   "cita",
                   "breve",
                   "recuadro",
-                  "palabra"
+                  "palabra",
+                  "texto",
+                  "lista",
+                  "cifra"
                 ]
               }
             }
@@ -817,7 +889,10 @@
             "breve",
             "recuadro",
             "palabra",
-            "filete"
+            "filete",
+            "texto",
+            "lista",
+            "cifra"
           ]
         },
         "datos": true,
@@ -1000,6 +1075,72 @@
                     "$ref": "#/$defs/filete"
                   }
                 ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "texto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "lista"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/lista"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cifra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cifra"
               }
             }
           }
@@ -1369,7 +1510,7 @@
       "additionalProperties": false,
       "properties": {
         "titulo": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "subtitulos": {
           "anyOf": [
@@ -1379,7 +1520,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -1415,10 +1556,10 @@
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "pie": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "credito": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 }
               }
             }
@@ -1443,7 +1584,7 @@
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "autor": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "despuesDe": {
                   "description": "Número del párrafo tras el que se coloca la cita",
@@ -1481,7 +1622,7 @@
           ]
         },
         "firma": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "fuentes": {
           "description": "Solo los nombres, sin la palabra Fuentes",
@@ -1492,7 +1633,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -1517,7 +1658,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -1549,10 +1690,62 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "pie": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "credito": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "ancho": {
+          "description": "Tanto por ciento de la columna",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 100
+            }
+          ]
+        },
+        "recorte": {
+          "description": "Proporción a la que se recorta",
+          "enum": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "21:9",
+            "",
+            null
+          ]
+        },
+        "encuadre": {
+          "description": "Punto [x, y] que no debe perderse al recortar",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          ]
+        },
+        "rodeada": {
+          "description": "Lado en el que se coloca para que el texto que sigue la rodee",
+          "enum": [
+            "izquierda",
+            "derecha",
+            "",
+            null
+          ]
         }
       }
     },
@@ -1567,7 +1760,7 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "autor": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -1587,7 +1780,7 @@
         },
         "fuente": {
           "description": "Solo el nombre, sin la palabra Fuente",
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -1612,7 +1805,7 @@
             "additionalProperties": false,
             "properties": {
               "titulo": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               },
               "texto": {
                 "$ref": "#/$defs/textoObligatorio"
@@ -1670,13 +1863,13 @@
         },
         "pronunciacion": {
           "description": "Sin comillas, por ejemplo bon-YUR",
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "significado": {
           "$ref": "#/$defs/textoObligatorio"
         },
         "ejemplo": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -1694,6 +1887,87 @@
             "",
             null
           ]
+        },
+        "grosor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12
+            }
+          ]
+        }
+      }
+    },
+    "texto": {
+      "type": "object",
+      "required": [
+        "texto"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "texto": {
+          "description": "Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "columnas": {
+          "enum": [
+            1,
+            2,
+            3,
+            "",
+            null
+          ]
+        },
+        "capital": {
+          "description": "Primera letra grande",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "lista": {
+      "type": "object",
+      "required": [
+        "puntos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "puntos": {
+          "description": "Admite las mismas marcas que texto",
+          "$ref": "#/$defs/textosObligatorios"
+        },
+        "forma": {
+          "enum": [
+            "puntos",
+            "numeros",
+            "casillas",
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "cifra": {
+      "type": "object",
+      "required": [
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "valor": {
+          "description": "Tal como debe verse, por ejemplo 2,01 s",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "texto": {
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     }

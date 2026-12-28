@@ -1,0 +1,74 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { escapar } from "../src/datos.js";
+import { aplicarMarcas, separarParrafos } from "../src/marcas.js";
+
+const marcar = (texto) => aplicarMarcas(escapar(texto));
+const enlace = (url, rotulo) => `<a class="rt-enlace" href="${url}">${rotulo}</a>`;
+
+test("negrita, cursiva y las dos a la vez", () => {
+  const casos = {
+    "**a**": "<strong>a</strong>",
+    "*a*": "<em>a</em>",
+    "uno **dos tres** cuatro": "uno <strong>dos tres</strong> cuatro",
+    "***a***": "<strong><em>a</em></strong>",
+    "**a *b* c**": "<strong>a <em>b</em> c</strong>",
+    "*a **b***": "<em>a <strong>b</strong></em>",
+    "**a** y **b**": "<strong>a</strong> y <strong>b</strong>",
+  };
+  for (const [texto, html] of Object.entries(casos)) assert.equal(marcar(texto), html, texto);
+});
+
+test("una marca sin cerrar o suelta se queda como texto", () => {
+  for (const texto of ["**a", "a**", "*a", "*", "**", "****", "2 * 3 * 4", "a * b*", "** a **", "*****a*****", "[a]", "[a](", "[](https://a.es)", "[a] (https://a.es)"]) {
+    assert.equal(marcar(texto), texto, texto);
+  }
+  assert.equal(marcar("**a *b**"), "<strong>a *b</strong>");
+  assert.equal(marcar("*a **b*"), "<em>a **b</em>");
+});
+
+test("los enlaces admiten http, https y mailto", () => {
+  for (const url of ["https://a.es/b_*c*?x=1", "http://a.es", "HTTPS://A.ES", "mailto:ana@ejemplo.es", "https://a.es/Luna_(satélite)"]) {
+    assert.equal(marcar(`ver [esto](${url}).`), `ver ${enlace(url, "esto")}.`);
+  }
+  assert.equal(marcar("[a](https://a.es?x=1&y=2)"), enlace("https://a.es?x=1&amp;y=2", "a"));
+  assert.equal(marcar("**[a *b*](https://a.es)**"), `<strong>${enlace("https://a.es", "a <em>b</em>")}</strong>`);
+});
+
+test("un enlace con otra dirección se queda como texto", () => {
+  const malas = [
+    "javascript:alert(1)", "JaVaScRiPt:alert(1)", "data:text/html,x", "vbscript:x", "//a.es", "/ruta", "a.es", "file:///c:/x",
+    "java\u0001script:alert(1)", "https://a.es\u0001", "&#106;avascript:alert(1)", "https:a.es",
+  ];
+  for (const url of malas) {
+    assert.doesNotMatch(marcar(`[a](${url})`), /<a/, url);
+    assert.equal(marcar(`[a](${url})`), escapar(`[a](${url})`));
+  }
+});
+
+test("las marcas no dejan pasar HTML", () => {
+  const malos = [
+    '**<script>alert(1)</script>**', '[<img src=x onerror=alert(1)>](https://a.es)', '[a](https://a.es"onmouseover="alert(1))',
+    "[a](https://a.es'><script>)", '*"><svg/onload=alert(1)>*',
+  ];
+  for (const malo of malos) {
+    const html = marcar(malo);
+    const propias = html.replace(/<\/?(strong|em|br)>|<a class="rt-enlace" href="[^"<>]*">|<\/a>/g, "");
+    assert.doesNotMatch(propias, /[<>"']/, malo);
+  }
+});
+
+test("los párrafos se separan con líneas en blanco y un salto suelto se conserva", () => {
+  assert.deepEqual(separarParrafos("a\nb\n\nc\r\n \t\r\n\r\nd"), ["a\nb", "c", "d"]);
+  assert.equal(marcar("a\nb"), "a<br>b");
+});
+
+test("un texto enorme no bloquea la página", { timeout: 20000 }, () => {
+  const inicio = performance.now();
+  const n = 200000;
+  for (const trozo of ["*", "* a", "*a ", "**a *", "a*", "[", "[a](", "[a](b", "](", "[a](https://a", "(", "\n", "\n ", "[a](((", "***a"]) {
+    const texto = trozo.repeat(n);
+    separarParrafos(texto).forEach(aplicarMarcas);
+  }
+  assert.ok(performance.now() - inicio < 10000);
+});

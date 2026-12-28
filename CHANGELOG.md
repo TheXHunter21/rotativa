@@ -4,6 +4,8 @@
 
 - Plantilla `secciones`: secciones con columnas libres, colores, fuentes y estilo por bloque.
 - Componentes `encabezado` y `pie`.
+- Bloques `texto`, `lista` y `cifra`. Los dos primeros admiten negrita, cursiva y enlaces.
+- `foto` admite `ancho`, `recorte`, `encuadre` y `rodeada`; `filete`, `grosor`.
 
 ## 0.1.0
 

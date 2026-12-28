@@ -57,7 +57,7 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 5. **`src/rotativa.css`**: estilos con la clase `.rt-encuesta`, para móvil primero y con `@media (min-width: 901px)` para escritorio. Las medidas nuevas van como variables en **todos** los temas; los tamaños de letra, con `calc(16 * var(--rt-unidad))`. Una palabra larguísima no debe salirse, y al imprimir la pieza no debe partirse (`@media print`).
 6. **`npm run esquema`**: actualiza el esquema. No lo edites a mano.
 7. **`test/encuesta.test.js`**: al menos un caso normal, uno con opcionales vacíos, uno por obligatorio que falte y uno con HTML malicioso en todos los textos. En `test/validar.test.js`, añade el ejemplo mínimo a `DATOS` y los casos dudosos a `VALIDAS` e `INVALIDAS`.
-8. **Demo**: un ejemplo en `demo/componentes.html` con `mostrar("encuesta", […])` y un bloque en `demo/edicion.json`.
+8. **Demo**: un ejemplo en `demo/componentes.html` con `mostrar("encuesta", […])`.
 9. **Documentos**: `GUIA-IA.md` (sección `### encuesta: …`, con longitudes recomendadas, y el número de tipos), `docs/REFERENCIA.md` (ejemplo y tabla de opciones) y `CHANGELOG.md`.
 
 ## Añadir una opción de estilo

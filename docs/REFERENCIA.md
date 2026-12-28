@@ -88,7 +88,9 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
-`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto` y el texto en `articulo`, `breve` y `recuadro`.
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra` y el texto en `articulo`, `breve`, `recuadro`, `texto` y `lista`.
+
+Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
 
 **Un color** es `principal`, `secundario`, `papel`, `tinta` o un código `#rrggbb`. Si no indicas el del texto, se elige uno que se lea bien sobre su fondo. Si lo indicas, se respeta.
 
@@ -99,7 +101,7 @@ La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cita, encabezado, filete, foto, montar, palabra, pie, recuadro, rejilla, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, lista, montar, palabra, pie, recuadro, rejilla, texto, titular } from "rotativa";
 
 filete({ tipo: "adorno" });
 
@@ -123,6 +125,12 @@ palabra({ palabra: "bonjour", idioma: "fr", pronunciacion: "bon-YUR", significad
 
 articulo({ titulo: "Título", parrafos: ["Primer párrafo.", "Segundo párrafo."], columnas: 2, capital: true });
 
+texto({ texto: "Un párrafo con **negrita** y [un enlace](https://ejemplo.es).\n\nOtro párrafo.", columnas: 2 });
+
+lista({ puntos: ["Cuelga la tuerca", "Suéltala **sin empujar**"], forma: "numeros" });
+
+cifra({ valor: "2,01 s", texto: "tarda un péndulo de un metro" });
+
 montar("#noticias", rejilla({ columnas: [2, 1], contenido: [breve({ titulo: "Uno", texto: "…" }), breve({ titulo: "Dos", texto: "…" })] }));
 ```
 
@@ -133,6 +141,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | Función | Opción | Valor | Por defecto |
 |---|---|---|---|
 | `filete` | `tipo` | `fino`, `grueso`, `doble`, `corto`, `adorno` | `fino` |
+| | `grosor` | de 1 a 12 | el de su tipo |
 | `cabecera` | `nombre` * | texto | |
 | | `lema` | texto del recuadro izquierdo; solo se ve en pantallas anchas | |
 | | `aviso` | texto del recuadro derecho; solo se ve en pantallas anchas | |
@@ -152,6 +161,10 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `foto` | `alternativo` * | descripción de la imagen | |
 | | `imagen` | dirección `https:` o `http:`, ruta relativa o imagen `data:` que no sea SVG. Sin ella se dibuja un hueco | |
 | | `pie`, `credito` | textos | |
+| | `ancho` | de 20 a 100, en tanto por ciento | `100` |
+| | `recorte` | `16:9`, `4:3`, `1:1`, `3:4` o `21:9` | sin recortar |
+| | `encuadre` | `[x, y]`, de 0 a 100: el punto que no debe perderse al recortar | `[50, 50]` |
+| | `rodeada` | `izquierda` o `derecha`: lado en el que se coloca para que la rodee el texto que sigue. En móvil va sola. Sin `ancho`, ocupa la mitad | |
 | `cita` | `texto` * | texto | |
 | | `autor` | texto | |
 | `breve` | `titulo` *, `texto` * | textos | |
@@ -164,15 +177,34 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `pronunciacion`, `ejemplo` | textos | |
 | `articulo` | `parrafos` * | lista de textos | |
 | | `titulo`, `subtitulos`, `nivel` | como en `titular` | |
-| | `foto` | las opciones de `foto` | |
+| | `foto` | `alternativo`, `imagen`, `pie` y `credito`, como en `foto` | |
 | | `cita` | las opciones de `cita` y `despuesDe`: número del párrafo tras el que va | a mitad del texto |
 | | `columnas` | `1`, `2` o `3`, si caben | `1` |
 | | `capital` | `true` o `false` | `false` |
 | | `firma` | texto | |
 | | `fuentes` | lista de nombres | |
+| `texto` | `texto` * | texto con [marcas](#texto-con-marcas) | |
+| | `columnas` | `1`, `2` o `3`. En móvil siempre es una | `1` |
+| | `capital` | `true` o `false` | `false` |
+| `lista` | `puntos` * | lista de textos con [marcas](#texto-con-marcas) | |
+| | `forma` | `puntos`, `numeros` o `casillas` | `puntos` |
+| `cifra` | `valor` * | texto, tal como debe verse | |
+| | `texto` | texto | |
 | `rejilla` | `contenido` * | lista de HTML de otros componentes. **No se escapa** | |
 | | `columnas` | número de columnas o proporciones, como `[2, 5, 2]` | una por pieza |
 | | `hilos` | `true` o `false` | `true` |
+
+### Texto con marcas
+
+Solo en `texto` y `lista`. En los demás componentes, un asterisco es un asterisco.
+
+| Se escribe | Se ve |
+|---|---|
+| `**negrita**` | **negrita** |
+| `*cursiva*` | *cursiva* |
+| `[texto](https://ejemplo.es)` | un enlace. Solo `http://`, `https://` y `mailto:` |
+
+En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
 
 ### Las demás funciones
 

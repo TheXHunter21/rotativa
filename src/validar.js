@@ -58,6 +58,11 @@ const CLASES = {
       errores.push(`${ruta}: debe ser un número de ${limites.min} a ${limites.max}, sin comillas.`);
     }
   },
+  punto(valor, { limites }, ruta, errores) {
+    if (!Array.isArray(valor) || valor.length !== 2 || !valor.every((n) => enLimites(n, limites))) {
+      errores.push(`${ruta}: debe ser una lista de dos números de ${limites.min} a ${limites.max}, por ejemplo [50, 20].`);
+    }
+  },
   codigoColor(valor, _campo, ruta, errores) {
     if (!esCodigoColor(valor)) errores.push(`${ruta}: ${mostrar(valor)} no es un color admitido. ${AYUDA_CODIGO}`);
   },
