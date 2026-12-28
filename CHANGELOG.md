@@ -1,0 +1,12 @@
+# Cambios
+
+## 0.1.0
+
+Primera versión.
+
+- Diez componentes: `cabecera`, `titular`, `articulo`, `foto`, `cita`, `breve`, `recuadro`, `palabra`, `filete` y `rejilla`.
+- Plantilla `clasica`, con tres distribuciones y adaptada al móvil y a la impresión.
+- Tema `clasico`, con opciones de color, papel, separador y rótulo.
+- `renderizar` y `montar` para dibujar una edición completa.
+- `validar` e `importar` para comprobar ediciones, también las escritas por una IA.
+- Esquema JSON de la edición y guía para IA.

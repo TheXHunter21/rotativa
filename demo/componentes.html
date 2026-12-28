@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Componentes de rotativa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="../src/temas/clasico.css">
+<link rel="stylesheet" href="../src/rotativa.css">
+<style>
+  body { margin: 0; background: var(--rt-papel); color: var(--rt-tinta); font-family: var(--rt-fuente-texto); }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
+  h2 { margin: 48px 0 20px; font: 600 16px/1.3 var(--rt-fuente-datos); color: var(--rt-acento); }
+  .muestra + .muestra { margin-top: 32px; }
+  .pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  .pareja .muestra { margin-top: 0; }
+</style>
+</head>
+<body>
+<main>
+  <h2>cabecera</h2>
+  <div id="cabecera"></div>
+
+  <h2>titular: niveles 1, 2 y 3</h2>
+  <div id="titular"></div>
+
+  <h2>foto: con imagen y pendiente de imagen</h2>
+  <div id="foto" class="pareja"></div>
+
+  <h2>cita: con autor y sin autor</h2>
+  <div id="cita" class="pareja"></div>
+
+  <h2>breve: con fuente y sin fuente</h2>
+  <div id="breve" class="pareja"></div>
+
+  <h2>recuadro: con marco y sin marco</h2>
+  <div id="recuadro" class="pareja"></div>
+
+  <h2>palabra: completa y con lo mínimo</h2>
+  <div id="palabra" class="pareja"></div>
+
+  <h2>articulo: a dos columnas, con letra capital y cita</h2>
+  <div id="articulo"></div>
+
+  <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
+  <div id="rejilla"></div>
+
+  <h2>filete: fino, grueso, doble, corto y adorno</h2>
+  <div id="filete"></div>
+</main>
+<script type="module">
+  import { articulo, breve, cabecera, cita, filete, foto, palabra, recuadro, rejilla, titular } from "../src/rotativa.js";
+
+  const mostrar = (id, ejemplos) => {
+    document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
+  };
+
+  mostrar("cabecera", [
+    cabecera({
+      nombre: "La Gaceta de Madrid",
+      lema: "Las noticias que caben en un recreo",
+      aviso: "Madrid, soleado.\nMáx. 20°, mín. 9°",
+      edicion: "Año I, número 0",
+      lugar: "Madrid",
+      fecha: "2026-12-26",
+      resumen: "17 noticias, 9 minutos",
+    }),
+    cabecera({ nombre: "El Faro", fecha: "2026-12-26" }),
+  ]);
+
+  mostrar("titular", [
+    titular({
+      titulo: "El ser humano pisa la Luna por primera vez",
+      subtitulos: [
+        "Neil Armstrong y Buzz Aldrin pasan más de dos horas sobre la superficie del mar de la Tranquilidad",
+        "Michael Collins los espera en órbita a bordo del Columbia",
+      ],
+    }),
+    titular({
+      titulo: "Cientos de millones de personas lo siguen por televisión",
+      subtitulos: ["La señal llega a través de antenas en Australia y California"],
+      nivel: 2,
+    }),
+    titular({ titulo: "Las muestras de roca viajan a Houston", nivel: 3 }),
+  ]);
+
+  mostrar("foto", [
+    foto({
+      imagen: "img/tierra.svg",
+      alternativo: "Grabado de la Tierra en el cielo negro, sobre el horizonte de la Luna",
+      pie: "La Tierra, vista desde la superficie lunar",
+      credito: "Ilustración: rotativa",
+    }),
+    foto({
+      alternativo: "Un astronauta junto a la bandera, con el módulo lunar detrás",
+      pie: "Aldrin, durante el paseo lunar",
+    }),
+  ]);
+
+  mostrar("cita", [
+    cita({
+      texto: "Es un pequeño paso para un hombre, pero un gran salto para la humanidad",
+      autor: "Neil Armstrong",
+    }),
+    cita({ texto: "La Tierra cabía detrás de un pulgar" }),
+  ]);
+
+  mostrar("breve", [
+    breve({
+      titulo: "El Columbia ameriza en el Pacífico",
+      texto: "La cápsula cayó al suroeste de Hawái el 24 de julio y un portaaviones recogió a los tres astronautas.",
+      fuente: "NASA",
+    }),
+    breve({
+      titulo: "Tres semanas de cuarentena",
+      texto: "La tripulación permaneció aislada por si había traído microbios de la Luna.",
+    }),
+    breve({
+      titulo: "Un espejo que sigue funcionando",
+      texto: "El reflector instalado por los astronautas permite medir con láser la distancia entre la Tierra y la Luna.",
+      fuente: "NASA",
+    }),
+  ]);
+
+  mostrar("recuadro", [true, false].map((marco) =>
+    recuadro({
+      titulo: "Tal día como hoy",
+      marco,
+      contenido: [
+        { titulo: "1798", texto: "Napoleón vence en la batalla de las Pirámides." },
+        { titulo: "1899", texto: "Nace en Oak Park el escritor Ernest Hemingway." },
+      ],
+    })
+  ));
+
+  mostrar("palabra", [
+    palabra({
+      palabra: "bonjour",
+      idioma: "fr",
+      pronunciacion: "bon-YUR",
+      significado: "buenos días; hola",
+      ejemplo: "Bonjour, tout le monde.",
+    }),
+    palabra({ palabra: "moon", idioma: "en", significado: "luna" }),
+  ]);
+
+  mostrar("articulo", [
+    articulo({
+      parrafos: [
+        "Neil Armstrong bajó la escalerilla del módulo Eagle y se convirtió en la primera persona que camina sobre otro mundo. En España eran las 3:56 de la madrugada del 21 de julio de 1969.",
+        "Buzz Aldrin salió unos veinte minutos después. Juntos plantaron una bandera, hablaron por radio con el presidente Nixon y recogieron 21,5 kilos de rocas y polvo.",
+        "Los dos astronautas instalaron también un sismómetro y un reflector que permite medir con láser la distancia entre la Luna y la Tierra.",
+      ],
+      cita: { texto: "Magnífica desolación", autor: "Buzz Aldrin", despuesDe: 2 },
+      columnas: 2,
+      capital: true,
+      firma: "Redacción, Houston",
+      fuentes: ["NASA"],
+    }),
+  ]);
+
+  const pieza = (titulo) => breve({ titulo, texto: "Cada pieza es el HTML de otro componente." });
+  mostrar("rejilla", [
+    rejilla({ columnas: [2, 5, 2], contenido: [pieza("Izquierda"), pieza("Principal"), pieza("Derecha")] }),
+  ]);
+
+  mostrar("filete", ["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })));
+</script>
+</body>
+</html>

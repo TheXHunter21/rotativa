@@ -1,0 +1,46 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const leer = (ruta) => readFileSync(new URL(ruta, import.meta.url), "utf8");
+const tema = leer("../src/temas/clasico.css");
+const estructura = leer("../src/rotativa.css");
+
+/** Valores que toma una variable de color en el tema y en sus opciones de estilo. */
+const valores = (variable) => [...tema.matchAll(new RegExp(`${variable}: (#[0-9a-f]{6});`, "g"))].map(([, color]) => color);
+
+function luminancia(color) {
+  const [r, g, b] = [1, 3, 5]
+    .map((i) => parseInt(color.slice(i, i + 2), 16) / 255)
+    .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+test("todas las combinaciones de texto y papel tienen un contraste de al menos 4,5:1", () => {
+  const papeles = [...valores("--rt-papel"), ...valores("--rt-papel-fondo")];
+  const tintas = [...valores("--rt-tinta"), ...valores("--rt-tinta-suave"), ...valores("--rt-acento")];
+  assert.equal(papeles.length, 6);
+  assert.equal(tintas.length, 6);
+  for (const papel of papeles) {
+    for (const tinta of tintas) {
+      const [clara, oscura] = [luminancia(papel), luminancia(tinta)].sort((a, b) => b - a);
+      const contraste = (clara + 0.05) / (oscura + 0.05);
+      assert.ok(contraste >= 4.5, `${tinta} sobre ${papel}: ${contraste.toFixed(2)}`);
+    }
+  }
+});
+
+test("la hoja de estructura solo usa variables definidas y clases que empiezan por rt-", () => {
+  // --rt-columnas la escribe rejilla en cada caso.
+  const definidas = new Set([...tema.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre).concat("--rt-columnas"));
+  for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);
+  for (const [, clase] of estructura.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/\.([a-z][\w-]*)/g)) {
+    assert.match(clase, /^rt-/);
+  }
+  assert.doesNotMatch(estructura, /#[0-9a-f]{3,6}\b/i);
+});
+
+test("los tamaños de letra dependen del que elige el lector en su navegador", () => {
+  assert.match(tema, /--rt-unidad: [\d.]+rem;/);
+  for (const [linea] of tema.matchAll(/--rt-tamano-[^;]+;/g)) assert.doesNotMatch(linea, /\dpx/, linea);
+});

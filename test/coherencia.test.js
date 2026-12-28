@@ -1,0 +1,69 @@
+// Comprueba que no se ha olvidado ningún paso al añadir un componente, un tema o una plantilla.
+// Los pasos están explicados en CONTRIBUTING.md.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync } from "node:fs";
+import { generarEsquema } from "../herramientas/esquema.js";
+import * as componentes from "../src/componentes.js";
+import { ESTILOS, TEMAS, TIPOS_BLOQUE } from "../src/formato.js";
+import * as rotativa from "../src/rotativa.js";
+
+const url = (ruta) => new URL(`../${ruta}`, import.meta.url);
+const leer = (ruta) => readFileSync(url(ruta), "utf8");
+
+/** Todas las funciones que exporta componentes.js; las constantes no cuentan. */
+const nombres = Object.keys(componentes).filter((nombre) => typeof componentes[nombre] === "function");
+
+/** Componentes que usa la plantilla y no son un tipo de bloque del JSON. */
+const NO_SON_BLOQUES = ["cabecera", "rejilla"];
+
+test("el esquema está al día con src/formato.js", () => {
+  assert.deepEqual(
+    JSON.parse(leer("esquema/edicion.schema.json")),
+    generarEsquema(),
+    "El esquema no coincide con src/formato.js. Ejecuta: npm run esquema"
+  );
+});
+
+test("cada componente es público y tiene pruebas, estilos y un ejemplo en la galería", () => {
+  const estilos = leer("src/rotativa.css");
+  const galeria = leer("demo/componentes.html");
+  for (const nombre of nombres) {
+    assert.equal(rotativa[nombre], componentes[nombre], `Exporta ${nombre} en src/rotativa.js`);
+    assert.ok(existsSync(url(`test/${nombre}.test.js`)), `Falta test/${nombre}.test.js`);
+    assert.match(estilos, new RegExp(`\\.rt-${nombre}\\b`), `Falta .rt-${nombre} en src/rotativa.css`);
+    assert.ok(galeria.includes(`mostrar("${nombre}"`), `Falta ${nombre} en demo/componentes.html`);
+  }
+});
+
+test("cada componente es un tipo de bloque, y cada tipo de bloque un componente", () => {
+  assert.deepEqual(
+    [...TIPOS_BLOQUE, ...NO_SON_BLOQUES].sort(),
+    [...nombres].sort(),
+    "Los tipos de BLOQUES en src/formato.js no coinciden con las funciones de src/componentes.js"
+  );
+});
+
+test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla y sale en la demo", () => {
+  const usados = JSON.parse(leer("demo/edicion.json")).bloques.map(({ tipo }) => tipo);
+  for (const tipo of TIPOS_BLOQUE) {
+    for (const { nombre, zonas } of rotativa.fichas) {
+      assert.ok(Object.values(zonas).flat().includes(tipo), `Ninguna zona de ${nombre} admite ${tipo}`);
+    }
+    assert.ok(usados.includes(tipo), `Falta un bloque ${tipo} en demo/edicion.json`);
+  }
+});
+
+test("cada tema tiene su archivo, con las mismas variables y opciones de estilo que el clásico", () => {
+  const variables = (css) => [...new Set([...css.matchAll(/^\s*(--rt-[\w-]+):/gm)].map(([, nombre]) => nombre))].sort();
+  for (const tema of TEMAS) {
+    const css = leer(`src/temas/${tema}.css`);
+    assert.deepEqual(variables(css), variables(leer("src/temas/clasico.css")), `Variables de ${tema}`);
+    for (const [nombre, [, ...opciones]] of Object.entries(ESTILOS)) {
+      for (const opcion of opciones) {
+        assert.ok(css.includes(`[data-rt-${nombre}="${opcion}"]`), `Falta ${nombre} "${opcion}" en ${tema}.css`);
+      }
+    }
+  }
+});

@@ -1,0 +1,622 @@
+/* Estructura de los componentes. Los colores, fuentes y medidas vienen del tema.
+   Los títulos y párrafos llevan "color: inherit" para que las reglas h1, h2 o p de la página
+   donde se usan no les cambien el color. */
+
+/* La página donde se usan puede tener reglas para header, main, article, h2…
+   Estas las anulan; cada componente pone después las suyas. */
+.rt-cabecera,
+.rt-articulo,
+.rt-breve,
+.rt-recuadro,
+.rt-palabra,
+.rt-foto,
+.rt-cita,
+.rt-clasica__cuerpo,
+.rt-clasica__inferior {
+  position: static;
+  display: block;
+  box-sizing: border-box;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.rt-cabecera__nombre,
+.rt-titular__titulo,
+.rt-breve__titulo,
+.rt-recuadro__titulo,
+.rt-palabra__rotulo,
+.rt-clasica__titulo {
+  padding: 0;
+  background: none;
+  border: 0;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+/* filete
+   No lleva márgenes: el espacio lo decide quien lo coloca. */
+.rt-filete {
+  box-sizing: content-box;
+  color: var(--rt-tinta);
+  border: 0 solid currentColor;
+}
+
+.rt-filete--fino,
+.rt-filete--corto {
+  border-top-width: var(--rt-filete-fino);
+}
+
+.rt-filete--corto {
+  width: var(--rt-filete-corto);
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.rt-filete--grueso {
+  border-top-width: var(--rt-filete-grueso);
+}
+
+.rt-filete--doble {
+  height: var(--rt-filete-hueco);
+  border-top-width: var(--rt-filete-grueso);
+  border-bottom-width: var(--rt-filete-fino);
+}
+
+.rt-filete--adorno {
+  display: flex;
+  align-items: center;
+  gap: var(--rt-espacio-m);
+}
+
+.rt-filete--adorno::before,
+.rt-filete--adorno::after {
+  content: "";
+  flex: 1;
+  border-top: var(--rt-filete-fino) solid currentColor;
+}
+
+.rt-filete__adorno {
+  display: block;
+  flex: none;
+  width: var(--rt-filete-adorno);
+  height: auto;
+  fill: currentColor;
+}
+
+/* cabecera
+   Las orejas son los recuadros a los lados del nombre: lema y aviso. */
+.rt-cabecera {
+  color: var(--rt-tinta);
+}
+
+.rt-cabecera__rotulo {
+  margin-bottom: var(--rt-espacio-l);
+}
+
+.rt-cabecera__nombre {
+  color: inherit;
+  margin: 0;
+  font: var(--rt-peso-cabecera) var(--rt-tamano-cabecera) / 1 var(--rt-fuente-cabecera);
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.rt-cabecera__oreja {
+  display: none;
+}
+
+.rt-cabecera__datos {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--rt-espacio-xs) var(--rt-espacio-l);
+  margin: 0;
+  padding: var(--rt-espacio-s) var(--rt-filete-hueco);
+  border-bottom: var(--rt-filete-fino) solid currentColor;
+  font: 600 var(--rt-tamano-datos) / 1.3 var(--rt-fuente-datos);
+  letter-spacing: 0.03em;
+  overflow-wrap: anywhere;
+}
+
+.rt-cabecera__datos > :only-child {
+  margin-inline: auto;
+}
+
+@media (min-width: 901px) {
+  /* Las dos columnas laterales miden lo mismo aunque falte una oreja: el nombre queda centrado. */
+  .rt-cabecera__rotulo--orejas {
+    display: grid;
+    grid-template-columns: var(--rt-ancho-oreja) minmax(0, 1fr) var(--rt-ancho-oreja);
+    align-items: center;
+    gap: var(--rt-espacio-xl);
+  }
+
+  .rt-cabecera__rotulo--orejas .rt-cabecera__nombre {
+    grid-column: 2;
+    font-size: var(--rt-tamano-cabecera-orejas);
+  }
+
+  .rt-cabecera__oreja {
+    display: block;
+    color: inherit;
+    box-sizing: border-box;
+    margin: 0;
+    padding: var(--rt-espacio-s) var(--rt-espacio-m);
+    border: var(--rt-filete-fino) solid currentColor;
+    outline: var(--rt-filete-fino) solid currentColor;
+    outline-offset: var(--rt-filete-hueco);
+    font: italic 400 var(--rt-tamano-oreja) / 1.3 var(--rt-fuente-titular);
+    text-align: center;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* titular
+   Nivel 1: centrado y en cascada. Niveles 2 y 3: a la izquierda, para columnas estrechas. */
+.rt-titular {
+  color: var(--rt-tinta);
+}
+
+.rt-titular__titulo {
+  color: inherit;
+  margin: 0;
+  font: 700 var(--rt-tamano-titular-2) / 1.06 var(--rt-fuente-titular);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.rt-titular--3 .rt-titular__titulo {
+  font-size: var(--rt-tamano-titular-3);
+}
+
+.rt-titular__subtitulo {
+  color: inherit;
+  margin: var(--rt-espacio-s) 0 0;
+  font: italic 400 var(--rt-tamano-subtitulo-3) / 1.3 var(--rt-fuente-titular);
+  overflow-wrap: break-word;
+}
+
+.rt-titular--1 {
+  text-align: center;
+}
+
+.rt-titular--1 .rt-titular__titulo {
+  font-size: var(--rt-tamano-titular-1);
+  line-height: 1.02;
+  letter-spacing: -0.015em;
+}
+
+.rt-titular--1 .rt-titular__subtitulo {
+  max-width: var(--rt-ancho-subtitulo);
+  margin: 0 auto;
+  font-size: var(--rt-tamano-subtitulo-2);
+  text-wrap: balance;
+}
+
+/* El primer subtítulo es mayor y sin cursiva; los siguientes bajan un escalón. */
+.rt-titular--1 .rt-titular__subtitulo:nth-of-type(1) {
+  font-size: var(--rt-tamano-subtitulo-1);
+  font-style: normal;
+  line-height: 1.25;
+}
+
+.rt-titular--1 .rt-filete {
+  margin-block: var(--rt-espacio-m);
+}
+
+.rt-titular--1 .rt-filete ~ .rt-filete {
+  --rt-filete-corto: var(--rt-filete-minimo);
+}
+
+/* foto
+   El hueco ocupa el sitio de una imagen que aún no se ha añadido. */
+.rt-foto {
+  margin: 0;
+  color: var(--rt-tinta-suave);
+  font: 500 var(--rt-tamano-pie) / 1.35 var(--rt-fuente-datos);
+  overflow-wrap: break-word;
+}
+
+.rt-foto__imagen,
+.rt-foto__hueco {
+  box-sizing: border-box;
+  width: 100%;
+  background: var(--rt-papel-fondo);
+  border: var(--rt-filete-fino) solid var(--rt-tinta);
+}
+
+.rt-foto__imagen {
+  display: block;
+  height: auto;
+}
+
+.rt-foto__hueco {
+  display: grid;
+  place-content: center;
+  aspect-ratio: var(--rt-proporcion-foto);
+  padding: var(--rt-espacio-l);
+  border-style: dashed;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rt-foto__aviso {
+  font-weight: 700;
+}
+
+.rt-foto__pie {
+  padding-top: var(--rt-espacio-s);
+}
+
+/* cita
+   No se parte entre dos columnas cuando va dentro de un artículo. */
+.rt-cita {
+  margin: 0;
+  padding: var(--rt-espacio-m) 0;
+  border-top: var(--rt-filete-medio) solid var(--rt-tinta);
+  border-bottom: var(--rt-filete-fino) solid var(--rt-tinta);
+  text-align: center;
+  break-inside: avoid;
+}
+
+.rt-cita__texto {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--rt-acento);
+  font: italic 400 var(--rt-tamano-cita) / 1.18 var(--rt-fuente-titular);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+}
+
+.rt-cita__autor {
+  margin-top: var(--rt-espacio-s);
+  color: var(--rt-tinta-suave);
+  font: 500 var(--rt-tamano-pie) / 1.35 var(--rt-fuente-datos);
+  overflow-wrap: anywhere;
+}
+
+/* breve */
+.rt-breve {
+  color: var(--rt-tinta);
+  overflow-wrap: break-word;
+}
+
+.rt-breve__titulo {
+  margin: 0;
+  color: inherit;
+  font: 700 var(--rt-tamano-breve) / 1.12 var(--rt-fuente-titular);
+  text-wrap: balance;
+}
+
+.rt-breve__texto {
+  margin: var(--rt-espacio-s) 0 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-texto-menor) / 1.45 var(--rt-fuente-texto);
+}
+
+/* Marco doble, común a recuadro y palabra.
+   El margen deja sitio a la línea exterior, que es un outline y no ocupa espacio. */
+.rt-marco {
+  margin: calc(var(--rt-filete-hueco) + var(--rt-filete-fino));
+  padding: var(--rt-espacio-m) var(--rt-espacio-l) var(--rt-espacio-l);
+  border: var(--rt-filete-fino) solid var(--rt-tinta);
+  outline: var(--rt-filete-fino) solid var(--rt-tinta);
+  outline-offset: var(--rt-filete-hueco);
+}
+
+/* recuadro */
+.rt-recuadro {
+  color: var(--rt-tinta);
+  overflow-wrap: break-word;
+}
+
+.rt-recuadro__titulo {
+  margin: 0;
+  color: inherit;
+  font: 700 var(--rt-tamano-recuadro) / 1.1 var(--rt-fuente-titular);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rt-recuadro > .rt-filete {
+  --rt-filete-corto: var(--rt-filete-minimo);
+  margin-block: var(--rt-espacio-s) var(--rt-espacio-m);
+}
+
+.rt-recuadro__texto {
+  margin: 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-texto-menor) / 1.45 var(--rt-fuente-texto);
+}
+
+.rt-recuadro__texto + .rt-recuadro__texto {
+  margin-top: var(--rt-espacio-m);
+  padding-top: var(--rt-espacio-m);
+  border-top: var(--rt-filete-fino) solid var(--rt-hilo);
+}
+
+.rt-recuadro__entrada {
+  font: 700 var(--rt-tamano-entrada) / 1 var(--rt-fuente-titular);
+}
+
+/* palabra */
+.rt-palabra {
+  color: var(--rt-tinta);
+  text-align: center;
+  overflow-wrap: break-word;
+}
+
+.rt-palabra__rotulo {
+  margin: 0;
+  color: var(--rt-acento);
+  font: 600 var(--rt-tamano-pie) / 1.2 var(--rt-fuente-datos);
+}
+
+.rt-palabra__termino {
+  margin: var(--rt-espacio-xs) 0;
+  color: inherit;
+  font: italic 400 var(--rt-tamano-palabra) / 1.1 var(--rt-fuente-titular);
+}
+
+.rt-palabra__idioma {
+  margin: 0;
+  color: var(--rt-tinta-suave);
+  font: 500 var(--rt-tamano-pie) / 1.3 var(--rt-fuente-datos);
+}
+
+.rt-palabra__significado {
+  margin: var(--rt-espacio-s) 0 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-texto-menor) / 1.4 var(--rt-fuente-texto);
+}
+
+.rt-palabra__ejemplo {
+  margin: var(--rt-espacio-s) 0 0;
+  color: inherit;
+  font: italic 400 var(--rt-tamano-ejemplo) / 1.3 var(--rt-fuente-titular);
+}
+
+/* articulo */
+.rt-articulo {
+  color: var(--rt-tinta);
+  overflow-wrap: break-word;
+}
+
+.rt-articulo > .rt-titular + *,
+.rt-articulo > .rt-foto + * {
+  margin-top: var(--rt-espacio-m);
+}
+
+.rt-articulo--1 > .rt-titular + *,
+.rt-articulo--1 > .rt-foto + * {
+  margin-top: var(--rt-espacio-l);
+}
+
+.rt-articulo__cuerpo {
+  font: 400 var(--rt-tamano-texto-medio) / 1.48 var(--rt-fuente-texto);
+}
+
+.rt-articulo--1 > .rt-articulo__cuerpo {
+  font-size: var(--rt-tamano-texto);
+  line-height: 1.5;
+}
+
+.rt-articulo__parrafo {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-articulo__parrafo + .rt-articulo__parrafo {
+  text-indent: 1.2em;
+}
+
+/* La letra es más alta que un párrafo corto: este la contiene y no se parte entre columnas. */
+.rt-articulo__parrafo--capital {
+  display: flow-root;
+  break-inside: avoid;
+}
+
+.rt-articulo__parrafo--capital::first-letter {
+  float: left;
+  padding: var(--rt-espacio-xs) var(--rt-espacio-s) 0 0;
+  font: 700 var(--rt-tamano-capital) / 0.77 var(--rt-fuente-titular);
+}
+
+.rt-articulo__cuerpo > .rt-cita {
+  margin-block: var(--rt-espacio-l);
+}
+
+.rt-articulo__firma {
+  margin: var(--rt-espacio-s) 0 0;
+  color: inherit;
+  font: italic 400 var(--rt-tamano-subtitulo-3) / 1.3 var(--rt-fuente-titular);
+}
+
+.rt-articulo--1 > .rt-fuentes {
+  margin-top: var(--rt-espacio-m);
+  padding-top: var(--rt-espacio-s);
+  border-top: var(--rt-filete-fino) solid var(--rt-hilo);
+}
+
+@media (min-width: 901px) {
+  .rt-articulo__cuerpo {
+    column-gap: var(--rt-espacio-xl);
+    column-rule: var(--rt-filete-fino) solid var(--rt-hilo);
+  }
+
+  .rt-articulo__cuerpo--2 {
+    columns: 2 var(--rt-ancho-columna);
+  }
+
+  .rt-articulo__cuerpo--3 {
+    columns: 3 var(--rt-ancho-columna);
+  }
+}
+
+/* rejilla
+   Cada celda dibuja su hilo en el centro del hueco anterior. El de la primera columna
+   queda fuera de la rejilla y se recorta, así que vale para cualquier número de filas. */
+.rt-rejilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rt-espacio-columna);
+  overflow: hidden;
+  overflow: clip;
+}
+
+.rt-rejilla__celda {
+  position: relative;
+}
+
+.rt-rejilla--hilos > .rt-rejilla__celda::before {
+  content: "";
+  position: absolute;
+  top: calc(var(--rt-espacio-columna) / -2);
+  right: 0;
+  left: 0;
+  border-top: var(--rt-filete-fino) solid var(--rt-hilo);
+}
+
+@media (min-width: 901px) {
+  .rt-rejilla {
+    grid-template-columns: var(--rt-columnas);
+  }
+
+  .rt-rejilla--hilos > .rt-rejilla__celda::before {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: calc(var(--rt-espacio-columna) / -2);
+    border-top: 0;
+    border-left: var(--rt-filete-fino) solid var(--rt-hilo);
+  }
+}
+
+/* Línea de fuentes, común a varios componentes */
+.rt-fuentes {
+  margin: var(--rt-espacio-s) 0 0;
+  color: var(--rt-tinta-suave);
+  font: 500 var(--rt-tamano-pie) / 1.4 var(--rt-fuente-datos);
+}
+
+/* Página completa: lo que devuelve renderizar().
+   Recorta lo que se salga, como cientos de acentos apilados sobre una letra. */
+.rt-pagina {
+  overflow: clip;
+  color: var(--rt-tinta);
+  background: var(--rt-papel);
+  font: 400 var(--rt-tamano-texto) / 1.5 var(--rt-fuente-texto);
+}
+
+/* Aviso que ocupa el sitio de un bloque con errores */
+.rt-aviso {
+  margin: 0;
+  padding: var(--rt-espacio-m);
+  color: var(--rt-tinta);
+  background: var(--rt-papel-fondo);
+  border: var(--rt-filete-fino) dashed var(--rt-tinta);
+  font: 500 var(--rt-tamano-pie) / 1.4 var(--rt-fuente-datos);
+  overflow-wrap: anywhere;
+}
+
+/* Bloques apilados en una columna */
+.rt-bloque + .rt-bloque {
+  margin-top: var(--rt-espacio-xl);
+}
+
+.rt-bloque--separado {
+  padding-top: var(--rt-espacio-m);
+  border-top: var(--rt-separador) var(--rt-tinta);
+}
+
+/* Plantilla clasica */
+.rt-clasica {
+  box-sizing: border-box;
+  max-width: var(--rt-ancho-pagina);
+  margin: 0 auto;
+  padding: var(--rt-espacio-xl);
+}
+
+.rt-clasica__cuerpo {
+  padding-top: var(--rt-espacio-xl);
+}
+
+.rt-clasica__portada + *,
+.rt-clasica__resto + * {
+  margin-top: var(--rt-espacio-columna);
+}
+
+.rt-clasica__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--rt-espacio-l);
+  margin: 0 0 var(--rt-espacio-l);
+  color: inherit;
+  font: 700 var(--rt-tamano-zona) / 1 var(--rt-fuente-titular);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rt-clasica__titulo::before,
+.rt-clasica__titulo::after {
+  content: "";
+  flex: 1;
+  height: var(--rt-filete-hueco);
+  border: solid currentColor;
+  border-width: var(--rt-filete-fino) 0;
+}
+
+/* La columna izquierda va la última en el HTML, que sigue el orden de lectura del móvil. */
+@media (min-width: 901px) {
+  .rt-clasica__portada--izquierda > .rt-rejilla > .rt-rejilla__celda:last-child {
+    order: -1;
+  }
+}
+
+/* Impresión: los títulos no se separan de su contenido y las piezas pequeñas no se parten.
+   El titular principal sí puede separarse de su foto: si no, dejaría la primera hoja casi vacía. */
+@media print {
+  .rt-titular--2,
+  .rt-titular--3,
+  .rt-breve__titulo,
+  .rt-recuadro__titulo,
+  .rt-clasica__titulo {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+
+  .rt-cabecera,
+  .rt-foto,
+  .rt-breve,
+  .rt-recuadro,
+  .rt-palabra {
+    break-inside: avoid;
+  }
+
+  /* Una foto a todo el ancho no cabría en la hoja junto a su titular. */
+  .rt-foto__imagen,
+  .rt-foto__hueco {
+    max-height: 7cm;
+    object-fit: contain;
+  }
+
+  /* En columnas, el navegador reparte el texto en lo que queda de hoja y parte la letra capital. */
+  .rt-articulo__cuerpo {
+    columns: auto;
+  }
+
+  /* La letra sobresale un poco por arriba: sin este hueco, la punta saldría en la hoja anterior. */
+  .rt-articulo__parrafo--capital {
+    padding-top: var(--rt-espacio-s);
+  }
+}

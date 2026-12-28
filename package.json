@@ -1,0 +1,44 @@
+{
+  "name": "rotativa",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Crea páginas con aspecto de periódico a partir de datos, en JavaScript y CSS sin dependencias.",
+  "license": "MIT",
+  "author": "Diego Valer",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TheXHunter21/rotativa.git"
+  },
+  "exports": {
+    ".": "./src/rotativa.js",
+    "./rotativa.css": "./src/rotativa.css",
+    "./temas/*.css": "./src/temas/*.css",
+    "./esquema": "./esquema/edicion.schema.json"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "files": [
+    "src",
+    "esquema",
+    "docs",
+    "GUIA-IA.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "demo": "node demo/servidor.js",
+    "esquema": "node herramientas/esquema.js"
+  },
+  "keywords": [
+    "periodico",
+    "newspaper",
+    "plantillas",
+    "css",
+    "html"
+  ],
+  "engines": {
+    "node": ">=20"
+  }
+}

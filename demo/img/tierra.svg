@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 600" fill="none" stroke="#efeeea" stroke-linecap="round" stroke-width="3">
+  <defs>
+    <pattern id="mar" width="10" height="8" patternUnits="userSpaceOnUse"><path d="M0 4h10" stroke="#161616" stroke-width="2"/></pattern>
+    <pattern id="sombra" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v9" stroke="#161616" stroke-width="3"/></pattern>
+    <clipPath id="disco"><circle cx="800" cy="215" r="130"/></clipPath>
+  </defs>
+  <path fill="#161616" stroke="none" d="M0 0h1240v600H0z"/>
+  <path stroke-width="6" d="M90 80h.1M210 190h.1M330 60h.1M430 250h.1M540 110h.1M120 310h.1M620 330h.1M1010 70h.1M1120 200h.1M1180 90h.1M1040 340h.1M270 340h.1M700 50h.1"/>
+  <circle cx="800" cy="215" r="130" fill="#efeeea"/>
+  <g clip-path="url(#disco)" stroke="none">
+    <path fill="url(#mar)" d="M660 70h280v290H660z"/>
+    <path fill="#efeeea" d="M690 130c40-40 90-30 110 0s60 10 70 40-50 40-70 70-10 60-40 60-20-50-50-70-50-60-20-100zM880 240c20-10 50 0 60 20s-20 60-40 50-40-60-20-70z"/>
+    <path fill="#161616" d="M640 215a160 160 0 0 0 250 130L800 380 640 330z"/>
+  </g>
+  <path fill="#efeeea" d="M-10 470c120-50 230-20 340-45s200-45 330-20 210 5 320 30 180 10 270 30v145H-10z"/>
+  <path fill="url(#sombra)" stroke="none" d="M-10 540c160-30 300 10 470-10s290-30 420 0 240-10 370 10v60H-10z"/>
+  <g stroke="#161616"><ellipse cx="250" cy="485" rx="70" ry="15"/><ellipse cx="585" cy="460" rx="45" ry="9"/><ellipse cx="960" cy="495" rx="85" ry="17"/><path fill="url(#sombra)" d="M182 482c30 24 106 24 136 0-30 10-106 10-136 0zM878 491c30 28 134 28 164 0-40 12-124 12-164 0z"/></g>
+</svg>

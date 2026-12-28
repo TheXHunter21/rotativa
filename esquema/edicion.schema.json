@@ -1,0 +1,776 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Edición de rotativa",
+  "description": "Un periódico completo. Un campo opcional vacío (\"\" o null) equivale a no ponerlo. Los id de los bloques no pueden repetirse; JSON Schema no puede comprobarlo, validar() sí.",
+  "type": "object",
+  "required": [
+    "version",
+    "cabecera",
+    "bloques"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "version": {
+      "description": "Versión del formato, no de la librería",
+      "enum": [
+        1
+      ]
+    },
+    "plantilla": {
+      "enum": [
+        "clasica",
+        "",
+        null
+      ]
+    },
+    "tema": {
+      "enum": [
+        "clasico",
+        "",
+        null
+      ]
+    },
+    "distribucion": {
+      "enum": [
+        "tres",
+        "dos",
+        "una",
+        "",
+        null
+      ]
+    },
+    "estilo": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/vacio"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "color": {
+              "enum": [
+                "azul",
+                "rojo",
+                "verde",
+                "negro",
+                "",
+                null
+              ]
+            },
+            "papel": {
+              "enum": [
+                "prensa",
+                "blanco",
+                "crema",
+                "",
+                null
+              ]
+            },
+            "separador": {
+              "enum": [
+                "grueso",
+                "fino",
+                "doble",
+                "",
+                null
+              ]
+            },
+            "rotulo": {
+              "enum": [
+                "gotica",
+                "clasica",
+                "moderna",
+                "",
+                null
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "cabecera": {
+      "type": "object",
+      "required": [
+        "nombre"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "lema": {
+          "description": "Recuadro a la izquierda del nombre",
+          "$ref": "#/$defs/texto"
+        },
+        "aviso": {
+          "description": "Recuadro a la derecha del nombre",
+          "$ref": "#/$defs/texto"
+        },
+        "edicion": {
+          "$ref": "#/$defs/texto"
+        },
+        "lugar": {
+          "$ref": "#/$defs/texto"
+        },
+        "fecha": {
+          "description": "AAAA-MM-DD",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "string",
+              "format": "date"
+            }
+          ]
+        },
+        "resumen": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "titulosZona": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/vacio"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "inferior": {
+              "$ref": "#/$defs/texto"
+            }
+          }
+        }
+      ]
+    },
+    "bloques": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/bloque"
+      }
+    }
+  },
+  "$defs": {
+    "vacio": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[\\s\\u00ad\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0]*$"
+    },
+    "texto": {
+      "type": [
+        "string",
+        "number",
+        "null"
+      ]
+    },
+    "textoObligatorio": {
+      "type": [
+        "string",
+        "number"
+      ],
+      "pattern": "[^\\s\\u00ad\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0]"
+    },
+    "textosObligatorios": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/texto"
+      },
+      "contains": {
+        "$ref": "#/$defs/textoObligatorio"
+      }
+    },
+    "imagen": {
+      "description": "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^(?!\\s*[A-Za-z][A-Za-z0-9+.-]*:)[^\\u0000-\\u001f]*$|^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$"
+    },
+    "bloque": {
+      "type": "object",
+      "required": [
+        "id",
+        "tipo",
+        "zona"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Distinto en cada bloque",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "tipo": {
+          "enum": [
+            "articulo",
+            "titular",
+            "foto",
+            "cita",
+            "breve",
+            "recuadro",
+            "palabra",
+            "filete"
+          ]
+        },
+        "zona": {
+          "enum": [
+            "principal",
+            "izquierda",
+            "derecha",
+            "inferior"
+          ]
+        },
+        "datos": true
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "articulo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/articulo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "titular"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/titular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "foto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/foto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cita"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cita"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "breve"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/breve"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "recuadro"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/recuadro"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "palabra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/palabra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "filete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "datos": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/filete"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "zona"
+            ],
+            "properties": {
+              "zona": {
+                "const": "inferior"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "articulo",
+                  "foto",
+                  "cita",
+                  "breve",
+                  "recuadro",
+                  "palabra"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "articulo": {
+      "type": "object",
+      "required": [
+        "parrafos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/texto"
+        },
+        "subtitulos": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          ]
+        },
+        "nivel": {
+          "description": "Tamaño del titular. Si falta, lo decide la plantilla según la zona",
+          "enum": [
+            1,
+            2,
+            3,
+            "",
+            null
+          ]
+        },
+        "foto": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "alternativo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "imagen": {
+                  "description": "Vacía si aún no hay imagen",
+                  "$ref": "#/$defs/imagen"
+                },
+                "alternativo": {
+                  "description": "Qué se ve en la imagen",
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "pie": {
+                  "$ref": "#/$defs/texto"
+                },
+                "credito": {
+                  "$ref": "#/$defs/texto"
+                }
+              }
+            }
+          ]
+        },
+        "parrafos": {
+          "$ref": "#/$defs/textosObligatorios"
+        },
+        "cita": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "autor": {
+                  "$ref": "#/$defs/texto"
+                },
+                "despuesDe": {
+                  "description": "Número del párrafo tras el que se coloca la cita",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "columnas": {
+          "description": "Si falta, lo decide la plantilla según la zona",
+          "enum": [
+            1,
+            2,
+            3,
+            "",
+            null
+          ]
+        },
+        "capital": {
+          "description": "Primera letra grande. Si falta, lo decide la plantilla según la zona",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "firma": {
+          "$ref": "#/$defs/texto"
+        },
+        "fuentes": {
+          "description": "Solo los nombres, sin la palabra Fuentes",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          ]
+        }
+      }
+    },
+    "titular": {
+      "type": "object",
+      "required": [
+        "titulo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "subtitulos": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          ]
+        },
+        "nivel": {
+          "enum": [
+            1,
+            2,
+            3,
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "foto": {
+      "type": "object",
+      "required": [
+        "alternativo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "imagen": {
+          "description": "Vacía si aún no hay imagen",
+          "$ref": "#/$defs/imagen"
+        },
+        "alternativo": {
+          "description": "Qué se ve en la imagen",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "pie": {
+          "$ref": "#/$defs/texto"
+        },
+        "credito": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "cita": {
+      "type": "object",
+      "required": [
+        "texto"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "texto": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "autor": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "breve": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "texto"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "texto": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "fuente": {
+          "description": "Solo el nombre, sin la palabra Fuente",
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "recuadro": {
+      "type": "object",
+      "required": [
+        "titulo",
+        "contenido"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "titulo": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "contenido": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "texto"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "titulo": {
+                "$ref": "#/$defs/texto"
+              },
+              "texto": {
+                "$ref": "#/$defs/textoObligatorio"
+              }
+            }
+          }
+        },
+        "marco": {
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "palabra": {
+      "type": "object",
+      "required": [
+        "palabra",
+        "idioma",
+        "significado"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "palabra": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "idioma": {
+          "description": "Código de dos letras",
+          "enum": [
+            "ar",
+            "ca",
+            "de",
+            "el",
+            "en",
+            "es",
+            "eu",
+            "fr",
+            "gl",
+            "it",
+            "ja",
+            "ko",
+            "la",
+            "nl",
+            "pl",
+            "pt",
+            "qu",
+            "ro",
+            "ru",
+            "zh"
+          ]
+        },
+        "pronunciacion": {
+          "description": "Sin comillas, por ejemplo bon-YUR",
+          "$ref": "#/$defs/texto"
+        },
+        "significado": {
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "ejemplo": {
+          "$ref": "#/$defs/texto"
+        }
+      }
+    },
+    "filete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tipo": {
+          "enum": [
+            "fino",
+            "grueso",
+            "doble",
+            "corto",
+            "adorno",
+            "",
+            null
+          ]
+        }
+      }
+    }
+  }
+}

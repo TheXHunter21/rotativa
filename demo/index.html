@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo de rotativa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="../src/temas/clasico.css">
+<link rel="stylesheet" href="../src/rotativa.css">
+<style>
+  body { margin: 0; }
+  form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 24px; background: #161616; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
+  form a { margin-left: auto; color: inherit; }
+  @media print { #opciones { display: none; } }
+</style>
+</head>
+<body>
+<form id="opciones">
+  <label>Distribución <select name="distribucion"><option>tres<option>dos<option>una</select></label>
+  <label>Color <select name="color"><option>azul<option>rojo<option>verde<option>negro</select></label>
+  <label>Papel <select name="papel"><option>prensa<option>blanco<option>crema</select></label>
+  <label>Separador <select name="separador"><option>grueso<option>fino<option>doble</select></label>
+  <label>Rótulo <select name="rotulo"><option>gotica<option>clasica<option>moderna</select></label>
+  <a href="componentes.html">Ver los componentes sueltos</a>
+</form>
+<div id="periodico"></div>
+<script type="module">
+  import { importar, montar, renderizar } from "../src/rotativa.js";
+
+  const respuesta = await fetch("edicion.json");
+  const { edicion, errores } = importar(await respuesta.text());
+  if (errores.length > 0) console.error(errores.join("\n"));
+
+  const formulario = document.querySelector("#opciones");
+  const dibujar = () => {
+    const { distribucion, ...estilo } = Object.fromEntries(new FormData(formulario));
+    montar("#periodico", renderizar({ ...edicion, distribucion, estilo }));
+  };
+  formulario.addEventListener("change", dibujar);
+  dibujar();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+/* Tema clásico: solo variables. Para crear otro tema, copia este archivo y cambia los valores. */
+:root {
+  /* Colores */
+  --rt-papel: #efeeea;
+  --rt-papel-fondo: #e4e2dc;
+  --rt-tinta: #161616;
+  --rt-tinta-suave: #45433d;
+  --rt-hilo: #a9a69d;
+  --rt-acento: #1d3d6b;
+
+  /* Fuentes: la primera es de Google Fonts; las demás, alternativas del sistema */
+  --rt-peso-cabecera: 400;
+  --rt-fuente-cabecera: "UnifrakturMaguntia", "Old English Text MT", serif;
+  --rt-fuente-titular: "Old Standard TT", "Times New Roman", serif;
+  --rt-fuente-texto: "Source Serif 4", Georgia, serif;
+  --rt-fuente-datos: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+
+  /* Tamaños de letra. La unidad equivale a 1px con el tamaño de letra normal del navegador
+     y crece si el lector lo aumenta. */
+  --rt-unidad: 0.0625rem;
+  --rt-tamano-cabecera: clamp(40 * var(--rt-unidad), 6.4vw, 82 * var(--rt-unidad));
+  --rt-tamano-cabecera-orejas: clamp(44 * var(--rt-unidad), 5.7vw, 73 * var(--rt-unidad));
+  --rt-tamano-oreja: calc(14 * var(--rt-unidad));
+  --rt-tamano-titular-1: clamp(34 * var(--rt-unidad), 4.5vw, 56 * var(--rt-unidad));
+  --rt-tamano-titular-2: calc(29 * var(--rt-unidad));
+  --rt-tamano-titular-3: calc(25 * var(--rt-unidad));
+  --rt-tamano-subtitulo-1: calc(21 * var(--rt-unidad));
+  --rt-tamano-subtitulo-2: calc(18 * var(--rt-unidad));
+  --rt-tamano-subtitulo-3: calc(17 * var(--rt-unidad));
+  --rt-tamano-cita: calc(26 * var(--rt-unidad));
+  --rt-tamano-breve: calc(21 * var(--rt-unidad));
+  --rt-tamano-zona: calc(24 * var(--rt-unidad));
+  --rt-tamano-recuadro: calc(22 * var(--rt-unidad));
+  --rt-tamano-entrada: calc(19 * var(--rt-unidad));
+  --rt-tamano-palabra: calc(38 * var(--rt-unidad));
+  --rt-tamano-ejemplo: calc(16 * var(--rt-unidad));
+  --rt-tamano-capital: calc(76 * var(--rt-unidad));
+  --rt-tamano-texto: calc(16 * var(--rt-unidad));
+  --rt-tamano-texto-medio: calc(15.5 * var(--rt-unidad));
+  --rt-tamano-texto-menor: calc(15 * var(--rt-unidad));
+  --rt-tamano-datos: calc(13.5 * var(--rt-unidad));
+  --rt-tamano-pie: calc(14 * var(--rt-unidad));
+
+  /* Espacios */
+  --rt-espacio-xs: 4px;
+  --rt-espacio-s: 8px;
+  --rt-espacio-m: 12px;
+  --rt-espacio-l: 18px;
+  --rt-espacio-xl: 24px;
+  --rt-espacio-columna: 44px;
+
+  /* Medidas */
+  --rt-ancho-pagina: 1200px;
+  --rt-ancho-oreja: calc(150 * var(--rt-unidad));
+  --rt-ancho-subtitulo: calc(520 * var(--rt-unidad));
+  --rt-ancho-columna: calc(240 * var(--rt-unidad));
+  --rt-proporcion-foto: 2 / 1;
+
+  /* Filetes */
+  --rt-filete-fino: 1px;
+  --rt-filete-medio: 3px;
+  --rt-filete-grueso: 4px;
+  --rt-filete-hueco: 2px;
+  --rt-filete-corto: 80px;
+  --rt-filete-minimo: 46px;
+  --rt-filete-adorno: 58px;
+
+  /* Separador entre bloques */
+  --rt-separador: 3px solid;
+}
+
+/* Opciones de estilo de una edición. Solo cambian variables. */
+[data-rt-color="rojo"] { --rt-acento: #8b1e1e; }
+[data-rt-color="verde"] { --rt-acento: #1f4d33; }
+[data-rt-color="negro"] { --rt-acento: #161616; }
+
+[data-rt-papel="blanco"] { --rt-papel: #ffffff; --rt-papel-fondo: #f0f0ee; }
+[data-rt-papel="crema"] { --rt-papel: #f6eedb; --rt-papel-fondo: #eae0c8; }
+
+[data-rt-separador="fino"] { --rt-separador: 1px solid; }
+[data-rt-separador="doble"] { --rt-separador: 5px double; }
+
+[data-rt-rotulo="clasica"] { --rt-peso-cabecera: 700; --rt-fuente-cabecera: "Old Standard TT", "Times New Roman", serif; }
+[data-rt-rotulo="moderna"] { --rt-peso-cabecera: 700; --rt-fuente-cabecera: "Archivo Narrow", "Arial Narrow", Arial, sans-serif; }
