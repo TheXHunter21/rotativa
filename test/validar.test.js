@@ -77,6 +77,8 @@ const DATOS = {
   texto: { texto: "T" },
   lista: { puntos: ["P"] },
   cifra: { valor: "3" },
+  tabla: { filas: [["A", "B"], ["1"]] },
+  grafica: { datos: [{ nombre: "N", valor: "1,5" }] },
 };
 const base = (cambios) => ({ version: 1, cabecera: { nombre: "N" }, bloques: [], ...cambios });
 const bloque = (tipo, datos, cambios) =>
@@ -134,6 +136,12 @@ const VALIDAS = {
   }),
   "foto con todas sus medidas": bloque("foto", { ancho: 42.5, recorte: "21:9", encuadre: [0, 100], rodeada: "derecha" }),
   "foto con medidas vacías": bloque("foto", { ancho: "", recorte: null, encuadre: "", rodeada: "" }),
+  "tabla con celdas y filas vacías": bloque("tabla", { filas: [["", "A"], [], [null, 3, ""]], titulo: "", nota: null }),
+  "tabla de veinte columnas": bloque("tabla", { filas: [Array(20).fill("A")] }),
+  ...Object.fromEntries(
+    ["0", 0, 2.5, " 1,5 ", "1.5", "1.234,5", "1 234", "1.000.000", "007"].map((valor) =>
+      [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }], forma: "linea" })])
+  ),
   "filete con grosor": bloque("filete", { tipo: "doble", grosor: 12 }),
   "texto completo": bloque("texto", { columnas: 3, capital: true }),
   "lista de números": bloque("lista", { puntos: [1984, "", null], forma: "casillas" }),
@@ -229,6 +237,19 @@ const INVALIDAS = {
   "encuadre con nombre": bloque("foto", { encuadre: "centro" }),
   "foto rodeada por el centro": bloque("foto", { rodeada: "centro" }),
   "foto rodeada dentro de un artículo": bloque("articulo", { foto: { alternativo: "A", rodeada: "derecha" } }),
+  "tabla sin filas": bloque("tabla", { filas: [] }),
+  "tabla sin texto": bloque("tabla", { filas: [["", null], []] }),
+  "tabla con una fila que no es lista": bloque("tabla", { filas: [["A"], "B"] }),
+  "tabla con una celda que es lista": bloque("tabla", { filas: [["A", ["B"]]] }),
+  "tabla de veintiuna columnas": bloque("tabla", { filas: [Array(21).fill("A")] }),
+  "gráfica sin datos": bloque("grafica", { datos: [] }),
+  "gráfica con un dato sin nombre": bloque("grafica", { datos: [{ valor: 1 }] }),
+  "gráfica con un dato sin valor": bloque("grafica", { datos: [{ nombre: "N", valor: "" }] }),
+  "gráfica circular": bloque("grafica", { forma: "tarta" }),
+  ...Object.fromEntries(
+    [-1, "-1", "−1", "2 s", "5 %", "1,5,3", "1.00.000", "1e3", "Infinity", "mucho", "9".repeat(16), 1e16, true].map((valor) =>
+      [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }] })])
+  ),
   "filete sin grosor": bloque("filete", { grosor: 0 }),
   "texto vacío": bloque("texto", { texto: " \n " }),
   "texto en lista": bloque("texto", { texto: ["P"] }),

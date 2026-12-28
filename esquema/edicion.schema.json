@@ -521,6 +521,19 @@
         "$ref": "#/$defs/textoObligatorio"
       }
     },
+    "cantidad": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*(\\d{1,15}([.,]\\d{1,15})?|[1-9]\\d{0,2}([. \\u00a0\\u2009\\u202f]\\d{3}){1,4}(,\\d{1,15})?)\\s*$"
+        }
+      ]
+    },
     "imagen": {
       "description": "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
       "type": [
@@ -577,6 +590,8 @@
             "filete",
             "texto",
             "lista",
+            "tabla",
+            "grafica",
             "cifra"
           ]
         },
@@ -822,6 +837,50 @@
             ],
             "properties": {
               "tipo": {
+                "const": "tabla"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/tabla"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "grafica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/grafica"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
                 "const": "cifra"
               }
             }
@@ -860,6 +919,8 @@
                   "palabra",
                   "texto",
                   "lista",
+                  "tabla",
+                  "grafica",
                   "cifra"
                 ]
               }
@@ -892,6 +953,8 @@
             "filete",
             "texto",
             "lista",
+            "tabla",
+            "grafica",
             "cifra"
           ]
         },
@@ -1119,6 +1182,50 @@
             "properties": {
               "datos": {
                 "$ref": "#/$defs/lista"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "tabla"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/tabla"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "grafica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/grafica"
               }
             }
           }
@@ -1952,6 +2059,82 @@
             "",
             null
           ]
+        }
+      }
+    },
+    "tabla": {
+      "type": "object",
+      "required": [
+        "filas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "filas": {
+          "description": "Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/textoOpcional"
+            }
+          },
+          "contains": {
+            "contains": {
+              "$ref": "#/$defs/textoObligatorio"
+            }
+          }
+        },
+        "titulo": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "nota": {
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "grafica": {
+      "type": "object",
+      "required": [
+        "datos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "datos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "nombre",
+              "valor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "nombre": {
+                "$ref": "#/$defs/textoObligatorio"
+              },
+              "valor": {
+                "description": "Solo el número, con coma decimal; por ejemplo 2,01. Sin negativos",
+                "$ref": "#/$defs/cantidad"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "forma": {
+          "enum": [
+            "barras",
+            "linea",
+            "",
+            null
+          ]
+        },
+        "titulo": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "nota": {
+          "description": "Aquí se dice la unidad",
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },

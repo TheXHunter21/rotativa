@@ -57,6 +57,12 @@
   <h2>cifra</h2>
   <div id="cifra" class="pareja"></div>
 
+  <h2>tabla</h2>
+  <div id="tabla"></div>
+
+  <h2>grafica: barras, barras tumbadas y línea</h2>
+  <div id="grafica" class="pareja"></div>
+
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
@@ -64,7 +70,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, lista, palabra, pie, recuadro, rejilla, texto, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, grafica, lista, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -214,6 +220,44 @@
   mostrar("cifra", [
     cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
     cifra({ valor: "27,3" }),
+  ]);
+
+  mostrar("tabla", [
+    tabla({
+      titulo: "Los cuatro planetas rocosos",
+      filas: [
+        ["Planeta", "Distancia al Sol", "Año", "Lunas"],
+        ["Mercurio", "58 millones de km", "88 días"],
+        ["Venus", "108 millones de km", "225 días"],
+        ["Tierra", "150 millones de km", "**365 días**", "1"],
+        ["Marte", "228 millones de km", "687 días", "2"],
+      ],
+      nota: "Las filas cortas se completan con celdas vacías.",
+    }),
+  ]);
+
+  mostrar("grafica", [
+    grafica({
+      titulo: "En Marte pesas casi tres veces menos",
+      datos: [{ nombre: "Tierra", valor: "9,8" }, { nombre: "Marte", valor: "3,7" }, { nombre: "Luna", valor: "1,6" }],
+      nota: "Gravedad, en metros por segundo al cuadrado.",
+    }),
+    grafica({
+      titulo: "Con nombres largos, las barras se tumban",
+      datos: [
+        { nombre: "Océano de las Tormentas", valor: "2.592" },
+        { nombre: "Mar de las Lluvias", valor: "1.146" },
+        { nombre: "Mar de la Tranquilidad", valor: "876" },
+        { nombre: "Mar de la Serenidad", valor: "674" },
+      ],
+      nota: "Diámetro de cuatro mares de la Luna, en kilómetros.",
+    }),
+    grafica({
+      forma: "linea",
+      titulo: "La Luna crece en dos semanas",
+      datos: [["0", 0], ["3", 10], ["6", 36], ["9", 67], ["12", 92], ["15", 100]].map(([nombre, valor]) => ({ nombre, valor })),
+      nota: "Tanto por ciento iluminado, según los días que han pasado desde la luna nueva.",
+    }),
   ]);
 
   const pieza = (titulo) => breve({ titulo, texto: "Cada pieza es el HTML de otro componente." });

@@ -4,7 +4,7 @@
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { COLORES } from "../src/colores.js";
-import { INVISIBLES } from "../src/datos.js";
+import { CANTIDAD, INVISIBLES, MAX_CANTIDAD } from "../src/datos.js";
 import { fichas } from "../src/edicion.js";
 import {
   BLOQUES,
@@ -41,6 +41,12 @@ const CLASES = {
     const regla = { type: "number", minimum: campo.limites.min, maximum: campo.limites.max };
     return campo.obligatorio ? regla : oVacio(regla);
   },
+  cantidad: () => ref("cantidad"),
+  filas: ({ maxColumnas }) => ({
+    type: "array",
+    items: { type: "array", maxItems: maxColumnas, items: ref("textoOpcional") },
+    contains: { contains: ref("textoObligatorio") },
+  }),
   punto: ({ limites }) =>
     oVacio({
       type: "array",
@@ -169,6 +175,12 @@ export function generarEsquema() {
     textoOpcional: { type: ["string", "number", "null"] },
     textoObligatorio: { type: ["string", "number"], pattern: `[^${INVISIBLES}]` },
     textosObligatorios: { type: "array", items: ref("textoOpcional"), contains: ref("textoObligatorio") },
+    cantidad: {
+      anyOf: [
+        { type: "number", minimum: 0, maximum: MAX_CANTIDAD },
+        { type: "string", pattern: `^\\s*(${CANTIDAD})\\s*$` },
+      ],
+    },
     imagen: {
       description: "https://, http://, una ruta relativa o una imagen data: que no sea SVG",
       type: ["string", "null"],

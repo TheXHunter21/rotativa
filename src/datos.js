@@ -137,6 +137,27 @@ export function leerNumero(funcion, campo, valor, limites, porDefecto) {
 }
 
 /**
+ * Una cantidad escrita a la española: coma decimal y, para los miles, puntos o espacios ("1.234,5" o "1 234,5").
+ * Un punto suelto que no separa miles es decimal: "1.5" es uno y medio, y "0.125", un octavo.
+ */
+export const CANTIDAD = "\\d{1,15}([.,]\\d{1,15})?|[1-9]\\d{0,2}([. \\u00a0\\u2009\\u202f]\\d{3}){1,4}(,\\d{1,15})?";
+export const MAX_CANTIDAD = 1e15;
+
+const ES_CANTIDAD = new RegExp(`^(${CANTIDAD})$`);
+
+export const AYUDA_CANTIDAD =
+  'Escribe solo el número, por ejemplo "2,01". La unidad va en titulo o en nota, y no se admiten negativos.';
+
+/** Convierte una cantidad en número, o devuelve null si no lo es. */
+export function leerCantidad(valor) {
+  if (typeof valor === "number") return enLimites(valor, { min: 0, max: MAX_CANTIDAD }) ? valor : null;
+  if (typeof valor !== "string" || !ES_CANTIDAD.test(valor.trim())) return null;
+  const texto = valor.trim();
+  const conMiles = /^[1-9]\d{0,2}([.\s]\d{3})+(,|$)/.test(texto);
+  return Number((conMiles ? texto.replace(/[.\s]/g, "") : texto).replace(",", "."));
+}
+
+/**
  * Escribe un atributo style que solo contiene variables, sin el prefijo --rt- en los nombres.
  * Los valores deben venir ya comprobados: escapar evita salir del atributo, no que se escriba otro CSS.
  */

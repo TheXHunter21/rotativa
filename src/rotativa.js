@@ -9,11 +9,13 @@ export {
   encabezado,
   filete,
   foto,
+  grafica,
   lista,
   palabra,
   pie,
   recuadro,
   rejilla,
+  tabla,
   texto,
   titular,
 } from "./componentes.js";

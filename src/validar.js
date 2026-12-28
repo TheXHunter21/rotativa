@@ -2,7 +2,19 @@
 // que el usuario puede pegar a su IA para que los corrija.
 
 import { esCodigoColor, esColor, COLORES } from "./colores.js";
-import { AYUDA_FECHA, AYUDA_IMAGEN, enLimites, escribirFecha, esImagenAdmitida, esObjeto, falta, mostrar, recortar } from "./datos.js";
+import {
+  AYUDA_CANTIDAD,
+  AYUDA_FECHA,
+  AYUDA_IMAGEN,
+  enLimites,
+  escribirFecha,
+  esImagenAdmitida,
+  esObjeto,
+  falta,
+  leerCantidad,
+  mostrar,
+  recortar,
+} from "./datos.js";
 import { fichas, plantillaDe } from "./edicion.js";
 import { BLOQUES, EDICIONES, estiloDe, MAX_COLUMNAS_SECCION, SECCION, TIPOS_BLOQUE, TOTAL_COLUMNAS } from "./formato.js";
 
@@ -56,6 +68,23 @@ const CLASES = {
   numero(valor, { limites }, ruta, errores) {
     if (!enLimites(valor, limites)) {
       errores.push(`${ruta}: debe ser un número de ${limites.min} a ${limites.max}, sin comillas.`);
+    }
+  },
+  cantidad(valor, _campo, ruta, errores) {
+    if (leerCantidad(valor) === null) errores.push(`${ruta}: ${mostrar(valor)} no es un número admitido. ${AYUDA_CANTIDAD}`);
+  },
+  filas(valor, { maxColumnas }, ruta, errores) {
+    if (!Array.isArray(valor)) {
+      errores.push(`${ruta}: debe ser una lista de filas, por ejemplo [["Mes", "Total"], ["Mayo", "12"]].`);
+      return;
+    }
+    valor.forEach((fila, i) => {
+      if (!Array.isArray(fila)) errores.push(`${ruta}[${i}]: debe ser una lista de textos, por ejemplo ["Mayo", "12"].`);
+      else if (fila.length > maxColumnas) errores.push(`${ruta}[${i}]: admite como mucho ${maxColumnas} columnas.`);
+      else CLASES.textos(fila, {}, `${ruta}[${i}]`, errores);
+    });
+    if (valor.every((fila) => Array.isArray(fila) && fila.every(falta))) {
+      errores.push(`${ruta}: necesita al menos una celda con texto.`);
     }
   },
   punto(valor, { limites }, ruta, errores) {

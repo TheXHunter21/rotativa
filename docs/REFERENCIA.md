@@ -88,7 +88,7 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
-`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra` y el texto en `articulo`, `breve`, `recuadro`, `texto` y `lista`.
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla` y el texto en `articulo`, `breve`, `recuadro`, `texto` y `lista`.
 
 Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
 
@@ -101,7 +101,7 @@ La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, lista, montar, palabra, pie, recuadro, rejilla, texto, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, encabezado, filete, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
 
 filete({ tipo: "adorno" });
 
@@ -128,6 +128,10 @@ articulo({ titulo: "Título", parrafos: ["Primer párrafo.", "Segundo párrafo."
 texto({ texto: "Un párrafo con **negrita** y [un enlace](https://ejemplo.es).\n\nOtro párrafo.", columnas: 2 });
 
 lista({ puntos: ["Cuelga la tuerca", "Suéltala **sin empujar**"], forma: "numeros" });
+
+tabla({ titulo: "Gases del aire", filas: [["Gas", "Porcentaje"], ["Nitrógeno", "**78 %**"], ["Oxígeno", "21 %"]] });
+
+grafica({ titulo: "Llueve el doble en mayo", datos: [{ nombre: "Abril", valor: "12,5" }, { nombre: "Mayo", valor: "25" }] });
 
 cifra({ valor: "2,01 s", texto: "tarda un péndulo de un metro" });
 
@@ -188,6 +192,11 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `capital` | `true` o `false` | `false` |
 | `lista` | `puntos` * | lista de textos con [marcas](#texto-con-marcas) | |
 | | `forma` | `puntos`, `numeros` o `casillas` | `puntos` |
+| `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). La primera es la cabecera. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
+| | `titulo`, `nota` | textos | |
+| `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
+| | `forma` | `barras` o `linea` | `barras` |
+| | `titulo`, `nota` | textos | |
 | `cifra` | `valor` * | texto, tal como debe verse | |
 | | `texto` | texto | |
 | `rejilla` | `contenido` * | lista de HTML de otros componentes. **No se escapa** | |
@@ -196,7 +205,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 
 ### Texto con marcas
 
-Solo en `texto` y `lista`. En los demás componentes, un asterisco es un asterisco.
+Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
 
 | Se escribe | Se ve |
 |---|---|
@@ -205,6 +214,24 @@ Solo en `texto` y `lista`. En los demás componentes, un asterisco es un asteris
 | `[texto](https://ejemplo.es)` | un enlace. Solo `http://`, `https://` y `mailto:` |
 
 En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
+
+### Cantidades
+
+En `grafica`, `valor` lleva solo el número, como texto o como número, y se ve tal como se escribe. La unidad va en `titulo` o en `nota`.
+
+| Se escribe | Vale |
+|---|---|
+| `"2,01"` o `"2.01"` | 2,01 |
+| `"1.234,5"` o `"1 234,5"` | mil doscientos treinta y cuatro y medio |
+| `"1.000"` | mil: un punto seguido de tres cifras separa miles |
+| `"0.125"` | un octavo: ningún millar empieza por cero |
+
+No se admiten negativos. La escala empieza siempre en cero.
+
+### Tablas y gráficas que no caben
+
+- Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
+- Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.
 
 ### Las demás funciones
 

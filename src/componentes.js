@@ -1,6 +1,7 @@
 // Componentes: funciones puras que reciben un objeto de datos y devuelven un string de HTML.
 
 import {
+  AYUDA_CANTIDAD,
   AYUDA_FECHA,
   ErrorRotativa,
   elegir,
@@ -12,6 +13,7 @@ import {
   exigirTexto,
   falta,
   leerBooleano,
+  leerCantidad,
   leerEntero,
   leerImagen,
   leerLista,
@@ -27,9 +29,11 @@ export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
 export const COLUMNAS_TEXTO = [1, 2, 3];
 export const FORMAS_LISTA = ["puntos", "numeros", "casillas"];
+export const FORMAS_GRAFICA = ["barras", "linea"];
 export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
 export const LADOS_FOTO = ["izquierda", "derecha"];
 const MAX_COLUMNAS = 12;
+export const MAX_COLUMNAS_TABLA = 20;
 
 /** Límites de las medidas que elige quien escribe la edición. Los tamaños van en --rt-unidad. */
 export const TAMANOS = { min: 12, max: 120 };
@@ -55,6 +59,21 @@ export const IDIOMAS = {
 const ADORNO =
   '<svg class="rt-filete__adorno" viewBox="0 0 58 14">' +
   '<path d="M29 0l7 7-7 7-7-7zM11 3l4 4-4 4-4-4zM47 3l4 4-4 4-4-4z"/></svg>';
+
+/** Número mayor de una lista. Math.max(...lista) agota la pila con una lista enorme. */
+const mayor = (numeros) => numeros.reduce((maximo, numero) => Math.max(maximo, numero), 0);
+
+/** Texto que se ve de un HTML propio: sin etiquetas y con cada entidad como una sola letra. */
+const loQueSeVe = (html) => html.replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/g, "x");
+
+/** Letras de la palabra más larga. Con ellas se decide la forma de tablas y gráficas, sin medir la pantalla. */
+const palabraMasLarga = (html) => mayor(loQueSeVe(html).split(/\s+/).map((palabra) => palabra.length));
+
+/** Caja que se desplaza en horizontal. Con tabindex también se puede mover con el teclado. */
+function escribirCaja(nombre, contenido, seDesplaza) {
+  const teclado = seDesplaza ? ` tabindex="0" role="region" aria-label="${nombre}"` : "";
+  return `<div class="rt-caja"${teclado}>${contenido}</div>`;
+}
 
 /** Línea de fuentes, común a varios componentes. Recibe los nombres ya escapados. */
 function escribirFuentes(nombres) {
@@ -508,6 +527,168 @@ export function cifra(datos) {
     `<div class="rt-cifra"><p class="rt-cifra__valor">${valor}</p>` +
     (explicacion && `<p class="rt-cifra__texto">${explicacion}</p>`) +
     "</div>"
+  );
+}
+
+/** Letras a partir de las cuales una palabra se puede partir dentro de una celda. */
+const PALABRA_PARTIBLE = 20;
+
+/** Letras de una tabla que caben, más o menos, en un móvil estrecho. */
+const LETRAS_MOVIL = 30;
+
+/**
+ * Tabla. La primera fila es la cabecera y la primera celda de cada fila, su nombre.
+ * Si no cabe, se desplaza dentro de su caja. Las celdas admiten las mismas marcas que texto.
+ *
+ * @param {object} datos
+ * @param {string[][]} datos.filas las filas cortas se completan con celdas vacías
+ * @param {string} [datos.titulo]
+ * @param {string} [datos.nota]
+ * @returns {string} HTML
+ */
+export function tabla(datos) {
+  exigirObjeto("tabla", datos);
+  const { filas } = datos;
+  if (falta(filas)) throw new ErrorRotativa("tabla: falta filas, que es obligatorio.");
+  if (!Array.isArray(filas) || !filas.every(Array.isArray)) {
+    throw new ErrorRotativa('tabla: filas debe ser una lista de listas, por ejemplo [["Mes", "Total"], ["Mayo", "12"]].');
+  }
+  const columnas = mayor(filas.map((fila) => fila.length));
+  if (columnas > MAX_COLUMNAS_TABLA) {
+    throw new ErrorRotativa(`tabla: filas admite como mucho ${MAX_COLUMNAS_TABLA} columnas.`);
+  }
+  const celdas = filas.map((fila, i) =>
+    Array.from({ length: columnas }, (_, j) => aplicarMarcas(leerTexto("tabla", `filas[${i}][${j}]`, fila[j])))
+  );
+  if (!celdas.some((fila) => fila.some(Boolean))) throw new ErrorRotativa("tabla: falta filas, que es obligatorio.");
+  const titulo = leerTexto("tabla", "titulo", datos.titulo);
+  const nota = leerTexto("tabla", "nota", datos.nota);
+
+  // Letras que necesita cada columna para no partir palabras, con una y media más por su margen.
+  // Al imprimir, el CSS reparte con ellas el ancho y ajusta la letra.
+  const letras = Array.from(
+    { length: columnas },
+    (_, j) => Math.min(PALABRA_PARTIBLE, mayor(celdas.map((fila) => palabraMasLarga(fila[j])))) + 1.5
+  );
+  const total = letras.reduce((suma, ancho) => suma + ancho, 0);
+
+  const escribirCelda = (contenido, ambito, estilo = "") => {
+    const clase = palabraMasLarga(contenido) > PALABRA_PARTIBLE ? ' class="rt-tabla__larga"' : "";
+    return ambito && contenido
+      ? `<th scope="${ambito}"${clase}${estilo}>${contenido}</th>`
+      : `<td${clase}${estilo}>${contenido}</td>`;
+  };
+  const [primera, ...cuerpo] = celdas;
+  const cabecera = primera.map((celda, j) => escribirCelda(celda, "col", escribirEstilo({ letras: letras[j] })));
+  const escritas = cuerpo.map((fila) => `<tr>${fila.map((celda, j) => escribirCelda(celda, j === 0 && "row")).join("")}</tr>`);
+  return (
+    `<div class="rt-tabla"${escribirEstilo({ total })}>` +
+    escribirCaja(
+      titulo || "Tabla",
+      '<table class="rt-tabla__tabla">' +
+        (titulo && `<caption class="rt-tabla__titulo"><span>${titulo}</span></caption>`) +
+        `<thead><tr>${cabecera.join("")}</tr></thead>` +
+        (escritas.length > 0 ? `<tbody>${escritas.join("")}</tbody>` : "") +
+        "</table>",
+      total > LETRAS_MOVIL
+    ) +
+    (nota && `<p class="rt-tabla__nota">${nota}</p>`) +
+    "</div>"
+  );
+}
+
+/** Letras que caben, más o menos, a lo ancho de una gráfica en un móvil. Una hoja A4 tiene sitio para girar otras tantas. */
+const ANCHO_GRAFICA = 40;
+
+/** Clase del valor de un punto de la línea, para que ningún tramo lo cruce. */
+function ladoDelValor(partes, i) {
+  const DESNIVEL = 0.1;
+  const sube = (vecino) => vecino !== undefined && vecino - partes[i] > DESNIVEL;
+  const [antes, despues] = [sube(partes[i - 1]), sube(partes[i + 1])];
+  if (antes && despues) return partes[i] > 0.2 ? " rt-grafica__dato--debajo" : "";
+  if (despues) return " rt-grafica__dato--izquierda";
+  return antes ? " rt-grafica__dato--derecha" : "";
+}
+
+/**
+ * Gráfica de barras o de línea, con el valor escrito en cada dato. Empieza siempre en cero.
+ * Los datos son una lista: un lector de pantalla los lee uno a uno. Si no caben de pie, las barras se
+ * tumban y los textos de la línea se giran; una línea que no cabría en una hoja se dibuja con barras tumbadas.
+ *
+ * @param {object} datos
+ * @param {{nombre: string, valor: string|number}[]} datos.datos valor admite coma decimal y se ve como se escribió
+ * @param {"barras"|"linea"} [datos.forma="barras"]
+ * @param {string} [datos.titulo]
+ * @param {string} [datos.nota]
+ * @returns {string} HTML
+ */
+export function grafica(datos) {
+  exigirObjeto("grafica", datos);
+  if (falta(datos.datos) || (Array.isArray(datos.datos) && datos.datos.length === 0)) {
+    throw new ErrorRotativa("grafica: falta datos, que es obligatorio.");
+  }
+  if (!Array.isArray(datos.datos) || !datos.datos.every(esObjeto)) {
+    throw new ErrorRotativa('grafica: datos debe ser una lista, por ejemplo [{ nombre: "Mayo", valor: "12,5" }].');
+  }
+  const lista = datos.datos.map((dato, i) => {
+    const cantidad = leerCantidad(dato.valor);
+    const valor = exigirTexto("grafica", `datos[${i}].valor`, dato.valor);
+    if (cantidad === null) {
+      throw new ErrorRotativa(`grafica: datos[${i}].valor ${mostrar(dato.valor)} no es un número admitido. ${AYUDA_CANTIDAD}`);
+    }
+    return { nombre: exigirTexto("grafica", `datos[${i}].nombre`, dato.nombre), valor, cantidad };
+  });
+  const forma = elegir("grafica", "forma", datos.forma, FORMAS_GRAFICA, "barras");
+  const titulo = leerTexto("grafica", "titulo", datos.titulo);
+  const nota = leerTexto("grafica", "nota", datos.nota);
+
+  const maximo = mayor(lista.map(({ cantidad }) => cantidad));
+  const partes = lista.map(({ cantidad }) => (maximo > 0 ? Number((cantidad / maximo).toFixed(4)) : 0));
+
+  const valores = mayor(lista.map(({ valor }) => loQueSeVe(valor).length));
+  const nombreMayor = mayor(lista.map(({ nombre }) => loQueSeVe(nombre).length));
+  const nombresNoCaben =
+    nombreMayor > 24 || lista.length * mayor(lista.map(({ nombre }) => palabraMasLarga(nombre))) > ANCHO_GRAFICA;
+  const valoresNoCaben = lista.length * valores > ANCHO_GRAFICA;
+
+  // Ancho de una línea con los textos girados: un nombre ocupa un renglón por cada 24 letras.
+  const minimo = lista.length * 1.4 * (nombresNoCaben ? Math.ceil(nombreMayor / 24) : 1);
+  const seGira = forma === "linea" && (nombresNoCaben || valoresNoCaben);
+  const seTumba = forma === "barras" ? nombresNoCaben || valoresNoCaben : seGira && minimo > ANCHO_GRAFICA;
+  const esLinea = forma === "linea" && !seTumba;
+  const seDesplaza = esLinea && seGira && minimo > ANCHO_GRAFICA / 2;
+
+  const clases = [`rt-grafica--${esLinea ? "linea" : "barras"}`, `rt-grafica--${seTumba ? "tumbada" : "vertical"}`];
+  if (esLinea && nombresNoCaben) clases.push("rt-grafica--nombres-girados");
+  if (esLinea && valoresNoCaben) clases.push("rt-grafica--valores-girados");
+  if (seDesplaza) clases.push("rt-grafica--densa");
+
+  const puntos = partes.map(
+    (parte, i) => `${(((i + 0.5) / lista.length) * 100).toFixed(2)},${(100 - parte * 100).toFixed(2)}`
+  );
+  const trazo = esLinea
+    ? '<svg class="rt-grafica__trazo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      `<polyline points="${puntos.join(" ")}" vector-effect="non-scaling-stroke"/></svg>`
+    : "";
+  const escritos = lista.map(({ nombre, valor }, i) => {
+    const lado = esLinea && !valoresNoCaben ? ladoDelValor(partes, i) : "";
+    return (
+      `<li class="rt-grafica__dato${lado}"${escribirEstilo({ parte: partes[i] })}>` +
+      `<span class="rt-grafica__nombre">${nombre}</span> <span class="rt-grafica__valor">${valor}</span>` +
+      '<span class="rt-grafica__marca"></span></li>'
+    );
+  });
+  return (
+    `<figure class="rt-grafica ${clases.join(" ")}">` +
+    (titulo && `<figcaption class="rt-grafica__titulo">${titulo}</figcaption>`) +
+    escribirCaja(
+      titulo || "Gráfica",
+      `<div class="rt-grafica__lienzo"${escribirEstilo({ valores, ...(seDesplaza ? { minimo: Number(minimo.toFixed(1)) } : {}) })}>${trazo}` +
+        `<ul class="rt-grafica__datos" role="list">${escritos.join("")}</ul></div>`,
+      seDesplaza
+    ) +
+    (nota && `<p class="rt-grafica__nota">${nota}</p>`) +
+    "</figure>"
   );
 }
 

@@ -13,11 +13,13 @@ import {
   COLUMNAS_TEXTO,
   DISPOSICIONES,
   ENCUADRE,
+  FORMAS_GRAFICA,
   FORMAS_LISTA,
   GROSORES_FILETE,
   GROSORES_LINEA,
   IDIOMAS,
   LADOS_FOTO,
+  MAX_COLUMNAS_TABLA,
   NIVELES,
   RECORTES,
   TAMANOS,
@@ -125,6 +127,26 @@ export const BLOQUES = {
   lista: {
     puntos: con("Admite las mismas marcas que texto", obligatorio(textos)),
     forma: opcion(FORMAS_LISTA),
+  },
+  tabla: {
+    filas: con("Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto", {
+      clase: "filas",
+      maxColumnas: MAX_COLUMNAS_TABLA,
+      obligatorio: true,
+    }),
+    titulo: texto,
+    nota: texto,
+  },
+  grafica: {
+    datos: obligatorio(
+      objetos({
+        nombre: obligatorio(texto),
+        valor: con("Solo el número, con coma decimal; por ejemplo 2,01. Sin negativos", { clase: "cantidad", obligatorio: true }),
+      })
+    ),
+    forma: opcion(FORMAS_GRAFICA),
+    titulo: texto,
+    nota: con("Aquí se dice la unidad", texto),
   },
   cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
 };

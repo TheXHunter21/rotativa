@@ -40,6 +40,8 @@ const EJEMPLOS = {
   opcion: ({ opciones }) => opciones[0],
   numero: ({ limites }) => limites.min,
   punto: () => [50, 20],
+  cantidad: () => "1.234,5",
+  filas: (_campo, texto) => [[texto, texto], [texto]],
   color: () => "principal",
   colores: () => ["secundario"],
   columnas: () => [12],
@@ -78,6 +80,13 @@ const seccionesCon = (texto) => ({
   pie: rellenar(PIE, texto),
 });
 
+/** La forma de tablas y gráficas depende de lo largos que sean sus textos: se quita para comparar. */
+const sinForma = (html) =>
+  html
+    .replace(/ rt-grafica--(tumbada|vertical)| class="rt-tabla__larga"/g, "")
+    .replace(/ style="--rt-(letras|total):[\d.]+"/g, "")
+    .replace(/(class="rt-caja") tabindex="0" role="region" aria-label="[^"]*"/g, "$1");
+
 /** Rutas de todos los valores de un objeto, incluidos los intermedios. */
 function rutas(valor, ruta = []) {
   if (valor === null || typeof valor !== "object") return [ruta];
@@ -102,7 +111,7 @@ test("un ataque en todos los campos a la vez solo produce texto", () => {
       // La imagen no admite caracteres de control: ese campo se comprueba en test/foto.test.js.
       const html = renderizar(JSON.parse(JSON.stringify(crear(texto)).replaceAll("\\u0000", "")));
       const limpio = escapado(texto.replaceAll("\u0000", ""));
-      assert.equal(html.replaceAll(limpio, "MARCA"), inofensivo, ataque);
+      assert.equal(sinForma(html.replaceAll(limpio, "MARCA")), sinForma(inofensivo), ataque);
     }
   }
 });
