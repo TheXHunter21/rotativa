@@ -4,6 +4,7 @@ import {
   AYUDA_FECHA,
   ErrorRotativa,
   elegir,
+  escribirEstilo,
   esObjeto,
   escribirFecha,
   exigirObjeto,
@@ -13,6 +14,7 @@ import {
   leerEntero,
   leerImagen,
   leerLista,
+  leerNumero,
   leerTexto,
   mostrar,
   terminar,
@@ -22,6 +24,16 @@ export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
 const MAX_COLUMNAS = 12;
+
+/** Límites de las medidas que elige quien escribe la edición. Los tamaños van en --rt-unidad. */
+export const TAMANOS = { min: 12, max: 120 };
+export const GROSORES_LINEA = { min: 0, max: 12 };
+export const ALTOS_LOGO = { min: 20, max: 160 };
+
+export const DISPOSICIONES = ["linea", "izquierda", "centro"];
+
+/** Alineaciones, con su valor en CSS. */
+export const ALINEACIONES = { izquierda: "left", centro: "center", derecha: "right", justificado: "justify" };
 
 /** Idiomas de la palabra del día: código para el navegador y nombre para el lector. */
 export const IDIOMAS = {
@@ -40,6 +52,18 @@ function escribirFuentes(nombres) {
   if (nombres.length === 0) return "";
   const rotulo = nombres.length === 1 ? "Fuente" : "Fuentes";
   return `<p class="rt-fuentes">${rotulo}: ${nombres.join(", ")}</p>`;
+}
+
+/** Lugar y fecha, común a cabecera y encabezado. Recibe los textos ya escapados. */
+function escribirLugarYFecha(funcion, lugar, fecha, original) {
+  if (!fecha) return lugar;
+  const escrita = escribirFecha(fecha);
+  if (escrita === null) {
+    throw new ErrorRotativa(`${funcion}: fecha ${mostrar(original)} no es una fecha válida. ${AYUDA_FECHA}`);
+  }
+  const visible = lugar ? escrita : escrita[0].toUpperCase() + escrita.slice(1);
+  const cuando = `<time datetime="${fecha}">${visible}</time>`;
+  return lugar ? `${lugar}, ${cuando}` : cuando;
 }
 
 /** Título y subtítulos, común a titular y articulo. Recibe los textos ya escapados. */
@@ -90,17 +114,7 @@ export function cabecera(datos) {
   const oreja = (texto) => (texto ? `<p class="rt-cabecera__oreja">${texto}</p>` : "");
   const orejas = lema || aviso ? " rt-cabecera__rotulo--orejas" : "";
 
-  let cuando = "";
-  if (fecha) {
-    const escrita = escribirFecha(fecha);
-    if (escrita === null) {
-      throw new ErrorRotativa(`cabecera: fecha ${mostrar(datos.fecha)} no es una fecha válida. ${AYUDA_FECHA}`);
-    }
-    const visible = lugar ? escrita : escrita[0].toUpperCase() + escrita.slice(1);
-    cuando = `<time datetime="${fecha}">${visible}</time>`;
-  }
-  const dondeYCuando = [lugar, cuando].filter(Boolean).join(", ");
-  const tira = [edicion, dondeYCuando, resumen]
+  const tira = [edicion, escribirLugarYFecha("cabecera", lugar, fecha, datos.fecha), resumen]
     .filter(Boolean)
     .map((dato) => `<span>${dato}</span>`)
     .join("");
@@ -112,6 +126,84 @@ export function cabecera(datos) {
     filete({ tipo: "doble" }) +
     (tira ? `<div class="rt-cabecera__datos">${tira}</div>` : "") +
     "</header>"
+  );
+}
+
+/**
+ * Cabecera de la plantilla secciones: nombre, logotipos y datos sobre una línea. Genera el <h1>.
+ *
+ * Los campos fuente, color y fondo de aspecto los aplica renderizar(), que conoce los colores de la edición.
+ *
+ * @param {object} datos
+ * @param {string} datos.nombre
+ * @param {string} [datos.lema] texto bajo el nombre
+ * @param {string} [datos.autor] solo el nombre; la palabra "Por" la pone la librería
+ * @param {string} [datos.edicion]
+ * @param {string} [datos.lugar]
+ * @param {string} [datos.fecha] en formato AAAA-MM-DD
+ * @param {{imagen?: string, alternativo?: string}[]} [datos.logos] los que no tienen imagen no se dibujan
+ * @param {object} [datos.aspecto] disposicion ("linea", "izquierda" o "centro"), tamano del nombre,
+ *   linea (grosor; 0 la quita) y altoLogos
+ * @returns {string} HTML
+ */
+export function encabezado(datos) {
+  exigirObjeto("encabezado", datos);
+  const nombre = exigirTexto("encabezado", "nombre", datos.nombre);
+  const [lema, autor, edicion, lugar, fecha] = ["lema", "autor", "edicion", "lugar", "fecha"].map((campo) =>
+    leerTexto("encabezado", campo, datos[campo])
+  );
+  const aspecto = falta(datos.aspecto) ? {} : datos.aspecto;
+  if (!esObjeto(aspecto)) throw new ErrorRotativa("encabezado: aspecto debe ser un objeto.");
+  const disposicion = elegir("encabezado", "aspecto.disposicion", aspecto.disposicion, DISPOSICIONES, "linea");
+  const medidas = {
+    tamano: leerNumero("encabezado", "aspecto.tamano", aspecto.tamano, TAMANOS),
+    linea: leerNumero("encabezado", "aspecto.linea", aspecto.linea, GROSORES_LINEA),
+    "alto-logos": leerNumero("encabezado", "aspecto.altoLogos", aspecto.altoLogos, ALTOS_LOGO),
+  };
+  const puestas = Object.fromEntries(Object.entries(medidas).filter(([, valor]) => valor !== undefined));
+
+  const lista = falta(datos.logos) ? [] : datos.logos;
+  if (!Array.isArray(lista) || !lista.every(esObjeto)) {
+    throw new ErrorRotativa('encabezado: logos debe ser una lista, por ejemplo [{ imagen: "…", alternativo: "…" }].');
+  }
+  const logos = lista
+    .map((logo, i) => {
+      const imagen = leerImagen("encabezado", `logos[${i}].imagen`, logo.imagen);
+      const alternativo = leerTexto("encabezado", `logos[${i}].alternativo`, logo.alternativo);
+      return imagen && `<img class="rt-encabezado__logo" src="${imagen}" alt="${alternativo}">`;
+    })
+    .join("");
+  const credito = [autor && `Por ${autor}`, edicion, escribirLugarYFecha("encabezado", lugar, fecha, datos.fecha)]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    `<header class="rt-encabezado rt-encabezado--${disposicion}"${escribirEstilo(puestas)}>` +
+    '<div class="rt-encabezado__marca">' +
+    (logos && `<div class="rt-encabezado__logos">${logos}</div>`) +
+    `<div class="rt-encabezado__rotulo"><h1 class="rt-encabezado__nombre">${nombre}</h1>` +
+    (lema && `<p class="rt-encabezado__lema">${lema}</p>`) +
+    "</div></div>" +
+    (credito && `<p class="rt-encabezado__datos">${credito}</p>`) +
+    "</header>"
+  );
+}
+
+/**
+ * Pie de la plantilla secciones: una nota al final, por ejemplo la universidad y el curso.
+ *
+ * @param {object} datos
+ * @param {string} datos.texto
+ * @param {"izquierda"|"centro"|"derecha"|"justificado"} [datos.alineacion="centro"]
+ * @returns {string} HTML
+ */
+export function pie(datos) {
+  exigirObjeto("pie", datos);
+  const texto = exigirTexto("pie", "texto", datos.texto);
+  const alineacion = elegir("pie", "alineacion", datos.alineacion, Object.keys(ALINEACIONES), "centro");
+  return (
+    `<footer class="rt-pie"${escribirEstilo({ alineacion: ALINEACIONES[alineacion] })}>` +
+    `<p class="rt-pie__texto">${texto}</p></footer>`
   );
 }
 

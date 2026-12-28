@@ -1,5 +1,10 @@
 # Cambios
 
+## Sin publicar
+
+- Plantilla `secciones`: secciones con columnas libres, colores, fuentes y estilo por bloque.
+- Componentes `encabezado` y `pie`.
+
 ## 0.1.0
 
 Primera versión.

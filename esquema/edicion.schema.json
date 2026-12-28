@@ -1,159 +1,496 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Edición de rotativa",
-  "description": "Un periódico completo. Un campo opcional vacío (\"\" o null) equivale a no ponerlo. Los id de los bloques no pueden repetirse; JSON Schema no puede comprobarlo, validar() sí.",
+  "description": "Una publicación completa. Sus campos dependen de la plantilla. Un campo opcional vacío (\"\" o null) equivale a no ponerlo. JSON Schema no puede comprobar que los id no se repitan ni que las columnas sumen 12; validar() sí.",
   "type": "object",
-  "required": [
-    "version",
-    "cabecera",
-    "bloques"
-  ],
-  "additionalProperties": false,
-  "properties": {
-    "version": {
-      "description": "Versión del formato, no de la librería",
-      "enum": [
-        1
-      ]
-    },
-    "plantilla": {
-      "enum": [
-        "clasica",
-        "",
-        null
-      ]
-    },
-    "tema": {
-      "enum": [
-        "clasico",
-        "",
-        null
-      ]
-    },
-    "distribucion": {
-      "enum": [
-        "tres",
-        "dos",
-        "una",
-        "",
-        null
-      ]
-    },
-    "estilo": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/vacio"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "color": {
-              "enum": [
-                "azul",
-                "rojo",
-                "verde",
-                "negro",
-                "",
-                null
-              ]
-            },
-            "papel": {
-              "enum": [
-                "prensa",
-                "blanco",
-                "crema",
-                "",
-                null
-              ]
-            },
-            "separador": {
-              "enum": [
-                "grueso",
-                "fino",
-                "doble",
-                "",
-                null
-              ]
-            },
-            "rotulo": {
-              "enum": [
-                "gotica",
-                "clasica",
-                "moderna",
-                "",
-                null
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "cabecera": {
+  "if": {
+    "required": [
+      "plantilla"
+    ],
+    "properties": {
+      "plantilla": {
+        "const": "secciones"
+      }
+    }
+  },
+  "then": {
+    "$ref": "#/$defs/edicionSecciones"
+  },
+  "else": {
+    "$ref": "#/$defs/edicionClasica"
+  },
+  "$defs": {
+    "edicionClasica": {
       "type": "object",
       "required": [
-        "nombre"
+        "version",
+        "cabecera",
+        "bloques"
       ],
       "additionalProperties": false,
       "properties": {
-        "nombre": {
-          "$ref": "#/$defs/textoObligatorio"
+        "version": {
+          "description": "Versión del formato, no de la librería",
+          "enum": [
+            1
+          ]
         },
-        "lema": {
-          "description": "Recuadro a la izquierda del nombre",
-          "$ref": "#/$defs/texto"
+        "plantilla": {
+          "enum": [
+            "clasica",
+            "",
+            null
+          ]
         },
-        "aviso": {
-          "description": "Recuadro a la derecha del nombre",
-          "$ref": "#/$defs/texto"
+        "tema": {
+          "enum": [
+            "clasico",
+            "",
+            null
+          ]
         },
-        "edicion": {
-          "$ref": "#/$defs/texto"
+        "distribucion": {
+          "enum": [
+            "tres",
+            "dos",
+            "una",
+            "",
+            null
+          ]
         },
-        "lugar": {
-          "$ref": "#/$defs/texto"
-        },
-        "fecha": {
-          "description": "AAAA-MM-DD",
+        "estilo": {
           "anyOf": [
             {
               "$ref": "#/$defs/vacio"
             },
             {
-              "type": "string",
-              "format": "date"
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "enum": [
+                    "azul",
+                    "rojo",
+                    "verde",
+                    "negro",
+                    "",
+                    null
+                  ]
+                },
+                "papel": {
+                  "enum": [
+                    "prensa",
+                    "blanco",
+                    "crema",
+                    "",
+                    null
+                  ]
+                },
+                "separador": {
+                  "enum": [
+                    "grueso",
+                    "fino",
+                    "doble",
+                    "",
+                    null
+                  ]
+                },
+                "rotulo": {
+                  "enum": [
+                    "gotica",
+                    "clasica",
+                    "moderna",
+                    "",
+                    null
+                  ]
+                }
+              }
             }
           ]
         },
-        "resumen": {
-          "$ref": "#/$defs/texto"
-        }
-      }
-    },
-    "titulosZona": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/vacio"
-        },
-        {
+        "cabecera": {
           "type": "object",
+          "required": [
+            "nombre"
+          ],
           "additionalProperties": false,
           "properties": {
-            "inferior": {
+            "nombre": {
+              "$ref": "#/$defs/textoObligatorio"
+            },
+            "lema": {
+              "description": "Recuadro a la izquierda del nombre",
+              "$ref": "#/$defs/texto"
+            },
+            "aviso": {
+              "description": "Recuadro a la derecha del nombre",
+              "$ref": "#/$defs/texto"
+            },
+            "edicion": {
+              "$ref": "#/$defs/texto"
+            },
+            "lugar": {
+              "$ref": "#/$defs/texto"
+            },
+            "fecha": {
+              "description": "AAAA-MM-DD",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/vacio"
+                },
+                {
+                  "type": "string",
+                  "format": "date"
+                }
+              ]
+            },
+            "resumen": {
               "$ref": "#/$defs/texto"
             }
           }
+        },
+        "titulosZona": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inferior": {
+                  "$ref": "#/$defs/texto"
+                }
+              }
+            }
+          ]
+        },
+        "bloques": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          }
         }
-      ]
-    },
-    "bloques": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/bloque"
       }
-    }
-  },
-  "$defs": {
+    },
+    "edicionSecciones": {
+      "type": "object",
+      "required": [
+        "version",
+        "secciones"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "Versión del formato, no de la librería",
+          "enum": [
+            1
+          ]
+        },
+        "plantilla": {
+          "const": "secciones"
+        },
+        "tema": {
+          "enum": [
+            "clasico",
+            "",
+            null
+          ]
+        },
+        "colores": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "principal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "secundario": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "papel": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "tinta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "fuentes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "titulos": {
+                  "enum": [
+                    "old-standard",
+                    "bodoni",
+                    "caslon",
+                    "garamond",
+                    "source-serif",
+                    "literata",
+                    "stix",
+                    "schibsted",
+                    "bricolage",
+                    "atkinson",
+                    "gotica",
+                    "",
+                    null
+                  ]
+                },
+                "textos": {
+                  "enum": [
+                    "old-standard",
+                    "bodoni",
+                    "caslon",
+                    "garamond",
+                    "source-serif",
+                    "literata",
+                    "stix",
+                    "schibsted",
+                    "bricolage",
+                    "atkinson",
+                    "gotica",
+                    "",
+                    null
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "cabecera": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "nombre"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "nombre": {
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "lema": {
+                  "description": "Texto bajo el nombre",
+                  "$ref": "#/$defs/texto"
+                },
+                "autor": {
+                  "description": "Solo el nombre, sin la palabra Por",
+                  "$ref": "#/$defs/texto"
+                },
+                "edicion": {
+                  "$ref": "#/$defs/texto"
+                },
+                "lugar": {
+                  "$ref": "#/$defs/texto"
+                },
+                "fecha": {
+                  "description": "AAAA-MM-DD",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  ]
+                },
+                "logos": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "imagen": {
+                            "description": "Vacía si aún no hay imagen",
+                            "$ref": "#/$defs/imagen"
+                          },
+                          "alternativo": {
+                            "$ref": "#/$defs/texto"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "aspecto": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "disposicion": {
+                          "enum": [
+                            "linea",
+                            "izquierda",
+                            "centro",
+                            "",
+                            null
+                          ]
+                        },
+                        "tamano": {
+                          "description": "Tamaño del nombre",
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 12,
+                              "maximum": 120
+                            }
+                          ]
+                        },
+                        "fuente": {
+                          "enum": [
+                            "old-standard",
+                            "bodoni",
+                            "caslon",
+                            "garamond",
+                            "source-serif",
+                            "literata",
+                            "stix",
+                            "schibsted",
+                            "bricolage",
+                            "atkinson",
+                            "gotica",
+                            "",
+                            null
+                          ]
+                        },
+                        "color": {
+                          "$ref": "#/$defs/color"
+                        },
+                        "fondo": {
+                          "$ref": "#/$defs/color"
+                        },
+                        "linea": {
+                          "description": "Grosor de la línea inferior; 0 la quita",
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 12
+                            }
+                          ]
+                        },
+                        "altoLogos": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 20,
+                              "maximum": 160
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "secciones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seccion"
+          }
+        },
+        "pie": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "alineacion": {
+                  "enum": [
+                    "izquierda",
+                    "centro",
+                    "derecha",
+                    "justificado",
+                    "",
+                    null
+                  ]
+                },
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "fondo": {
+                  "$ref": "#/$defs/color"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "vacio": {
       "type": [
         "string",
@@ -191,6 +528,29 @@
         "null"
       ],
       "pattern": "^(?!\\s*[A-Za-z][A-Za-z0-9+.-]*:)[^\\u0000-\\u001f]*$|^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$"
+    },
+    "codigoColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "color": {
+      "description": "principal, secundario, papel, tinta o un código #rrggbb",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/vacio"
+        },
+        {
+          "enum": [
+            "principal",
+            "secundario",
+            "papel",
+            "tinta"
+          ]
+        },
+        {
+          "$ref": "#/$defs/codigoColor"
+        }
+      ]
     },
     "bloque": {
       "type": "object",
@@ -430,6 +790,571 @@
                   "recuadro",
                   "palabra"
                 ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bloqueDeSeccion": {
+      "type": "object",
+      "required": [
+        "id",
+        "tipo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Distinto en cada bloque",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "tipo": {
+          "enum": [
+            "articulo",
+            "titular",
+            "foto",
+            "cita",
+            "breve",
+            "recuadro",
+            "palabra",
+            "filete"
+          ]
+        },
+        "datos": true,
+        "estilo": true
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "articulo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/articulo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "titular"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/titular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "foto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/foto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cita"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cita"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "breve"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/breve"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "recuadro"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/recuadro"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "palabra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/palabra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "filete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "datos": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/filete"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "recuadro"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "fondo": {
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "seccion": {
+      "type": "object",
+      "required": [
+        "id",
+        "columnas",
+        "contenido"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Distinto en cada sección y en cada bloque",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "columnas": {
+          "description": "Ancho de cada columna. Deben sumar 12",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 12
+          }
+        },
+        "fondo": {
+          "$ref": "#/$defs/color"
+        },
+        "fondosColumnas": {
+          "description": "Un color por columna, o null para dejarla sin fondo",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          ]
+        },
+        "espacio": {
+          "description": "Aire por encima y por debajo",
+          "enum": [
+            "justo",
+            "normal",
+            "amplio",
+            "",
+            null
+          ]
+        },
+        "linea": {
+          "description": "Línea vertical entre las columnas",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "centrado": {
+          "description": "Centra en vertical el contenido de las columnas",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "contenido": {
+          "description": "Una lista de bloques por columna",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/bloqueDeSeccion"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "fondosColumnas": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "fondosColumnas": {
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "fondosColumnas": {
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "fondosColumnas": {
+                "maxItems": 4
               }
             }
           }
@@ -679,7 +1604,6 @@
         },
         "contenido": {
           "type": "array",
-          "minItems": 1,
           "items": {
             "type": "object",
             "required": [
@@ -694,7 +1618,8 @@
                 "$ref": "#/$defs/textoObligatorio"
               }
             }
-          }
+          },
+          "minItems": 1
         },
         "marco": {
           "enum": [

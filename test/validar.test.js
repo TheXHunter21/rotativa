@@ -33,6 +33,7 @@ function cumple(valor, regla) {
     title: () => true,
     description: () => true,
     then: () => true,
+    else: () => true,
     $ref: (ruta) => cumple(valor, esquema.$defs[ruta.replace("#/$defs/", "")]),
     type: (tipo) => [tipo].flat().some((nombre) => tipos[nombre]),
     enum: (opciones) => opciones.includes(valor),
@@ -43,6 +44,9 @@ function cumple(valor, regla) {
       return !tipos.string || esFecha(valor);
     },
     minimum: (minimo) => !tipos.number || valor >= minimo,
+    maximum: (maximo) => !tipos.number || valor <= maximo,
+    exclusiveMinimum: (minimo) => !tipos.number || valor > minimo,
+    maxItems: (maximo) => !tipos.array || valor.length <= maximo,
     minItems: (minimo) => !tipos.array || valor.length >= minimo,
     items: (hija) => !tipos.array || valor.every((parte) => cumple(parte, hija)),
     contains: (hija) => !tipos.array || valor.some((parte) => cumple(parte, hija)),
@@ -53,7 +57,7 @@ function cumple(valor, regla) {
       !esObjeto || Object.keys(valor).every((n) => Object.hasOwn(regla.properties, n) || cumple(valor[n], hija)),
     anyOf: (hijas) => hijas.some((hija) => cumple(valor, hija)),
     allOf: (hijas) => hijas.every((hija) => cumple(valor, hija)),
-    if: (condicion) => !cumple(valor, condicion) || cumple(valor, regla.then),
+    if: (condicion) => cumple(valor, (cumple(valor, condicion) ? regla.then : regla.else) ?? true),
   };
   return Object.entries(regla).every(([palabra, argumento]) => {
     assert.ok(Object.hasOwn(palabras, palabra), `El evaluador no conoce "${palabra}"`);
@@ -75,7 +79,42 @@ const base = (cambios) => ({ version: 1, cabecera: { nombre: "N" }, bloques: [],
 const bloque = (tipo, datos, cambios) =>
   base({ bloques: [{ id: "a", tipo, zona: "principal", datos: { ...DATOS[tipo], ...datos }, ...cambios }] });
 
+const seccion = (cambios) => ({ id: "s1", columnas: [12], contenido: [[]], ...cambios });
+const conSecciones = (secciones, cambios) => ({ version: 1, plantilla: "secciones", secciones, ...cambios });
+/** Un bloque dentro de la única columna de una sección. */
+const suelto = (tipo, cambios) =>
+  conSecciones([seccion({ contenido: [[{ id: "a", tipo, datos: DATOS[tipo], ...cambios }]] })]);
+const conCabecera = (cambios) => conSecciones([], { cabecera: { nombre: "N", ...cambios } });
+
 const VALIDAS = {
+  "secciones sin nada": conSecciones([]),
+  "sección vacía": conSecciones([seccion()]),
+  "secciones con opcionales vacíos": conSecciones(
+    [seccion({ fondo: "", fondosColumnas: null, espacio: "", linea: null, centrado: "" })],
+    { tema: "", colores: null, fuentes: "", cabecera: null, pie: "" }
+  ),
+  "colores y fuentes": conSecciones([], {
+    colores: { principal: "#1746C7", papel: "" }, fuentes: { titulos: "schibsted", textos: null },
+  }),
+  "columnas con decimales": conSecciones([seccion({ columnas: [3.33, 5.33, 3.33], contenido: [[], [], []] })]),
+  "sección completa": conSecciones([
+    seccion({
+      columnas: [8, 4], fondo: "principal", fondosColumnas: [null, "#ffe9a8"], espacio: "amplio", linea: true,
+      centrado: true, contenido: [[], []],
+    }),
+  ]),
+  "cabecera de secciones completa": conCabecera({
+    lema: "L", autor: "A", edicion: "E", lugar: "Madrid", fecha: "2026-12-28",
+    logos: [{ imagen: "img/a.svg", alternativo: "Escudo" }, { imagen: "" }],
+    aspecto: { disposicion: "centro", tamano: 68.5, fuente: "gotica", color: "tinta", fondo: "#ffffff", linea: 0, altoLogos: 40 },
+  }),
+  "cabecera de secciones con partes vacías": conCabecera({ logos: [], aspecto: { fuente: "", linea: null } }),
+  "pie completo": conSecciones([], { pie: { texto: "P", alineacion: "derecha", color: "papel", fondo: "tinta" } }),
+  ...Object.fromEntries(Object.keys(DATOS).map((tipo) => [`${tipo} en una sección`, suelto(tipo)])),
+  "estilo completo": suelto("recuadro", {
+    estilo: { fuente: "stix", tamano: 16.5, color: "tinta", fondo: "secundario", alineacion: "centro", negrita: true, cursiva: false },
+  }),
+  "estilo vacío": suelto("titular", { estilo: { fuente: "", tamano: null, color: "", alineacion: "", negrita: null } }),
   "imagen jpg incrustada": bloque("foto", { imagen: "data:image/jpg;base64,AAAA" }),
   demo,
   "mínima": base(),
@@ -96,6 +135,44 @@ const VALIDAS = {
 };
 
 const INVALIDAS = {
+  "secciones sin plantilla": { version: 1, secciones: [] },
+  "secciones en clasica": base({ secciones: [] }),
+  "colores en clasica": base({ colores: {} }),
+  "estilo de bloque en clasica": bloque("breve", {}, { estilo: {} }),
+  "bloques en secciones": conSecciones([], { bloques: [] }),
+  "distribución en secciones": conSecciones([], { distribucion: "tres" }),
+  "aviso en la cabecera de secciones": conCabecera({ aviso: "A" }),
+  "zona en una sección": suelto("breve", { zona: "principal" }),
+  "sin secciones": { version: 1, plantilla: "secciones" },
+  "secciones que no es lista": conSecciones({}),
+  "sección que no es objeto": conSecciones(["a"]),
+  "sección sin id": conSecciones([seccion({ id: "" })]),
+  "sin columnas": conSecciones([seccion({ columnas: [], contenido: [] })]),
+  "cinco columnas": conSecciones([seccion({ columnas: [2, 2, 2, 2, 4], contenido: [[], [], [], [], []] })]),
+  "columna de ancho cero": conSecciones([seccion({ columnas: [12, 0], contenido: [[], []] })]),
+  "columnas entre comillas": conSecciones([seccion({ columnas: ["12"] })]),
+  "menos contenido que columnas": conSecciones([seccion({ columnas: [6, 6] })]),
+  "más contenido que columnas": conSecciones([seccion({ contenido: [[], []] })]),
+  "contenido sin listas": conSecciones([seccion({ contenido: [{ id: "a", tipo: "filete" }] })]),
+  "más fondos que columnas": conSecciones([seccion({ fondosColumnas: ["papel", "tinta"] })]),
+  "espacio desconocido": conSecciones([seccion({ espacio: "enorme" })]),
+  "nombre de color de CSS": conSecciones([seccion({ fondo: "red" })]),
+  "color rgb": conSecciones([seccion({ fondo: "rgb(0,0,0)" })]),
+  "color corto": conSecciones([seccion({ fondo: "#fff" })]),
+  "color con otra regla": conSecciones([seccion({ fondo: "#ffffff;background:url(//x)" })]),
+  "color con salto de línea": conSecciones([seccion({ fondo: "#ffffff\n" })]),
+  "color de la edición con nombre": conSecciones([], { colores: { papel: "tinta" } }),
+  "fuente desconocida": conSecciones([], { fuentes: { titulos: "Arial" } }),
+  "fuente heredada": conSecciones([], { fuentes: { titulos: "constructor" } }),
+  "fondo en un titular": suelto("titular", { estilo: { fondo: "principal" } }),
+  "tamaño de más": suelto("titular", { estilo: { tamano: 121 } }),
+  "tamaño entre comillas": suelto("titular", { estilo: { tamano: "20" } }),
+  "negrita entre comillas": suelto("titular", { estilo: { negrita: "true" } }),
+  "alineación desconocida": suelto("titular", { estilo: { alineacion: "center" } }),
+  "línea de más en la cabecera": conCabecera({ aspecto: { linea: 13 } }),
+  "logotipo svg incrustado": conCabecera({ logos: [{ imagen: "data:image/svg+xml;base64,PHN2Zz4=" }] }),
+  "cabecera de secciones sin nombre": conSecciones([], { cabecera: { autor: "A" } }),
+  "pie sin texto": conSecciones([], { pie: { alineacion: "centro" } }),
   "nombre invisible": base({ cabecera: { nombre: "\u200b\u2060" } }),
   "párrafos invisibles": bloque("articulo", { parrafos: ["\u200b"] }),
   "no es un objeto": [],
@@ -177,6 +254,33 @@ test("cada error dice dónde está, qué pasa y qué se admite", () => {
     const errores = validar(edicion);
     assert.equal(errores.length, 1, errores.join("\n"));
     assert.match(errores[0], esperado);
+  }
+});
+
+test("los errores de una sección dicen dónde están y qué se esperaba", () => {
+  const casos = [
+    [base({ secciones: [] }), /^secciones: este campo solo existe en la plantilla "secciones"\. Usa uno de estos: version, plantilla/],
+    [conSecciones([], { bloques: [] }), /^bloques: este campo solo existe en la plantilla "clasica"\./],
+    [suelto("breve", { zona: "principal" }), /^secciones\[0\]\.contenido\[0\]\[0\]\.zona: este campo solo existe en la plantilla "clasica"\./],
+    [{ version: 1, secciones: [] }, /^plantilla: falta\. Una edición con secciones necesita "plantilla": "secciones"\./],
+    [conSecciones([seccion({ columnas: [8, 3], contenido: [[], []] })]), /^secciones\[0\]\.columnas: los anchos suman 11\. Usa de 1 a 4 números que sumen 12/],
+    [conSecciones([seccion({ columnas: [6, 6] })]), /^secciones\[0\]\.contenido: .* Hay 2 en columnas y 1 en contenido\./],
+    [conSecciones([seccion({ fondo: "rojo" })]), /^secciones\[0\]\.fondo: "rojo" no es un color admitido\. Usa principal, secundario, papel, tinta o un código/],
+  ];
+  for (const [edicion, esperado] of casos) {
+    const errores = validar(edicion);
+    assert.equal(errores.length, 1, errores.join("\n"));
+    assert.match(errores[0], esperado);
+  }
+});
+
+test("los id no se repiten entre secciones y bloques, ni entre secciones distintas", () => {
+  const con = (id, idBloque) => seccion({ id, contenido: [[{ id: idBloque, tipo: "filete" }]] });
+  assert.deepEqual(validar(conSecciones([con("s1", "a"), con("s2", "b")])), []);
+  for (const secciones of [[con("s1", "s1")], [con("s1", "a"), con("s1", "b")], [con("s1", "a"), con("s2", "a")]]) {
+    const errores = validar(conSecciones(secciones));
+    assert.equal(errores.length, 1);
+    assert.match(errores[0], /está repetido\. Cada sección y cada bloque necesitan un id distinto\./);
   }
 });
 

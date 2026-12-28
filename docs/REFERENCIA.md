@@ -7,7 +7,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 | Campo | Valores |
 |---|---|
 | `version` | `1`. Es la versión del formato, no de la librería |
-| `plantilla` | `clasica` |
+| `plantilla` | `clasica` o [`secciones`](#la-plantilla-secciones). Esta tabla es la de `clasica` |
 | `tema` | `clasico` |
 | `distribucion` | `tres`, `dos` o `una` |
 | `estilo.color` | `azul`, `rojo`, `verde`, `negro` |
@@ -25,16 +25,89 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 - **Aspecto automático:** si un `articulo` no indica `nivel`, `columnas` o `capital`, la plantilla los elige según su zona.
 - **Errores:** `renderizar` es tolerante. Un bloque con datos mal escritos muestra un aviso en su sitio y el resto se dibuja. Para conocer todos los errores, usa `validar`.
 
+## La plantilla `secciones`
+
+Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para revistas, informes, debates o apuntes.
+
+```json
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": { "principal": "#1746c7", "secundario": "#ffe9a8", "papel": "#ffffff", "tinta": "#10182b" },
+  "fuentes": { "titulos": "schibsted", "textos": "stix" },
+  "cabecera": { "nombre": "Cuaderno de Ciencias", "edicion": "Curso 2026-27" },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [8, 4],
+      "fondo": "secundario",
+      "contenido": [
+        [{ "id": "e1", "tipo": "titular", "datos": { "titulo": "El péndulo" }, "estilo": { "tamano": 58 } }],
+        [{ "id": "e2", "tipo": "cita", "datos": { "texto": "La masa no influye" } }]
+      ]
+    }
+  ],
+  "pie": { "texto": "Física I" }
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `colores` | `principal`, `secundario`, `papel` y `tinta`, cada uno con un código `#rrggbb` |
+| `fuentes` | `titulos` y `textos`, con una de estas: `old-standard`, `bodoni`, `caslon`, `garamond`, `source-serif`, `literata`, `stix`, `schibsted`, `bricolage`, `atkinson` o `gotica` |
+| `cabecera` | las opciones de `encabezado`. Es opcional |
+| `cabecera.aspecto` | `disposicion` (`linea`, `izquierda` o `centro`), `tamano` del nombre (12 a 120), `fuente`, `color`, `fondo`, `linea` (grosor de la inferior, de 0 a 12) y `altoLogos` (20 a 160) |
+| `secciones` * | lista de secciones; puede estar vacía |
+| `pie` | las opciones de `pie`, más `color` y `fondo` |
+
+`distribucion`, `estilo`, `titulosZona` y `bloques` son de la plantilla `clasica` y aquí no existen.
+
+**Una sección:**
+
+| Campo | Valores |
+|---|---|
+| `id` * | texto distinto en cada sección y en cada bloque. Sale en el HTML como `data-rt-seccion` |
+| `columnas` * | de 1 a 4 anchos que suman 12, como `[8, 4]`. Admite decimales |
+| `contenido` * | una lista de bloques por columna |
+| `fondo` | un color |
+| `fondosColumnas` | un color por columna, o `null` |
+| `espacio` | `justo`, `normal` (por defecto) o `amplio` |
+| `linea` | `true` para separar las columnas con una línea |
+| `centrado` | `true` para centrar las columnas en vertical |
+
+En móvil las columnas se apilan en orden. Si hay tres y la central es la más ancha, esa va primero.
+
+**El `estilo` de un bloque.** Todo es opcional:
+
+| Campo | Valores |
+|---|---|
+| `fuente` | una de la lista de `fuentes` |
+| `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
+| `color` | un color |
+| `fondo` | un color. Solo en `recuadro` |
+| `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
+| `negrita`, `cursiva` | `true` o `false` |
+
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto` y el texto en `articulo`, `breve` y `recuadro`.
+
+**Un color** es `principal`, `secundario`, `papel`, `tinta` o un código `#rrggbb`. Si no indicas el del texto, se elige uno que se lea bien sobre su fondo. Si lo indicas, se respeta.
+
+La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
+
 ## Los componentes
 
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cita, filete, foto, montar, palabra, recuadro, rejilla, titular } from "rotativa";
+import { articulo, breve, cabecera, cita, encabezado, filete, foto, montar, palabra, pie, recuadro, rejilla, titular } from "rotativa";
 
 filete({ tipo: "adorno" });
 
 cabecera({ nombre: "La Gaceta", lugar: "Madrid", fecha: "2026-12-26" });
+
+encabezado({ nombre: "Cuaderno de Ciencias", autor: "Lucía Campos", aspecto: { disposicion: "centro" } });
+
+pie({ texto: "Física I. Curso 2026-27." });
 
 titular({ titulo: "El telescopio Swift caerá a la Tierra", subtitulos: ["Casi 22 años en órbita"], nivel: 1 });
 
@@ -65,6 +138,14 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `aviso` | texto del recuadro derecho; solo se ve en pantallas anchas | |
 | | `edicion`, `lugar`, `resumen` | textos de la línea de datos | |
 | | `fecha` | `AAAA-MM-DD`; se escribe en español | |
+| `encabezado` | `nombre` * | texto | |
+| | `lema`, `edicion`, `lugar` | textos | |
+| | `autor` | un nombre; la palabra «Por» la pone la librería | |
+| | `fecha` | `AAAA-MM-DD`; se escribe en español | |
+| | `logos` | lista de `{ imagen, alternativo }`; sin `imagen` no se dibuja | |
+| | `aspecto` | `{ disposicion, tamano, linea, altoLogos }`, explicado en [la plantilla `secciones`](#la-plantilla-secciones) | |
+| `pie` | `texto` * | texto | |
+| | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` | `centro` |
 | `titular` | `titulo` * | texto | |
 | | `subtitulos` | lista de textos | |
 | | `nivel` | `1` (grande y centrado), `2` o `3`. Generan `h2`, `h3` y `h4` | `1` |

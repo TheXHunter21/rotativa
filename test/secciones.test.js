@@ -1,0 +1,125 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { FUENTES } from "../src/fuentes.js";
+import { renderizar, validar } from "../src/rotativa.js";
+
+const breve = (id) => ({ id, tipo: "breve", datos: { titulo: `Título ${id}`, texto: "Texto." } });
+const seccion = (cambios) => ({ id: "s1", columnas: [12], contenido: [[breve("a")]], ...cambios });
+const edicion = (secciones, cambios) => ({ version: 1, plantilla: "secciones", secciones, ...cambios });
+const ids = (html) => [...html.matchAll(/data-rt-bloque="([^"]*)"/g)].map(([, id]) => id);
+const clase = (html) => /<section class="([^"]*)"/.exec(html)[1];
+
+test("cada parte, sección y bloque lleva su marca para saber qué se ha pulsado", () => {
+  const html = renderizar(edicion([seccion()], { cabecera: { nombre: "N" }, pie: { texto: "P" } }));
+  assert.match(html, /data-rt-parte="cabecera".*data-rt-seccion="s1".*data-rt-bloque="a".*data-rt-parte="pie"/);
+});
+
+test("la cabecera y el pie son opcionales, y la lista de secciones puede estar vacía", () => {
+  const html = renderizar(edicion([]));
+  assert.doesNotMatch(html, /data-rt-parte|<header|<footer|<h1|rt-aviso|undefined/);
+  assert.match(html, /<main class="rt-secciones__cuerpo"><\/main>/);
+});
+
+test("las columnas se escriben con sus proporciones y el contenido va en orden", () => {
+  const html = renderizar(edicion([seccion({ columnas: [8, 4], contenido: [[breve("a"), breve("b")], [breve("c")]] })]));
+  assert.match(html, /--rt-columnas:minmax\(0,8fr\) minmax\(0,4fr\)/);
+  assert.deepEqual(ids(html), ["a", "b", "c"]);
+});
+
+test("con tres columnas y la central más ancha, la central se lee primero", () => {
+  const contenido = [[breve("a")], [breve("b")], [breve("c")]];
+  const central = renderizar(edicion([seccion({ columnas: [3, 6, 3], contenido })]));
+  assert.deepEqual(ids(central), ["b", "a", "c"]);
+  assert.match(clase(central), /rt-seccion--central/);
+  for (const columnas of [[4, 4, 4], [5, 5, 2], [2, 4, 6]]) {
+    const html = renderizar(edicion([seccion({ columnas, contenido })]));
+    assert.deepEqual(ids(html), ["a", "b", "c"], String(columnas));
+    assert.doesNotMatch(clase(html), /--central/);
+  }
+});
+
+test("ningún bloque se pierde aunque las columnas estén mal", () => {
+  const contenido = [[breve("a")], [breve("b")], [breve("c")]];
+  for (const columnas of [[12], [6, 6], [], null, "x", [0, 12], ["6", 6], [1, 1, 1, 1, 8]]) {
+    const html = renderizar(edicion([seccion({ columnas, contenido })]));
+    assert.deepEqual(ids(html).sort(), ["a", "b", "c"], String(columnas));
+  }
+});
+
+test("la sección lleva sus opciones, y una desconocida usa la de por defecto", () => {
+  assert.equal(clase(renderizar(edicion([seccion()]))), "rt-seccion rt-seccion--normal");
+  const opciones = { espacio: "amplio", linea: true, centrado: true, fondosColumnas: ["principal"] };
+  assert.equal(
+    clase(renderizar(edicion([seccion(opciones)]))),
+    "rt-seccion rt-seccion--amplio rt-seccion--fondos rt-seccion--linea rt-seccion--centrada"
+  );
+  const raras = { espacio: "x", linea: "true", centrado: 1, fondosColumnas: ["red", null], fondo: "red" };
+  assert.equal(renderizar(edicion([seccion(raras)])), renderizar(edicion([seccion()])));
+});
+
+test("el color de texto se elige según el fondo, y el que pone el usuario se respeta", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const estiloSeccion = (fondo) =>
+    /<section[^>]*style="([^"]*)"/.exec(renderizar(edicion([seccion({ fondo })], { colores })))[1];
+  assert.match(estiloSeccion("principal"), /--rt-papel:#1746c7.*--rt-tinta:#ffffff.*--rt-acento:#ffffff/);
+  assert.match(estiloSeccion("secundario"), /--rt-papel:#ffe9a8.*--rt-tinta:#10182b.*--rt-acento:#1746c7/);
+  const ilegible = { ...breve("a"), estilo: { color: "papel" } };
+  assert.match(renderizar(edicion([seccion({ contenido: [[ilegible]] })], { colores })), /data-rt-bloque="a" style="--rt-tinta:#ffffff;/);
+});
+
+test("el estilo de un bloque se escribe en variables", () => {
+  const conEstilo = (tipo, datos, estilo) => {
+    const html = renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo, datos, estilo }]] })]));
+    return /<div class="([^"]*)" data-rt-bloque="a"(?: style="([^"]*)")?>/.exec(html).slice(1);
+  };
+  const titular = (estilo) => conEstilo("titular", { titulo: "T" }, estilo);
+  assert.deepEqual(titular({ tamano: 58, alineacion: "centro", negrita: false, cursiva: true }), [
+    "rt-bloque",
+    "--rt-tamano:58;--rt-alineacion:center;--rt-peso:400;--rt-inclinacion:italic",
+  ]);
+  assert.match(titular({ alineacion: "justificado" })[1], /^--rt-alineacion:justify;--rt-guiones:auto$/);
+  assert.match(titular({ fuente: "bodoni" })[1], /--rt-fuente-titular:&quot;Bodoni Moda&quot;.*--rt-peso-titular:600/);
+  for (const estilo of [undefined, null, {}, "x", { tamano: 200, color: "red", fuente: "Arial", fondo: "principal" }]) {
+    assert.deepEqual(titular(estilo), ["rt-bloque", undefined]);
+  }
+  const recuadro = conEstilo("recuadro", { titulo: "T", contenido: [{ texto: "x" }] }, { fondo: "principal" });
+  assert.equal(recuadro[0], "rt-bloque rt-bloque--fondo");
+});
+
+test("sin plantilla, se usa secciones solo si hay secciones y no hay bloques", () => {
+  const { plantilla, ...sinNombre } = edicion([seccion()]);
+  assert.equal(renderizar(sinNombre), renderizar({ plantilla, ...sinNombre }));
+
+  // Con los dos campos se dibuja clasica, como en la 0.1, que ignoraba un campo desconocido.
+  const clasica = { version: 1, cabecera: { nombre: "N" }, bloques: [{ ...breve("b"), zona: "principal" }] };
+  for (const bloques of [clasica.bloques, []]) {
+    const html = renderizar({ ...clasica, bloques, secciones: [seccion()] });
+    assert.equal(html, renderizar({ ...clasica, bloques }));
+    assert.match(html, /class="rt-clasica"/);
+  }
+  assert.match(validar({ ...clasica, secciones: [seccion()] })[0], /^secciones: este campo solo existe en la plantilla "secciones"/);
+  assert.match(renderizar({ version: 1, cabecera: { nombre: "N" } }), /class="rt-clasica"/);
+});
+
+test("la negrita, la cursiva y el texto en caslon usan su versión con negrita dibujada", () => {
+  const variables = (estilo, fuentes) => {
+    const bloque = { id: "a", tipo: "titular", datos: { titulo: "T" }, estilo };
+    return /data-rt-bloque="a" style="([^"]*)"/.exec(renderizar(edicion([seccion({ contenido: [[bloque]] })], { fuentes })))[1];
+  };
+  assert.match(variables({ fuente: "caslon" }), /--rt-fuente-titular:&quot;Libre Caslon Display.*--rt-fuente-texto:&quot;Libre Caslon Text/);
+  for (const estilo of [{ negrita: true }, { cursiva: true }]) {
+    assert.match(variables({ ...estilo, fuente: "caslon" }), /--rt-fuente-titular:&quot;Libre Caslon Text/);
+    assert.match(variables(estilo, { titulos: "caslon" }), /--rt-fuente-titular:&quot;Libre Caslon Text/);
+    assert.doesNotMatch(variables(estilo, { titulos: "bodoni" }), /fuente-titular/);
+  }
+  assert.doesNotMatch(variables({ negrita: false }, { titulos: "caslon" }), /fuente-titular/);
+  assert.match(renderizar(edicion([], { fuentes: { textos: "caslon" } })), /--rt-fuente-texto:&quot;Libre Caslon Text/);
+});
+
+test("cada fuente tiene familia con alternativas, peso y dirección de Google Fonts", () => {
+  for (const [nombre, { familia, peso, direccion }] of Object.entries(FUENTES)) {
+    assert.match(familia, /, (serif|sans-serif)$/, nombre);
+    assert.ok([400, 600, 700, 800].includes(peso), nombre);
+    assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,;@.]+(&family=[\w+:,;@.]+)?&display=swap$/, nombre);
+  }
+});

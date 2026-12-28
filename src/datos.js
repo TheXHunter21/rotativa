@@ -122,6 +122,29 @@ export function leerEntero(funcion, campo, valor, porDefecto) {
   return valor;
 }
 
+/** Indica si un valor es un número dentro de unos límites, ambos incluidos. */
+export function enLimites(valor, { min, max }) {
+  return typeof valor === "number" && valor >= min && valor <= max;
+}
+
+/** Devuelve un número dentro de unos límites, o el valor por defecto si falta. */
+export function leerNumero(funcion, campo, valor, limites, porDefecto) {
+  if (falta(valor)) return porDefecto;
+  if (!enLimites(valor, limites)) {
+    throw new ErrorRotativa(`${funcion}: ${campo} debe ser un número de ${limites.min} a ${limites.max}.`);
+  }
+  return valor;
+}
+
+/**
+ * Escribe un atributo style que solo contiene variables, sin el prefijo --rt- en los nombres.
+ * Los valores deben venir ya comprobados: escapar evita salir del atributo, no que se escriba otro CSS.
+ */
+export function escribirEstilo(variables) {
+  const partes = Object.entries(variables).map(([nombre, valor]) => `--rt-${nombre}:${valor}`);
+  return partes.length > 0 ? ` style="${escapar(partes.join(";"))}"` : "";
+}
+
 /** Indica si una dirección es https, http, una ruta relativa o una imagen data: que no sea SVG. */
 export function esImagenAdmitida(url) {
   // El navegador ignora los saltos y tabuladores de una URL: "java\nscript:" sería "javascript:".

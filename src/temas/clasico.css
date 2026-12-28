@@ -56,6 +56,17 @@
   --rt-ancho-columna: calc(240 * var(--rt-unidad));
   --rt-proporcion-foto: 2 / 1;
 
+  /* Plantilla secciones */
+  --rt-ancho-secciones: 980px;
+  --rt-seccion-lado: 22px;
+  --rt-seccion-lado-ancho: 44px;
+  --rt-seccion-justo: 14px;
+  --rt-seccion-normal: 26px;
+  --rt-seccion-amplio: 60px;
+  --rt-seccion-hueco: 26px;
+  --rt-seccion-hueco-ancho: 36px;
+  --rt-alto-logos: 52;
+
   /* Filetes */
   --rt-filete-fino: 1px;
   --rt-filete-medio: 3px;

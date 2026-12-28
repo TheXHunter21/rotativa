@@ -4,7 +4,19 @@
 // esquema/edicion.schema.json, que se genera con "npm run esquema" y no se edita a mano.
 // Las clases de campo están definidas en validar.js y en herramientas/esquema.js.
 
-import { COLUMNAS_ARTICULO, IDIOMAS, NIVELES, TIPOS_FILETE } from "./componentes.js";
+import { COLORES } from "./colores.js";
+import {
+  ALINEACIONES,
+  ALTOS_LOGO,
+  COLUMNAS_ARTICULO,
+  DISPOSICIONES,
+  GROSORES_LINEA,
+  IDIOMAS,
+  NIVELES,
+  TAMANOS,
+  TIPOS_FILETE,
+} from "./componentes.js";
+import { FUENTES } from "./fuentes.js";
 
 export const VERSION = 1;
 export const TEMAS = ["clasico"];
@@ -23,6 +35,8 @@ const booleano = { clase: "booleano" };
 const entero = { clase: "entero" };
 const fecha = { clase: "fecha" };
 const imagen = { clase: "imagen" };
+const color = { clase: "color" };
+const numero = (limites) => ({ clase: "numero", limites });
 const opcion = (opciones) => ({ clase: "opcion", opciones });
 const objeto = (campos) => ({ clase: "objeto", campos });
 const objetos = (campos) => ({ clase: "objetos", campos });
@@ -92,3 +106,91 @@ export const BLOQUES = {
 };
 
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
+
+/** Tipos de bloque que pueden llevar un color de fondo propio. */
+const CON_FONDO = ["recuadro"];
+
+const FUENTE = opcion(Object.keys(FUENTES));
+const ALINEACION = opcion(Object.keys(ALINEACIONES));
+
+/** Campos de estilo de un bloque de la plantilla secciones. Con un tipo desconocido, los devuelve todos. */
+export function estiloDe(tipo) {
+  return {
+    fuente: FUENTE,
+    tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
+    color: con("Si falta, se elige uno que se lea bien", color),
+    ...(CON_FONDO.includes(tipo) || !TIPOS_BLOQUE.includes(tipo) ? { fondo: color } : {}),
+    alineacion: ALINEACION,
+    negrita: booleano,
+    cursiva: booleano,
+  };
+}
+
+/** Cabecera de la plantilla secciones. */
+export const ENCABEZADO = {
+  nombre: obligatorio(texto),
+  lema: con("Texto bajo el nombre", texto),
+  autor: con("Solo el nombre, sin la palabra Por", texto),
+  edicion: texto,
+  lugar: texto,
+  fecha: con("AAAA-MM-DD", fecha),
+  logos: objetos({ imagen: con("Vacía si aún no hay imagen", imagen), alternativo: texto }),
+  aspecto: objeto({
+    disposicion: opcion(DISPOSICIONES),
+    tamano: con("Tamaño del nombre", numero(TAMANOS)),
+    fuente: FUENTE,
+    color,
+    fondo: color,
+    linea: con("Grosor de la línea inferior; 0 la quita", numero(GROSORES_LINEA)),
+    altoLogos: numero(ALTOS_LOGO),
+  }),
+};
+
+export const PIE = { texto: obligatorio(texto), alineacion: ALINEACION, color, fondo: color };
+
+export const MAX_COLUMNAS_SECCION = 4;
+export const TOTAL_COLUMNAS = 12;
+export const ESPACIOS = ["justo", "normal", "amplio"];
+
+/** Una sección. contenido lleva una lista de bloques por columna. */
+export const SECCION = {
+  id: con("Distinto en cada sección y en cada bloque", obligatorio(texto)),
+  columnas: con("Ancho de cada columna. Deben sumar 12", obligatorio({ clase: "columnas" })),
+  fondo: color,
+  fondosColumnas: con("Un color por columna, o null para dejarla sin fondo", { clase: "colores" }),
+  espacio: con("Aire por encima y por debajo", opcion(ESPACIOS)),
+  linea: con("Línea vertical entre las columnas", booleano),
+  centrado: con("Centra en vertical el contenido de las columnas", booleano),
+  contenido: con("Una lista de bloques por columna", obligatorio({ clase: "contenido" })),
+};
+
+const PLANTILLAS = ["clasica", "secciones"];
+
+const GENERALES = {
+  version: con("Versión del formato, no de la librería", obligatorio(opcion([VERSION]))),
+  plantilla: opcion(PLANTILLAS),
+  tema: opcion(TEMAS),
+};
+
+/**
+ * Campos de la edición según su plantilla. Cada función recibe la ficha de la plantilla, porque las
+ * distribuciones y las zonas están en su archivo.
+ */
+export const EDICIONES = {
+  clasica: ({ distribuciones, zonas }) => ({
+    ...GENERALES,
+    distribucion: opcion(distribuciones),
+    estilo: objeto(Object.fromEntries(Object.entries(ESTILOS).map(([nombre, opciones]) => [nombre, opcion(opciones)]))),
+    cabecera: obligatorio(objeto(CABECERA)),
+    titulosZona: objeto(TITULOS_ZONA),
+    bloques: obligatorio({ clase: "bloques", zonas }),
+  }),
+  secciones: () => ({
+    ...GENERALES,
+    colores: objeto(Object.fromEntries(COLORES.map((nombre) => [nombre, { clase: "codigoColor" }]))),
+    fuentes: objeto({ titulos: FUENTE, textos: FUENTE }),
+    cabecera: objeto(ENCABEZADO),
+    secciones: obligatorio({ clase: "secciones" }),
+    pie: objeto(PIE),
+  }),
+};

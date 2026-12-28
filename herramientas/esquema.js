@@ -3,9 +3,18 @@
 
 import { writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
+import { COLORES } from "../src/colores.js";
 import { INVISIBLES } from "../src/datos.js";
 import { fichas } from "../src/edicion.js";
-import { BLOQUES, CABECERA, ESTILOS, TEMAS, TIPOS_BLOQUE, TITULOS_ZONA, VERSION } from "../src/formato.js";
+import {
+  BLOQUES,
+  EDICIONES,
+  estiloDe,
+  MAX_COLUMNAS_SECCION,
+  SECCION,
+  TIPOS_BLOQUE,
+  TOTAL_COLUMNAS,
+} from "../src/formato.js";
 
 const VACIOS = ["", null];
 const ref = (nombre) => ({ $ref: `#/$defs/${nombre}` });
@@ -28,10 +37,26 @@ const CLASES = {
     return campo.obligatorio ? regla : oVacio(regla);
   },
   imagen: (campo) => (campo.obligatorio ? { allOf: [ref("imagen"), ref("textoObligatorio")] } : ref("imagen")),
+  numero: (campo) => {
+    const regla = { type: "number", minimum: campo.limites.min, maximum: campo.limites.max };
+    return campo.obligatorio ? regla : oVacio(regla);
+  },
+  codigoColor: () => oVacio(ref("codigoColor")),
+  color: () => ref("color"),
+  colores: () => oVacio({ type: "array", maxItems: MAX_COLUMNAS_SECCION, items: ref("color") }),
+  columnas: () => ({
+    type: "array",
+    minItems: 1,
+    maxItems: MAX_COLUMNAS_SECCION,
+    items: { type: "number", exclusiveMinimum: 0, maximum: TOTAL_COLUMNAS },
+  }),
+  bloques: () => ({ type: "array", items: ref("bloque") }),
+  contenido: () => ({ type: "array", items: { type: "array", items: ref("bloqueDeSeccion") } }),
+  secciones: () => ({ type: "array", items: ref("seccion") }),
   objeto: (campo) => (campo.obligatorio ? reglaObjeto(campo.campos) : oVacio(reglaObjeto(campo.campos))),
   objetos: (campo) => {
-    const regla = { type: "array", minItems: 1, items: reglaObjeto(campo.campos) };
-    return campo.obligatorio ? regla : oVacio(regla);
+    const regla = { type: "array", items: reglaObjeto(campo.campos) };
+    return campo.obligatorio ? { ...regla, minItems: 1 } : oVacio(regla);
   },
 };
 
@@ -55,17 +80,23 @@ function reglaObjeto(campos) {
 
 const necesitaDatos = (tipo) => Object.values(BLOQUES[tipo]).some(({ obligatorio }) => obligatorio);
 
+const siEs = (campo, valor) => ({ required: [campo], properties: { [campo]: { const: valor } } });
+
+/** Los datos de un bloque dependen de su tipo. */
+const segunTipo = TIPOS_BLOQUE.map((tipo) => ({
+  if: siEs("tipo", tipo),
+  then: necesitaDatos(tipo)
+    ? { required: ["datos"], properties: { datos: ref(tipo) } }
+    : { properties: { datos: oVacio(ref(tipo)) } },
+}));
+
+const ID = { description: "Distinto en cada bloque", ...ref("textoObligatorio") };
+
 function reglaBloque({ zonas }) {
-  const segunTipo = TIPOS_BLOQUE.map((tipo) => ({
-    if: { required: ["tipo"], properties: { tipo: { const: tipo } } },
-    then: necesitaDatos(tipo)
-      ? { required: ["datos"], properties: { datos: ref(tipo) } }
-      : { properties: { datos: oVacio(ref(tipo)) } },
-  }));
   const segunZona = Object.entries(zonas)
     .filter(([, admitidos]) => admitidos.length < TIPOS_BLOQUE.length)
     .map(([zona, admitidos]) => ({
-      if: { required: ["zona"], properties: { zona: { const: zona } } },
+      if: siEs("zona", zona),
       then: { properties: { tipo: { enum: admitidos } } },
     }));
   return {
@@ -73,7 +104,7 @@ function reglaBloque({ zonas }) {
     required: ["id", "tipo", "zona"],
     additionalProperties: false,
     properties: {
-      id: { description: "Distinto en cada bloque", ...ref("textoObligatorio") },
+      id: ID,
       tipo: { enum: TIPOS_BLOQUE },
       zona: { enum: Object.keys(zonas) },
       datos: true,
@@ -82,40 +113,61 @@ function reglaBloque({ zonas }) {
   };
 }
 
+function reglaBloqueDeSeccion() {
+  const estilo = (tipo) => ({ properties: { estilo: oVacio(reglaObjeto(estiloDe(tipo))) } });
+  const conFondo = TIPOS_BLOQUE.filter((tipo) => Object.hasOwn(estiloDe(tipo), "fondo"));
+  return {
+    type: "object",
+    required: ["id", "tipo"],
+    additionalProperties: false,
+    properties: { id: ID, tipo: { enum: TIPOS_BLOQUE }, datos: true, estilo: true },
+    allOf: [
+      ...segunTipo,
+      {
+        if: { required: ["tipo"], properties: { tipo: { enum: conFondo } } },
+        then: estilo(conFondo[0]),
+        else: estilo(TIPOS_BLOQUE.find((tipo) => !conFondo.includes(tipo))),
+      },
+    ],
+  };
+}
+
+/** contenido lleva una lista por columna, y fondosColumnas no tiene más colores que columnas hay. */
+function reglaSeccion() {
+  const cantidades = Array.from({ length: MAX_COLUMNAS_SECCION }, (_, i) => i + 1);
+  return {
+    ...reglaObjeto(SECCION),
+    allOf: cantidades.map((n) => ({
+      if: { required: ["columnas"], properties: { columnas: { type: "array", minItems: n, maxItems: n } } },
+      then: { properties: { contenido: { minItems: n, maxItems: n }, fondosColumnas: { maxItems: n } } },
+    })),
+  };
+}
+
+/** Los campos de cada plantilla van en una regla completa, para no admitir mezclas de dos plantillas. */
+function reglaEdicion(ficha, plantilla) {
+  const regla = reglaObjeto(EDICIONES[ficha.nombre](ficha));
+  return { ...regla, properties: { ...regla.properties, plantilla } };
+}
+
 export function generarEsquema() {
-  if (fichas.length !== 1) {
-    throw new Error(
-      "El esquema supone una sola plantilla: distribuciones, zonas y tipos admitidos salen de fichas[0]. " +
-        "Con más plantillas, esas reglas deben depender del campo plantilla (if/then). Adapta herramientas/esquema.js."
-    );
+  const [clasica, secciones] = ["clasica", "secciones"].map((nombre) => fichas.find((ficha) => ficha.nombre === nombre));
+  if (fichas.length !== 2) {
+    throw new Error("Hay una plantilla sin regla en herramientas/esquema.js: añádela a generarEsquema().");
   }
-  const [ficha] = fichas;
   return {
     $schema: "https://json-schema.org/draft/2020-12/schema",
     title: "Edición de rotativa",
     description:
-      'Un periódico completo. Un campo opcional vacío ("" o null) equivale a no ponerlo. Los id de los bloques ' +
-      "no pueden repetirse; JSON Schema no puede comprobarlo, validar() sí.",
+      'Una publicación completa. Sus campos dependen de la plantilla. Un campo opcional vacío ("" o null) equivale ' +
+      "a no ponerlo. JSON Schema no puede comprobar que los id no se repitan ni que las columnas sumen 12; validar() sí.",
     type: "object",
-    required: ["version", "cabecera", "bloques"],
-    additionalProperties: false,
-    properties: {
-      version: { description: "Versión del formato, no de la librería", enum: [VERSION] },
-      plantilla: opcional([ficha.nombre]),
-      tema: opcional(TEMAS),
-      distribucion: opcional(ficha.distribuciones),
-      estilo: oVacio({
-        type: "object",
-        additionalProperties: false,
-        properties: Object.fromEntries(
-          Object.entries(ESTILOS).map(([nombre, opciones]) => [nombre, opcional(opciones)])
-        ),
-      }),
-      cabecera: reglaObjeto(CABECERA),
-      titulosZona: oVacio(reglaObjeto(TITULOS_ZONA)),
-      bloques: { type: "array", items: ref("bloque") },
-    },
+    if: siEs("plantilla", "secciones"),
+    then: ref("edicionSecciones"),
+    else: ref("edicionClasica"),
     $defs: {
+      edicionClasica: reglaEdicion(clasica, opcional(["clasica"])),
+      edicionSecciones: reglaEdicion(secciones, { const: "secciones" }),
       vacio: { type: ["string", "null"], pattern: `^[${INVISIBLES}]*$` },
       texto: { type: ["string", "number", "null"] },
       textoObligatorio: { type: ["string", "number"], pattern: `[^${INVISIBLES}]` },
@@ -128,7 +180,14 @@ export function generarEsquema() {
           "^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|" +
           "^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$",
       },
-      bloque: reglaBloque(ficha),
+      codigoColor: { type: "string", pattern: "^#[0-9A-Fa-f]{6}$" },
+      color: {
+        description: `${COLORES.join(", ")} o un código #rrggbb`,
+        anyOf: [ref("vacio"), { enum: COLORES }, ref("codigoColor")],
+      },
+      bloque: reglaBloque(clasica),
+      bloqueDeSeccion: reglaBloqueDeSeccion(),
+      seccion: reglaSeccion(),
       ...Object.fromEntries(TIPOS_BLOQUE.map((tipo) => [tipo, reglaObjeto(BLOQUES[tipo])])),
     },
   };

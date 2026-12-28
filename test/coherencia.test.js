@@ -16,7 +16,7 @@ const leer = (ruta) => readFileSync(url(ruta), "utf8");
 const nombres = Object.keys(componentes).filter((nombre) => typeof componentes[nombre] === "function");
 
 /** Componentes que usa la plantilla y no son un tipo de bloque del JSON. */
-const NO_SON_BLOQUES = ["cabecera", "rejilla"];
+const NO_SON_BLOQUES = ["cabecera", "encabezado", "pie", "rejilla"];
 
 test("el esquema está al día con src/formato.js", () => {
   assert.deepEqual(
@@ -48,7 +48,8 @@ test("cada componente es un tipo de bloque, y cada tipo de bloque un componente"
 test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla y sale en la demo", () => {
   const usados = JSON.parse(leer("demo/edicion.json")).bloques.map(({ tipo }) => tipo);
   for (const tipo of TIPOS_BLOQUE) {
-    for (const { nombre, zonas } of rotativa.fichas) {
+    // Una plantilla sin zonas, como secciones, admite todos los tipos en cualquier columna.
+    for (const { nombre, zonas } of rotativa.fichas.filter(({ zonas }) => Object.keys(zonas).length > 0)) {
       assert.ok(Object.values(zonas).flat().includes(tipo), `Ninguna zona de ${nombre} admite ${tipo}`);
     }
     assert.ok(usados.includes(tipo), `Falta un bloque ${tipo} en demo/edicion.json`);

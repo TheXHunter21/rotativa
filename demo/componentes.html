@@ -21,6 +21,12 @@
   <h2>cabecera</h2>
   <div id="cabecera"></div>
 
+  <h2>encabezado: las tres disposiciones</h2>
+  <div id="encabezado"></div>
+
+  <h2>pie</h2>
+  <div id="pie"></div>
+
   <h2>titular: niveles 1, 2 y 3</h2>
   <div id="titular"></div>
 
@@ -49,7 +55,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cita, filete, foto, palabra, recuadro, rejilla, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cita, encabezado, filete, foto, palabra, pie, recuadro, rejilla, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -67,6 +73,19 @@
     }),
     cabecera({ nombre: "El Faro", fecha: "2026-12-26" }),
   ]);
+
+  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) =>
+    encabezado({
+      nombre: "Cuaderno de Ciencias",
+      lema: "Física I",
+      autor: "Lucía Campos",
+      edicion: "Curso 2026-27",
+      logos: [{ imagen: "img/tierra.svg", alternativo: "Emblema del cuaderno" }],
+      aspecto: { disposicion },
+    })
+  ));
+
+  mostrar("pie", [pie({ texto: "Facultad de Ciencias, Física I. Curso 2026-27." })]);
 
   mostrar("titular", [
     titular({

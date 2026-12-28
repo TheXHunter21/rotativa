@@ -5,12 +5,16 @@
 /* La página donde se usan puede tener reglas para header, main, article, h2…
    Estas las anulan; cada componente pone después las suyas. */
 .rt-cabecera,
+.rt-encabezado,
+.rt-pie,
 .rt-articulo,
 .rt-breve,
 .rt-recuadro,
 .rt-palabra,
 .rt-foto,
 .rt-cita,
+.rt-seccion,
+.rt-secciones__cuerpo,
 .rt-clasica__cuerpo,
 .rt-clasica__inferior {
   position: static;
@@ -28,6 +32,7 @@
 }
 
 .rt-cabecera__nombre,
+.rt-encabezado__nombre,
 .rt-titular__titulo,
 .rt-breve__titulo,
 .rt-recuadro__titulo,
@@ -158,6 +163,81 @@
     white-space: pre-line;
     overflow-wrap: anywhere;
   }
+}
+
+/* encabezado
+   La línea inferior va dentro de los márgenes laterales, que pone quien lo coloca. */
+.rt-encabezado {
+  display: flex;
+  flex-direction: column;
+  gap: var(--rt-espacio-xs) var(--rt-espacio-xl);
+  padding-bottom: var(--rt-espacio-m);
+  border-bottom: calc(var(--rt-linea, 3) * 1px) solid currentColor;
+  color: var(--rt-tinta);
+  overflow-wrap: anywhere;
+}
+
+.rt-encabezado__marca {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rt-espacio-s) var(--rt-espacio-l);
+}
+
+.rt-encabezado__logos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--rt-espacio-m);
+}
+
+.rt-encabezado__logo {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: calc(var(--rt-alto-logos) * 1px);
+  object-fit: contain;
+}
+
+.rt-encabezado__rotulo {
+  min-width: 0;
+}
+
+.rt-encabezado__nombre {
+  --rt-base: var(--rt-tamano, 30);
+  margin: 0;
+  color: inherit;
+  font: var(--rt-peso-cabecera) calc(var(--rt-base) * var(--rt-unidad)) / 1.05 var(--rt-fuente-cabecera);
+}
+
+.rt-encabezado__lema,
+.rt-encabezado__datos,
+.rt-pie__texto {
+  margin: 0;
+  color: inherit;
+  font: 400 var(--rt-tamano-pie) / 1.4 var(--rt-fuente-datos);
+}
+
+.rt-encabezado--centro {
+  align-items: center;
+  text-align: center;
+}
+
+.rt-encabezado--centro .rt-encabezado__marca {
+  flex-direction: column;
+}
+
+.rt-encabezado--centro .rt-encabezado__logos {
+  justify-content: center;
+}
+
+/* pie */
+.rt-pie {
+  padding-top: var(--rt-espacio-m);
+  border-top: var(--rt-filete-fino) solid currentColor;
+  color: var(--rt-tinta);
+  text-align: var(--rt-alineacion, center);
+  overflow-wrap: anywhere;
 }
 
 /* titular
@@ -581,6 +661,301 @@
   .rt-clasica__portada--izquierda > .rt-rejilla > .rt-rejilla__celda:last-child {
     order: -1;
   }
+}
+
+/* Plantilla secciones
+   Las secciones se tocan para que sus fondos queden seguidos: el aire va dentro de cada una.
+
+   Tamaños. Los que se eligen en la edición llegan como un número en --rt-tamano. Cada pieza dice cuál es
+   el suyo por defecto en --rt-base y, en móvil, lo que pasa de 24 se reduce. */
+.rt-secciones {
+  --rt-reduccion: 0.42;
+  --rt-paso: var(--rt-unidad);
+  --rt-tamano-pie: calc(15 * var(--rt-paso));
+  box-sizing: border-box;
+  max-width: var(--rt-ancho-secciones);
+  margin: 0 auto;
+}
+
+.rt-parte,
+.rt-seccion {
+  color: var(--rt-tinta);
+  background: var(--rt-papel);
+}
+
+.rt-parte--cabecera {
+  padding: var(--rt-espacio-xl) var(--rt-seccion-lado) 6px;
+}
+
+.rt-parte--pie {
+  padding: var(--rt-espacio-l) var(--rt-seccion-lado) var(--rt-espacio-xl);
+}
+
+.rt-seccion {
+  --rt-aire: var(--rt-seccion-normal);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--rt-seccion-hueco);
+  padding: var(--rt-aire) var(--rt-seccion-lado);
+}
+
+.rt-seccion--justo {
+  --rt-aire: var(--rt-seccion-justo);
+}
+
+.rt-seccion--amplio {
+  --rt-aire: var(--rt-seccion-amplio);
+}
+
+/* Con fondo por columna, cada columna lleva el aire de la sección y se toca con la de al lado. */
+.rt-seccion--fondos {
+  gap: 0;
+  padding: 0;
+}
+
+.rt-seccion--fondos > .rt-seccion__columna {
+  padding: calc(var(--rt-aire) + 10px) var(--rt-seccion-lado);
+  color: var(--rt-tinta);
+  background: var(--rt-papel);
+}
+
+.rt-seccion__columna {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.rt-seccion__columna > .rt-bloque + .rt-bloque {
+  margin-top: var(--rt-espacio-l);
+}
+
+/* En móvil una columna sin bloques no aporta nada; en escritorio guarda su sitio. */
+@media not print and (max-width: 900px) {
+  .rt-seccion__columna:empty {
+    display: none;
+  }
+}
+
+/* Imprimir cuenta como escritorio: el ancho de un A4 activaría la vista de móvil. */
+@media print, (min-width: 901px) {
+  .rt-secciones {
+    --rt-reduccion: 1;
+  }
+
+  .rt-parte,
+  .rt-seccion:not(.rt-seccion--fondos),
+  .rt-seccion--fondos > .rt-seccion__columna {
+    padding-inline: var(--rt-seccion-lado-ancho);
+  }
+
+  .rt-encabezado--linea {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .rt-encabezado--linea > .rt-encabezado__datos {
+    text-align: right;
+  }
+
+  .rt-seccion {
+    grid-template-columns: var(--rt-columnas);
+    column-gap: var(--rt-seccion-hueco-ancho);
+  }
+
+  .rt-seccion--fondos {
+    column-gap: 0;
+  }
+
+  .rt-seccion--centrada > .rt-seccion__columna {
+    align-content: center;
+  }
+
+  .rt-seccion--linea:not(.rt-seccion--fondos) {
+    column-gap: var(--rt-espacio-xl);
+  }
+
+  .rt-seccion--linea > .rt-seccion__columna {
+    padding-left: var(--rt-espacio-xl);
+    border-left: var(--rt-filete-fino) solid var(--rt-tinta);
+  }
+
+  .rt-seccion--linea.rt-seccion--fondos > .rt-seccion__columna {
+    padding-left: var(--rt-seccion-lado-ancho);
+  }
+
+  .rt-seccion--linea:not(.rt-seccion--central) > .rt-seccion__columna:first-child,
+  .rt-seccion--linea.rt-seccion--central > .rt-seccion__columna:nth-child(2) {
+    border-left: 0;
+  }
+
+  .rt-seccion--linea:not(.rt-seccion--fondos, .rt-seccion--central) > .rt-seccion__columna:first-child,
+  .rt-seccion--linea.rt-seccion--central:not(.rt-seccion--fondos) > .rt-seccion__columna:nth-child(2) {
+    padding-left: 0;
+  }
+
+  /* La columna central va la primera en el HTML, que sigue el orden de lectura del móvil. */
+  .rt-seccion--central > .rt-seccion__columna:nth-child(2) {
+    order: -1;
+  }
+}
+
+/* Aspecto de los componentes en la plantilla secciones */
+.rt-secciones .rt-bloque {
+  text-align: var(--rt-alineacion, left);
+  hyphens: var(--rt-guiones, manual);
+}
+
+.rt-secciones .rt-encabezado__nombre,
+.rt-secciones .rt-titular__titulo,
+.rt-secciones .rt-cita__texto,
+.rt-secciones .rt-palabra__termino,
+.rt-secciones .rt-breve,
+.rt-secciones .rt-recuadro,
+.rt-secciones .rt-foto__pie,
+.rt-secciones .rt-articulo__cuerpo {
+  font-size: calc(min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
+}
+
+.rt-secciones .rt-titular {
+  --rt-base: var(--rt-tamano, 34);
+  text-align: inherit;
+}
+
+.rt-secciones .rt-titular--2 {
+  --rt-base: var(--rt-tamano, 26);
+}
+
+.rt-secciones .rt-titular--3 {
+  --rt-base: var(--rt-tamano, 22);
+}
+
+.rt-secciones .rt-titular > .rt-filete,
+.rt-secciones .rt-recuadro > .rt-filete {
+  display: none;
+}
+
+.rt-secciones .rt-titular__titulo {
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
+  line-height: 1.06;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.rt-secciones .rt-titular .rt-titular__subtitulo {
+  max-width: none;
+  margin: var(--rt-espacio-m) 0 0;
+  font: 400 calc(18 * var(--rt-paso)) / 1.4 var(--rt-fuente-texto);
+}
+
+.rt-secciones .rt-foto__imagen {
+  border: 0;
+}
+
+.rt-secciones .rt-foto__pie {
+  --rt-base: var(--rt-tamano, 15);
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-cita {
+  padding: 0;
+  border: 0;
+  color: var(--rt-acento);
+  text-align: inherit;
+}
+
+.rt-secciones .rt-cita__texto {
+  --rt-base: var(--rt-tamano, 26);
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
+  line-height: 1.16;
+  overflow-wrap: anywhere;
+}
+
+.rt-secciones .rt-cita__autor {
+  color: inherit;
+  font-weight: 400;
+  font-size: calc(16 * var(--rt-paso));
+}
+
+/* En breve y recuadro, el título crece con el texto. */
+.rt-secciones .rt-breve,
+.rt-secciones .rt-recuadro {
+  --rt-base: var(--rt-tamano, 16.5);
+}
+
+.rt-secciones .rt-breve__titulo {
+  font-size: 1.35em;
+  font-weight: var(--rt-peso-titular);
+}
+
+.rt-secciones .rt-recuadro__titulo {
+  font: 700 1.2em / 1.2 var(--rt-fuente-texto);
+  text-align: inherit;
+}
+
+.rt-secciones .rt-breve__texto,
+.rt-secciones .rt-recuadro__texto {
+  margin-top: 6px;
+  font-size: 1em;
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-recuadro__texto {
+  white-space: pre-line;
+}
+
+.rt-secciones .rt-recuadro__entrada {
+  font: 700 1em / 1 var(--rt-fuente-texto);
+}
+
+/* El fondo solo cambia si el bloque lo elige; si no, es el mismo que tiene detrás. */
+.rt-secciones .rt-recuadro {
+  background: var(--rt-papel);
+}
+
+.rt-secciones .rt-bloque--fondo > .rt-recuadro {
+  padding: var(--rt-espacio-l) 20px;
+}
+
+/* Con fondo propio, el marco se dibuja por dentro: fuera quedaría sobre un color que no es el suyo. */
+.rt-secciones .rt-bloque--fondo > .rt-marco {
+  margin: 0;
+  outline-offset: calc(-3 * var(--rt-filete-fino) - var(--rt-filete-hueco));
+}
+
+.rt-secciones .rt-fuentes,
+.rt-secciones .rt-palabra__idioma {
+  font-weight: 400;
+}
+
+.rt-secciones .rt-palabra,
+.rt-secciones .rt-foto__hueco {
+  text-align: var(--rt-alineacion, center);
+}
+
+.rt-secciones .rt-palabra__termino {
+  --rt-base: var(--rt-tamano, 38);
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, italic);
+}
+
+.rt-secciones .rt-articulo__cuerpo {
+  --rt-base: var(--rt-tamano, 17.5);
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+  line-height: 1.52;
+}
+
+/* El estilo de un artículo es el de su texto: el titular, la foto y la cita de dentro siguen con el suyo. */
+.rt-secciones .rt-articulo > .rt-titular,
+.rt-secciones .rt-articulo > .rt-foto,
+.rt-secciones .rt-articulo__cuerpo > .rt-cita {
+  --rt-tamano: initial;
+  --rt-peso: initial;
+  --rt-inclinacion: initial;
 }
 
 /* Impresión: los títulos no se separan de su contenido y las piezas pequeñas no se parten.
