@@ -370,11 +370,18 @@
   object-position: var(--rt-encuadre, 50% 50%);
 }
 
-/* Rodeada: flota en su columna y el texto de los bloques que siguen se coloca a su lado. */
+/* Rodeada: flota en su columna y el texto de los bloques que siguen se coloca a su lado.
+   En móvil no hay sitio para los dos: va sola y ocupa toda la columna, aunque tenga ancho. */
+.rt-foto--izquierda,
+.rt-foto--derecha {
+  width: auto;
+}
+
 @media print, (min-width: 901px) {
   .rt-foto--izquierda,
   .rt-foto--derecha {
     clear: both;
+    width: var(--rt-ancho, 50%);
     max-width: 100%;
   }
 
@@ -386,11 +393,6 @@
   .rt-foto--derecha {
     float: right;
     margin: 6px 0 var(--rt-espacio-m) var(--rt-espacio-xl);
-  }
-
-  .rt-foto--izquierda:not(.rt-foto--ancho),
-  .rt-foto--derecha:not(.rt-foto--ancho) {
-    width: 50%;
   }
 
   /* Solo el texto rodea la foto: lo que tiene caja o línea propia espera a que termine. */
