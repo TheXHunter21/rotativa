@@ -1,0 +1,382 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": {
+    "principal": "#1d3d6b",
+    "secundario": "#dcd8cc",
+    "papel": "#efeeea",
+    "tinta": "#161616"
+  },
+  "fuentes": {
+    "titulos": "old-standard",
+    "textos": "source-serif"
+  },
+  "cabecera": {
+    "nombre": "La Gaceta de Letras",
+    "autor": "[tu nombre]",
+    "edicion": "Diciembre de 2026",
+    "aspecto": {
+      "disposicion": "centro",
+      "tamano": 68,
+      "fuente": "gotica",
+      "linea": 3
+    }
+  },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [
+        12
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "La biblioteca abrirá de noche durante los exámenes"
+            },
+            "estilo": {
+              "tamano": 56,
+              "alineacion": "centro"
+            }
+          },
+          {
+            "id": "e2",
+            "tipo": "texto",
+            "datos": {
+              "texto": "La delegación de estudiantes lo pedía desde el curso pasado"
+            },
+            "estilo": {
+              "tamano": 20,
+              "alineacion": "centro"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [
+        3,
+        6,
+        3
+      ],
+      "espacio": "normal",
+      "linea": true,
+      "contenido": [
+        [
+          {
+            "id": "e3",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "El ajedrez cambia de aula"
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          },
+          {
+            "id": "e4",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Las partidas de los miércoles pasan a la cafetería, que tiene más mesas y mejor luz."
+            },
+            "estilo": {
+              "tamano": 16
+            }
+          },
+          {
+            "id": "e5",
+            "tipo": "filete",
+            "datos": {
+              "grosor": 1
+            }
+          },
+          {
+            "id": "e6",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Intercambio de libros"
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          },
+          {
+            "id": "e7",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Deja uno en la entrada de la facultad y llévate otro. Sin fichas ni plazos."
+            },
+            "estilo": {
+              "tamano": 16
+            }
+          }
+        ],
+        [
+          {
+            "id": "e8",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/periodico-biblio.svg",
+              "alternativo": "Estanterías de una biblioteca iluminadas de noche",
+              "pie": "Las salas de la planta baja seguirán abiertas."
+            }
+          },
+          {
+            "id": "e9",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Quien necesite un sitio tranquilo donde estudiar podrá entrar con su carné. La delegación pide que se respeten los turnos y que nadie reserve mesa con una chaqueta.\n\nLos grupos tendrán su propia sala, separada de la zona de silencio.",
+              "columnas": 2,
+              "capital": true
+            },
+            "estilo": {
+              "tamano": 16.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e10",
+            "tipo": "cita",
+            "datos": {
+              "texto": "Solo pedíamos una mesa, una lámpara y silencio",
+              "autor": "[Nombre], delegada"
+            },
+            "estilo": {
+              "tamano": 25
+            }
+          },
+          {
+            "id": "e11",
+            "tipo": "filete",
+            "datos": {
+              "grosor": 1
+            }
+          },
+          {
+            "id": "e12",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Tutorías antes de los finales"
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          },
+          {
+            "id": "e13",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Los horarios están en la puerta de cada despacho."
+            },
+            "estilo": {
+              "tamano": 16
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [
+        4,
+        8
+      ],
+      "fondo": "secundario",
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e14",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "3",
+              "texto": "plantas abiertas durante la noche"
+            },
+            "estilo": {
+              "tamano": 60
+            }
+          },
+          {
+            "id": "e15",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "0 €",
+              "texto": "de coste para quien tenga carné"
+            },
+            "estilo": {
+              "tamano": 60
+            }
+          }
+        ],
+        [
+          {
+            "id": "e16",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "Las mesas se llenan a partir de las diez",
+              "forma": "barras",
+              "datos": [
+                {
+                  "nombre": "20 h",
+                  "valor": "42"
+                },
+                {
+                  "nombre": "22 h",
+                  "valor": "88"
+                },
+                {
+                  "nombre": "0 h",
+                  "valor": "75"
+                },
+                {
+                  "nombre": "2 h",
+                  "valor": "31"
+                },
+                {
+                  "nombre": "4 h",
+                  "valor": "12"
+                }
+              ],
+              "nota": "Mesas ocupadas por hora. Datos de ejemplo: escribe aquí los tuyos."
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [
+        8,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e17",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Gana la partida quien sabe esperar"
+            },
+            "estilo": {
+              "tamano": 34
+            }
+          },
+          {
+            "id": "e18",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/periodico-ajedrez.svg",
+              "alternativo": "Tablero de ajedrez con dos piezas",
+              "ancho": 42,
+              "rodeada": "izquierda"
+            }
+          },
+          {
+            "id": "e19",
+            "tipo": "texto",
+            "datos": {
+              "texto": "El torneo de primavera empezó con una sorpresa: la jugadora más joven del club dejó pasar tres ocasiones claras antes de atacar.\n\n«No tenía prisa», dijo al terminar. Su rival tardó varios minutos en levantarse de la silla. La próxima ronda se juega el miércoles y la entrada es libre."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e20",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Agenda de la semana",
+              "contenido": [
+                {
+                  "texto": "Lunes: club de lectura\nMiércoles: segunda ronda de ajedrez\nJueves: cine fórum\nViernes: concierto en el patio"
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "principal"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "normal",
+      "linea": true,
+      "contenido": [
+        [
+          {
+            "id": "e21",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Opinión: el silencio también se estudia"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e22",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Una biblioteca abierta de noche sirve de poco si nadie sabe estar callado en ella. Cuidarla es cosa de todos."
+            },
+            "estilo": {
+              "tamano": 17.5,
+              "cursiva": true
+            }
+          },
+          {
+            "id": "e23",
+            "tipo": "texto",
+            "datos": {
+              "texto": "[Nombre], estudiante de segundo"
+            },
+            "estilo": {
+              "tamano": 15
+            }
+          }
+        ],
+        [
+          {
+            "id": "e24",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Fe de erratas"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e25",
+            "tipo": "texto",
+            "datos": {
+              "texto": "En el número anterior cambiamos de día el concierto del patio. Es el viernes. Pedimos perdón a quien fue el jueves con la guitarra."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,346 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": {
+    "principal": "#6b142c",
+    "secundario": "#e6d9dd",
+    "papel": "#f7f3f4",
+    "tinta": "#241318"
+  },
+  "fuentes": {
+    "titulos": "caslon",
+    "textos": "garamond"
+  },
+  "cabecera": {
+    "nombre": "Tribuna",
+    "autor": "[tu nombre]",
+    "edicion": "Diciembre de 2026",
+    "aspecto": {
+      "disposicion": "linea",
+      "tamano": 30,
+      "linea": 3
+    }
+  },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [
+        12
+      ],
+      "espacio": "amplio",
+      "contenido": [
+        [
+          {
+            "id": "e1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "¿Debería permitirse la IA en los trabajos de clase?"
+            },
+            "estilo": {
+              "tamano": 58,
+              "alineacion": "centro"
+            }
+          },
+          {
+            "id": "e2",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Dos estudiantes defienden posturas opuestas. Tú decides con cuál te quedas."
+            },
+            "estilo": {
+              "tamano": 20,
+              "alineacion": "centro"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [
+        6,
+        6
+      ],
+      "fondosColumnas": [
+        "principal",
+        "secundario"
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e3",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "A favor"
+            },
+            "estilo": {
+              "tamano": 42
+            }
+          },
+          {
+            "id": "e4",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Prohibir una herramienta que todos tendremos en el trabajo no enseña a usarla bien. La universidad debería evaluar qué preguntas hacemos y qué respuestas aceptamos."
+            },
+            "estilo": {
+              "tamano": 18.5
+            }
+          },
+          {
+            "id": "e5",
+            "tipo": "texto",
+            "datos": {
+              "texto": "[Nombre], Derecho"
+            },
+            "estilo": {
+              "tamano": 15
+            }
+          }
+        ],
+        [
+          {
+            "id": "e6",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "En contra"
+            },
+            "estilo": {
+              "tamano": 42
+            }
+          },
+          {
+            "id": "e7",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Escribir es la forma en que descubrimos lo que pensamos. Quien delega el borrador delega también el esfuerzo de ordenar sus ideas."
+            },
+            "estilo": {
+              "tamano": 18.5
+            }
+          },
+          {
+            "id": "e8",
+            "tipo": "texto",
+            "datos": {
+              "texto": "[Nombre], Filosofía"
+            },
+            "estilo": {
+              "tamano": 15
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "normal",
+      "linea": true,
+      "contenido": [
+        [
+          {
+            "id": "e9",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Responde a favor"
+            },
+            "estilo": {
+              "tamano": 26
+            }
+          },
+          {
+            "id": "e10",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Ordenar las ideas también es decidir qué se queda y qué se tira. Eso lo sigue haciendo la persona, con más material delante."
+            },
+            "estilo": {
+              "tamano": 18
+            }
+          }
+        ],
+        [
+          {
+            "id": "e11",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Responde en contra"
+            },
+            "estilo": {
+              "tamano": 26
+            }
+          },
+          {
+            "id": "e12",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Elegir entre textos ya hechos no es lo mismo que buscarlos. Se aprende a corregir, pero no a empezar."
+            },
+            "estilo": {
+              "tamano": 18
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [
+        8,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e13",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Lo que de verdad se discute"
+            },
+            "estilo": {
+              "tamano": 34
+            }
+          },
+          {
+            "id": "e14",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/debate-dialogo.svg",
+              "alternativo": "Dos bocadillos de conversación enfrentados",
+              "ancho": 40,
+              "rodeada": "izquierda"
+            }
+          },
+          {
+            "id": "e15",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Ninguna de las dos posturas defiende entregar un texto ajeno como propio. El desacuerdo está en si un trabajo evalúa el resultado o el camino.\n\nSi importa el resultado, la herramienta es una más, como la calculadora. Si importa el camino, usarla antes de tiempo se parece a mirar las soluciones.",
+              "capital": true
+            },
+            "estilo": {
+              "tamano": 18.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e16",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Plagio",
+              "contenido": [
+                {
+                  "texto": "Presentar como propio el trabajo de otro, se haga con la herramienta que se haga."
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "secundario"
+            }
+          },
+          {
+            "id": "e17",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "En qué coinciden",
+              "contenido": [
+                {
+                  "texto": "Las normas deben conocerse antes de empezar el trabajo, no después de entregarlo."
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "principal"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [
+        12
+      ],
+      "fondo": "principal",
+      "espacio": "amplio",
+      "contenido": [
+        [
+          {
+            "id": "e18",
+            "tipo": "cita",
+            "datos": {
+              "texto": "La pregunta es qué parte del esfuerzo nos hace mejores",
+              "autor": "Conclusión"
+            },
+            "estilo": {
+              "tamano": 42,
+              "alineacion": "centro"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s6",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "fondo": "secundario",
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e19",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "1",
+              "texto": "¿Es distinto pedir ayuda a una IA que a un compañero?"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          }
+        ],
+        [
+          {
+            "id": "e20",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "2",
+              "texto": "¿Qué trabajo de este curso no podría hacer una máquina?"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          }
+        ],
+        [
+          {
+            "id": "e21",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "3",
+              "texto": "¿Cómo contarías en una nota el uso que has hecho de ella?"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

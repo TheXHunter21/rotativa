@@ -33,6 +33,7 @@ function cumple(valor, regla) {
     title: () => true,
     description: () => true,
     then: () => true,
+    else: () => true,
     $ref: (ruta) => cumple(valor, esquema.$defs[ruta.replace("#/$defs/", "")]),
     type: (tipo) => [tipo].flat().some((nombre) => tipos[nombre]),
     enum: (opciones) => opciones.includes(valor),
@@ -43,6 +44,9 @@ function cumple(valor, regla) {
       return !tipos.string || esFecha(valor);
     },
     minimum: (minimo) => !tipos.number || valor >= minimo,
+    maximum: (maximo) => !tipos.number || valor <= maximo,
+    exclusiveMinimum: (minimo) => !tipos.number || valor > minimo,
+    maxItems: (maximo) => !tipos.array || valor.length <= maximo,
     minItems: (minimo) => !tipos.array || valor.length >= minimo,
     items: (hija) => !tipos.array || valor.every((parte) => cumple(parte, hija)),
     contains: (hija) => !tipos.array || valor.some((parte) => cumple(parte, hija)),
@@ -53,7 +57,7 @@ function cumple(valor, regla) {
       !esObjeto || Object.keys(valor).every((n) => Object.hasOwn(regla.properties, n) || cumple(valor[n], hija)),
     anyOf: (hijas) => hijas.some((hija) => cumple(valor, hija)),
     allOf: (hijas) => hijas.every((hija) => cumple(valor, hija)),
-    if: (condicion) => !cumple(valor, condicion) || cumple(valor, regla.then),
+    if: (condicion) => cumple(valor, (cumple(valor, condicion) ? regla.then : regla.else) ?? true),
   };
   return Object.entries(regla).every(([palabra, argumento]) => {
     assert.ok(Object.hasOwn(palabras, palabra), `El evaluador no conoce "${palabra}"`);
@@ -70,12 +74,59 @@ const DATOS = {
   recuadro: { titulo: "T", contenido: [{ texto: "T" }] },
   palabra: { palabra: "moon", idioma: "en", significado: "luna" },
   filete: {},
+  texto: { texto: "T" },
+  lista: { puntos: ["P"] },
+  cifra: { valor: "3" },
+  tabla: { filas: [["A", "B"], ["1"]] },
+  grafica: { datos: [{ nombre: "N", valor: "1,5" }] },
+  formula: { piezas: [{ pieza: "texto", texto: "x^2" }] },
+  codigo: { codigo: "a = 1;" },
+  referencias: { lista: [{ titulo: "T" }] },
 };
+
+const X = [{ pieza: "texto", texto: "x" }];
+const raices = (niveles) => (niveles === 1 ? X : [{ pieza: "raiz", dentro: raices(niveles - 1) }]);
+const conPiezas = (...piezas) => bloque("formula", { piezas });
 const base = (cambios) => ({ version: 1, cabecera: { nombre: "N" }, bloques: [], ...cambios });
 const bloque = (tipo, datos, cambios) =>
   base({ bloques: [{ id: "a", tipo, zona: "principal", datos: { ...DATOS[tipo], ...datos }, ...cambios }] });
 
+const seccion = (cambios) => ({ id: "s1", columnas: [12], contenido: [[]], ...cambios });
+const conSecciones = (secciones, cambios) => ({ version: 1, plantilla: "secciones", secciones, ...cambios });
+/** Un bloque dentro de la única columna de una sección. */
+const suelto = (tipo, cambios) =>
+  conSecciones([seccion({ contenido: [[{ id: "a", tipo, datos: DATOS[tipo], ...cambios }]] })]);
+const conCabecera = (cambios) => conSecciones([], { cabecera: { nombre: "N", ...cambios } });
+
 const VALIDAS = {
+  "secciones sin nada": conSecciones([]),
+  "sección vacía": conSecciones([seccion()]),
+  "secciones con opcionales vacíos": conSecciones(
+    [seccion({ fondo: "", fondosColumnas: null, espacio: "", linea: null, centrado: "" })],
+    { tema: "", colores: null, fuentes: "", cabecera: null, pie: "" }
+  ),
+  "colores y fuentes": conSecciones([], {
+    colores: { principal: "#1746C7", papel: "" }, fuentes: { titulos: "schibsted", textos: null },
+  }),
+  "columnas con decimales": conSecciones([seccion({ columnas: [3.33, 5.33, 3.33], contenido: [[], [], []] })]),
+  "sección completa": conSecciones([
+    seccion({
+      columnas: [8, 4], fondo: "principal", fondosColumnas: [null, "#ffe9a8"], espacio: "amplio", linea: true,
+      centrado: true, contenido: [[], []],
+    }),
+  ]),
+  "cabecera de secciones completa": conCabecera({
+    lema: "L", autor: "A", edicion: "E", lugar: "Madrid", fecha: "2026-12-28",
+    logos: [{ imagen: "img/a.svg", alternativo: "Escudo" }, { imagen: "" }],
+    aspecto: { disposicion: "centro", tamano: 68.5, fuente: "gotica", color: "tinta", fondo: "#ffffff", linea: 0, altoLogos: 40 },
+  }),
+  "cabecera de secciones con partes vacías": conCabecera({ logos: [], aspecto: { fuente: "", linea: null } }),
+  "pie completo": conSecciones([], { pie: { texto: "P", alineacion: "derecha", color: "papel", fondo: "tinta" } }),
+  ...Object.fromEntries(Object.keys(DATOS).map((tipo) => [`${tipo} en una sección`, suelto(tipo)])),
+  "estilo completo": suelto("recuadro", {
+    estilo: { fuente: "stix", tamano: 16.5, color: "tinta", fondo: "secundario", alineacion: "centro", negrita: true, cursiva: false },
+  }),
+  "estilo vacío": suelto("titular", { estilo: { fuente: "", tamano: null, color: "", alineacion: "", negrita: null } }),
   "imagen jpg incrustada": bloque("foto", { imagen: "data:image/jpg;base64,AAAA" }),
   demo,
   "mínima": base(),
@@ -90,12 +141,73 @@ const VALIDAS = {
     titulo: "T", subtitulos: ["S"], nivel: 2, foto: { alternativo: "A" }, columnas: 3, capital: true,
     cita: { texto: "C", despuesDe: 1 }, firma: "F", fuentes: ["F"],
   }),
+  "foto con todas sus medidas": bloque("foto", { ancho: 42.5, recorte: "21:9", encuadre: [0, 100], rodeada: "derecha" }),
+  "foto con medidas vacías": bloque("foto", { ancho: "", recorte: null, encuadre: "", rodeada: "" }),
+  "tabla con celdas y filas vacías": bloque("tabla", { filas: [["", "A"], [], [null, 3, ""]], titulo: "", nota: null }),
+  "tabla de veinte columnas": bloque("tabla", { filas: [Array(20).fill("A")] }),
+  ...Object.fromEntries(
+    ["0", 0, 2.5, " 1,5 ", "1.5", "1.234,5", "1 234", "1.000.000", "007"].map((valor) =>
+      [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }], forma: "linea" })])
+  ),
+  "todas las piezas": conPiezas(
+    ...X, { pieza: "fraccion", arriba: X, abajo: X }, { pieza: "raiz", dentro: X, indice: X }, { pieza: "sumatorio", desde: X, hasta: X, dentro: X },
+    { pieza: "integral", dentro: X, desde: "", hasta: [] }, { pieza: "limite", cuando: X }, { pieza: "matriz", filas: [[X, X], [X], [null, []]] }
+  ),
+  "cinco niveles": bloque("formula", { piezas: raices(5) }),
+  "cinco niveles y huecos opcionales vacíos": conPiezas({ pieza: "raiz", dentro: raices(4), indice: [] }),
+  "código completo": bloque("codigo", { codigo: "  if (a < b) {\n\t}", lenguaje: "Java", texto: "" }),
+  "referencia completa": bloque("referencias", {
+    titulo: "", lista: [{ autor: "A", anio: 1999, titulo: "T", editorial: "E", enlace: " https://a.es/x?y=1 " }, { titulo: 1984, enlace: "" }],
+  }),
+  "referencia con correo": bloque("referencias", { lista: [{ titulo: "T", enlace: "mailto:a@b.es" }] }),
+  "filete con grosor": bloque("filete", { tipo: "doble", grosor: 12 }),
+  "texto completo": bloque("texto", { columnas: 3, capital: true }),
+  "lista de números": bloque("lista", { puntos: [1984, "", null], forma: "casillas" }),
+  "cifra que es un número": bloque("cifra", { valor: 0, texto: "" }),
   "imagen https": bloque("foto", { imagen: "https://ejemplo.es/a.jpg?x=1" }),
   "imagen relativa": bloque("foto", { imagen: "fotos/mi foto.svg" }),
   "imagen incrustada": bloque("foto", { imagen: "data:image/png;base64,iVBORw0KGgo=" }),
 };
 
 const INVALIDAS = {
+  "secciones sin plantilla": { version: 1, secciones: [] },
+  "secciones en clasica": base({ secciones: [] }),
+  "colores en clasica": base({ colores: {} }),
+  "estilo de bloque en clasica": bloque("breve", {}, { estilo: {} }),
+  "bloques en secciones": conSecciones([], { bloques: [] }),
+  "distribución en secciones": conSecciones([], { distribucion: "tres" }),
+  "aviso en la cabecera de secciones": conCabecera({ aviso: "A" }),
+  "zona en una sección": suelto("breve", { zona: "principal" }),
+  "sin secciones": { version: 1, plantilla: "secciones" },
+  "secciones que no es lista": conSecciones({}),
+  "sección que no es objeto": conSecciones(["a"]),
+  "sección sin id": conSecciones([seccion({ id: "" })]),
+  "sin columnas": conSecciones([seccion({ columnas: [], contenido: [] })]),
+  "cinco columnas": conSecciones([seccion({ columnas: [2, 2, 2, 2, 4], contenido: [[], [], [], [], []] })]),
+  "columna de ancho cero": conSecciones([seccion({ columnas: [12, 0], contenido: [[], []] })]),
+  "columnas entre comillas": conSecciones([seccion({ columnas: ["12"] })]),
+  "menos contenido que columnas": conSecciones([seccion({ columnas: [6, 6] })]),
+  "más contenido que columnas": conSecciones([seccion({ contenido: [[], []] })]),
+  "contenido sin listas": conSecciones([seccion({ contenido: [{ id: "a", tipo: "filete" }] })]),
+  "más fondos que columnas": conSecciones([seccion({ fondosColumnas: ["papel", "tinta"] })]),
+  "espacio desconocido": conSecciones([seccion({ espacio: "enorme" })]),
+  "nombre de color de CSS": conSecciones([seccion({ fondo: "red" })]),
+  "color rgb": conSecciones([seccion({ fondo: "rgb(0,0,0)" })]),
+  "color corto": conSecciones([seccion({ fondo: "#fff" })]),
+  "color con otra regla": conSecciones([seccion({ fondo: "#ffffff;background:url(//x)" })]),
+  "color con salto de línea": conSecciones([seccion({ fondo: "#ffffff\n" })]),
+  "color de la edición con nombre": conSecciones([], { colores: { papel: "tinta" } }),
+  "fuente desconocida": conSecciones([], { fuentes: { titulos: "Arial" } }),
+  "fuente heredada": conSecciones([], { fuentes: { titulos: "constructor" } }),
+  "fondo en un titular": suelto("titular", { estilo: { fondo: "principal" } }),
+  "tamaño de más": suelto("titular", { estilo: { tamano: 121 } }),
+  "tamaño entre comillas": suelto("titular", { estilo: { tamano: "20" } }),
+  "negrita entre comillas": suelto("titular", { estilo: { negrita: "true" } }),
+  "alineación desconocida": suelto("titular", { estilo: { alineacion: "center" } }),
+  "línea de más en la cabecera": conCabecera({ aspecto: { linea: 13 } }),
+  "logotipo svg incrustado": conCabecera({ logos: [{ imagen: "data:image/svg+xml;base64,PHN2Zz4=" }] }),
+  "cabecera de secciones sin nombre": conSecciones([], { cabecera: { autor: "A" } }),
+  "pie sin texto": conSecciones([], { pie: { alineacion: "centro" } }),
   "nombre invisible": base({ cabecera: { nombre: "\u200b\u2060" } }),
   "párrafos invisibles": bloque("articulo", { parrafos: ["\u200b"] }),
   "no es un objeto": [],
@@ -135,6 +247,58 @@ const INVALIDAS = {
   "recuadro con parte sin texto": bloque("recuadro", { contenido: [{ titulo: "T" }] }),
   "idioma con su nombre": bloque("palabra", { idioma: "francés" }),
   "filete desconocido": bloque("filete", { tipo: "gordo" }),
+  "foto demasiado estrecha": bloque("foto", { ancho: 19 }),
+  "ancho con unidad": bloque("foto", { ancho: "50%" }),
+  "recorte desconocido": bloque("foto", { recorte: "2:1" }),
+  "encuadre con un número": bloque("foto", { encuadre: [50] }),
+  "encuadre fuera de la foto": bloque("foto", { encuadre: [50, 101] }),
+  "encuadre con nombre": bloque("foto", { encuadre: "centro" }),
+  "foto rodeada por el centro": bloque("foto", { rodeada: "centro" }),
+  "foto rodeada dentro de un artículo": bloque("articulo", { foto: { alternativo: "A", rodeada: "derecha" } }),
+  "tabla sin filas": bloque("tabla", { filas: [] }),
+  "tabla sin texto": bloque("tabla", { filas: [["", null], []] }),
+  "tabla con una fila que no es lista": bloque("tabla", { filas: [["A"], "B"] }),
+  "tabla con una celda que es lista": bloque("tabla", { filas: [["A", ["B"]]] }),
+  "tabla de veintiuna columnas": bloque("tabla", { filas: [Array(21).fill("A")] }),
+  "gráfica sin datos": bloque("grafica", { datos: [] }),
+  "gráfica con un dato sin nombre": bloque("grafica", { datos: [{ valor: 1 }] }),
+  "gráfica con un dato sin valor": bloque("grafica", { datos: [{ nombre: "N", valor: "" }] }),
+  "gráfica circular": bloque("grafica", { forma: "tarta" }),
+  ...Object.fromEntries(
+    [-1, "-1", "−1", "2 s", "5 %", "1,5,3", "1.00.000", "1e3", "Infinity", "mucho", "9".repeat(16), 1e16, true].map((valor) =>
+      [`cantidad ${JSON.stringify(valor)}`, bloque("grafica", { datos: [{ nombre: "N", valor }] })])
+  ),
+  "fórmula sin piezas": bloque("formula", { piezas: [] }),
+  "fórmula en LaTeX": bloque("formula", { piezas: "\\frac{1}{2}" }),
+  "pieza que es un texto": conPiezas("x"),
+  "pieza sin tipo": conPiezas({ texto: "x" }),
+  "pieza desconocida": conPiezas({ pieza: "producto", dentro: X }),
+  "pieza con un campo de más": conPiezas({ pieza: "texto", texto: "x", dentro: X }),
+  "texto vacío en una pieza": conPiezas({ pieza: "texto", texto: " " }),
+  "fracción sin denominador": conPiezas({ pieza: "fraccion", arriba: X }),
+  "hueco obligatorio vacío": conPiezas({ pieza: "raiz", dentro: [] }),
+  "hueco que es un texto": conPiezas({ pieza: "raiz", dentro: "x" }),
+  "error en un hueco": conPiezas({ pieza: "raiz", dentro: [{ pieza: "raiz", dentro: [{ pieza: "x" }] }] }),
+  "seis niveles": bloque("formula", { piezas: raices(6) }),
+  "matriz sin filas": conPiezas({ pieza: "matriz", filas: [] }),
+  "matriz con una fila vacía": conPiezas({ pieza: "matriz", filas: [[X], []] }),
+  "matriz con textos sueltos": conPiezas({ pieza: "matriz", filas: [["1", "0"]] }),
+  "matriz de veintiuna columnas": conPiezas({ pieza: "matriz", filas: [Array(21).fill(X)] }),
+  "código vacío": bloque("codigo", { codigo: " \n " }),
+  "código en lista": bloque("codigo", { codigo: ["a"] }),
+  "referencias sin obras": bloque("referencias", { lista: [] }),
+  "referencia sin título": bloque("referencias", { lista: [{ autor: "A" }] }),
+  ...Object.fromEntries(
+    ["javascript:alert(1)", "www.a.es", "//a.es", "https://a.es/con espacio", "ftp://a.es", 5].map((enlace) =>
+      [`enlace ${enlace}`, bloque("referencias", { lista: [{ titulo: "T", enlace }] })])
+  ),
+  "filete sin grosor": bloque("filete", { grosor: 0 }),
+  "texto vacío": bloque("texto", { texto: " \n " }),
+  "texto en lista": bloque("texto", { texto: ["P"] }),
+  "texto en cuatro columnas": bloque("texto", { columnas: 4 }),
+  "lista sin puntos": bloque("lista", { puntos: [] }),
+  "lista con forma desconocida": bloque("lista", { forma: "letras" }),
+  "cifra sin valor": bloque("cifra", { valor: "" }),
   "imagen javascript": bloque("foto", { imagen: "javascript:alert(1)" }),
   "imagen javascript con espacio": bloque("foto", { imagen: " javascript:alert(1)" }),
   "imagen con tabulador": bloque("foto", { imagen: "java\tscript:alert(1)" }),
@@ -177,6 +341,33 @@ test("cada error dice dónde está, qué pasa y qué se admite", () => {
     const errores = validar(edicion);
     assert.equal(errores.length, 1, errores.join("\n"));
     assert.match(errores[0], esperado);
+  }
+});
+
+test("los errores de una sección dicen dónde están y qué se esperaba", () => {
+  const casos = [
+    [base({ secciones: [] }), /^secciones: este campo solo existe en la plantilla "secciones"\. Usa uno de estos: version, plantilla/],
+    [conSecciones([], { bloques: [] }), /^bloques: este campo solo existe en la plantilla "clasica"\./],
+    [suelto("breve", { zona: "principal" }), /^secciones\[0\]\.contenido\[0\]\[0\]\.zona: este campo solo existe en la plantilla "clasica"\./],
+    [{ version: 1, secciones: [] }, /^plantilla: falta\. Una edición con secciones necesita "plantilla": "secciones"\./],
+    [conSecciones([seccion({ columnas: [8, 3], contenido: [[], []] })]), /^secciones\[0\]\.columnas: los anchos suman 11\. Usa de 1 a 4 números que sumen 12/],
+    [conSecciones([seccion({ columnas: [6, 6] })]), /^secciones\[0\]\.contenido: .* Hay 2 en columnas y 1 en contenido\./],
+    [conSecciones([seccion({ fondo: "rojo" })]), /^secciones\[0\]\.fondo: "rojo" no es un color admitido\. Usa principal, secundario, papel, tinta o un código/],
+  ];
+  for (const [edicion, esperado] of casos) {
+    const errores = validar(edicion);
+    assert.equal(errores.length, 1, errores.join("\n"));
+    assert.match(errores[0], esperado);
+  }
+});
+
+test("los id no se repiten entre secciones y bloques, ni entre secciones distintas", () => {
+  const con = (id, idBloque) => seccion({ id, contenido: [[{ id: idBloque, tipo: "filete" }]] });
+  assert.deepEqual(validar(conSecciones([con("s1", "a"), con("s2", "b")])), []);
+  for (const secciones of [[con("s1", "s1")], [con("s1", "a"), con("s1", "b")], [con("s1", "a"), con("s2", "a")]]) {
+    const errores = validar(conSecciones(secciones));
+    assert.equal(errores.length, 1);
+    assert.match(errores[0], /está repetido\. Cada sección y cada bloque necesitan un id distinto\./);
   }
 });
 

@@ -14,6 +14,9 @@
   --rt-fuente-titular: "Old Standard TT", "Times New Roman", serif;
   --rt-fuente-texto: "Source Serif 4", Georgia, serif;
   --rt-fuente-datos: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
+  /* Solo una fuente matemática tiene raíces y paréntesis que crecen */
+  --rt-fuente-formula: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", math, serif;
+  --rt-fuente-codigo: ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
 
   /* Tamaños de letra. La unidad equivale a 1px con el tamaño de letra normal del navegador
      y crece si el lector lo aumenta. */
@@ -55,6 +58,20 @@
   --rt-ancho-subtitulo: calc(520 * var(--rt-unidad));
   --rt-ancho-columna: calc(240 * var(--rt-unidad));
   --rt-proporcion-foto: 2 / 1;
+
+  /* Plantilla secciones */
+  --rt-ancho-secciones: 980px;
+  --rt-seccion-lado: 22px;
+  --rt-seccion-lado-ancho: 44px;
+  --rt-seccion-justo: 14px;
+  --rt-seccion-normal: 26px;
+  --rt-seccion-amplio: 60px;
+  --rt-seccion-hueco: 26px;
+  --rt-seccion-hueco-ancho: 36px;
+  --rt-alto-logos: 52;
+
+  /* Número de página al imprimir: un gris que se lee sobre papel claro y oscuro */
+  --rt-numero-hoja: #767676;
 
   /* Filetes */
   --rt-filete-fino: 1px;

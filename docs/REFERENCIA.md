@@ -7,7 +7,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 | Campo | Valores |
 |---|---|
 | `version` | `1`. Es la versión del formato, no de la librería |
-| `plantilla` | `clasica` |
+| `plantilla` | `clasica` o [`secciones`](#la-plantilla-secciones). Esta tabla es la de `clasica` |
 | `tema` | `clasico` |
 | `distribucion` | `tres`, `dos` o `una` |
 | `estilo.color` | `azul`, `rojo`, `verde`, `negro` |
@@ -19,22 +19,97 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 | `bloques` | lista de `{ id, tipo, zona, datos }` |
 
 - **Obligatorios:** `version`, `cabecera` y `bloques`. En los demás, el primer valor es el de por defecto.
-- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `palabra` o `filete`. En `datos` van las opciones del componente con ese nombre.
+- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `palabra`, `filete`, `texto`, `lista`, `tabla`, `grafica`, `formula`, `codigo`, `referencias` o `cifra`. En `datos` van las opciones del componente con ese nombre.
 - **`zona`:** `principal`, `izquierda`, `derecha` o `inferior`. En la distribución `dos`, la izquierda y la derecha se juntan en una columna; en `una`, pasan debajo de la principal. El dato no cambia, así que al volver a `tres` cada bloque recupera su sitio.
 - **`id`:** aparece en el HTML como `data-rt-bloque`, para saber qué bloque se ha pulsado.
 - **Aspecto automático:** si un `articulo` no indica `nivel`, `columnas` o `capital`, la plantilla los elige según su zona.
 - **Errores:** `renderizar` es tolerante. Un bloque con datos mal escritos muestra un aviso en su sitio y el resto se dibuja. Para conocer todos los errores, usa `validar`.
+
+## La plantilla `secciones`
+
+Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para periódicos, revistas, informes, debates o apuntes. Hay seis publicaciones completas en [`demo/ejemplos`](../demo/ejemplos).
+
+```json
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": { "principal": "#1746c7", "secundario": "#ffe9a8", "papel": "#ffffff", "tinta": "#10182b" },
+  "fuentes": { "titulos": "schibsted", "textos": "stix" },
+  "cabecera": { "nombre": "Cuaderno de Ciencias", "edicion": "Curso 2026-27" },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [8, 4],
+      "fondo": "secundario",
+      "contenido": [
+        [{ "id": "e1", "tipo": "titular", "datos": { "titulo": "El péndulo" }, "estilo": { "tamano": 58 } }],
+        [{ "id": "e2", "tipo": "cita", "datos": { "texto": "La masa no influye" } }]
+      ]
+    }
+  ],
+  "pie": { "texto": "Física I" }
+}
+```
+
+| Campo | Valores |
+|---|---|
+| `colores` | `principal`, `secundario`, `papel` y `tinta`, cada uno con un código `#rrggbb` |
+| `fuentes` | `titulos` y `textos`, con una de estas: `old-standard`, `bodoni`, `caslon`, `garamond`, `source-serif`, `literata`, `stix`, `schibsted`, `bricolage`, `atkinson` o `gotica` |
+| `cabecera` | las opciones de `encabezado`. Es opcional |
+| `cabecera.aspecto` | `disposicion` (`linea`, `izquierda` o `centro`), `tamano` del nombre (12 a 120), `fuente`, `color`, `fondo`, `linea` (grosor de la inferior, de 0 a 12) y `altoLogos` (20 a 160) |
+| `secciones` * | lista de secciones; puede estar vacía |
+| `pie` | las opciones de `pie`, más `color` y `fondo` |
+
+`distribucion`, `estilo`, `titulosZona` y `bloques` son de la plantilla `clasica` y aquí no existen.
+
+**Una sección:**
+
+| Campo | Valores |
+|---|---|
+| `id` * | texto distinto en cada sección y en cada bloque. Sale en el HTML como `data-rt-seccion` |
+| `columnas` * | de 1 a 4 anchos que suman 12, como `[8, 4]`. Admite decimales |
+| `contenido` * | una lista de bloques por columna |
+| `fondo` | un color |
+| `fondosColumnas` | un color por columna, o `null` |
+| `espacio` | `justo`, `normal` (por defecto) o `amplio` |
+| `linea` | `true` para separar las columnas con una línea |
+| `centrado` | `true` para centrar las columnas en vertical |
+
+En móvil las columnas se apilan en orden. Si hay tres y la central es la más ancha, esa va primero.
+
+**El `estilo` de un bloque.** Todo es opcional:
+
+| Campo | Valores |
+|---|---|
+| `fuente` | una de la lista de `fuentes` |
+| `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
+| `color` | un color |
+| `fondo` | un color. Solo en `recuadro` y `codigo` |
+| `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
+| `negrita`, `cursiva` | `true` o `false` |
+
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla`, la fórmula en `formula`, el código en `codigo` y el texto en `articulo`, `breve`, `recuadro`, `texto`, `lista` y `referencias`. `formula` no cambia de fuente, negrita ni cursiva, porque ahí significan otra cosa.
+
+Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
+
+**Un color** es `principal`, `secundario`, `papel`, `tinta` o un código `#rrggbb`. Si no indicas el del texto, se elige uno que se lea bien sobre su fondo. Si lo indicas, se respeta.
+
+La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 
 ## Los componentes
 
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cita, filete, foto, montar, palabra, recuadro, rejilla, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
 
 filete({ tipo: "adorno" });
 
 cabecera({ nombre: "La Gaceta", lugar: "Madrid", fecha: "2026-12-26" });
+
+encabezado({ nombre: "Cuaderno de Ciencias", autor: "Lucía Campos", aspecto: { disposicion: "centro" } });
+
+pie({ texto: "Física I. Curso 2026-27." });
 
 titular({ titulo: "El telescopio Swift caerá a la Tierra", subtitulos: ["Casi 22 años en órbita"], nivel: 1 });
 
@@ -50,6 +125,22 @@ palabra({ palabra: "bonjour", idioma: "fr", pronunciacion: "bon-YUR", significad
 
 articulo({ titulo: "Título", parrafos: ["Primer párrafo.", "Segundo párrafo."], columnas: 2, capital: true });
 
+texto({ texto: "Un párrafo con **negrita** y [un enlace](https://ejemplo.es).\n\nOtro párrafo.", columnas: 2 });
+
+lista({ puntos: ["Cuelga la tuerca", "Suéltala **sin empujar**"], forma: "numeros" });
+
+tabla({ titulo: "Gases del aire", filas: [["Gas", "Porcentaje"], ["Nitrógeno", "**78 %**"], ["Oxígeno", "21 %"]] });
+
+grafica({ titulo: "Llueve el doble en mayo", datos: [{ nombre: "Abril", valor: "12,5" }, { nombre: "Mayo", valor: "25" }] });
+
+formula({ piezas: [{ pieza: "texto", texto: "E = m c^2" }], texto: "La energía de un cuerpo en reposo." });
+
+codigo({ lenguaje: "Java", codigo: "int suma = a + b;" });
+
+referencias({ titulo: "Bibliografía", lista: [{ autor: "Galilei, G.", anio: 1638, titulo: "Discorsi" }] });
+
+cifra({ valor: "2,01 s", texto: "tarda un péndulo de un metro" });
+
 montar("#noticias", rejilla({ columnas: [2, 1], contenido: [breve({ titulo: "Uno", texto: "…" }), breve({ titulo: "Dos", texto: "…" })] }));
 ```
 
@@ -60,17 +151,30 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | Función | Opción | Valor | Por defecto |
 |---|---|---|---|
 | `filete` | `tipo` | `fino`, `grueso`, `doble`, `corto`, `adorno` | `fino` |
+| | `grosor` | de 1 a 12 | el de su tipo |
 | `cabecera` | `nombre` * | texto | |
 | | `lema` | texto del recuadro izquierdo; solo se ve en pantallas anchas | |
 | | `aviso` | texto del recuadro derecho; solo se ve en pantallas anchas | |
 | | `edicion`, `lugar`, `resumen` | textos de la línea de datos | |
 | | `fecha` | `AAAA-MM-DD`; se escribe en español | |
+| `encabezado` | `nombre` * | texto | |
+| | `lema`, `edicion`, `lugar` | textos | |
+| | `autor` | un nombre; la palabra «Por» la pone la librería | |
+| | `fecha` | `AAAA-MM-DD`; se escribe en español | |
+| | `logos` | lista de `{ imagen, alternativo }`; sin `imagen` no se dibuja | |
+| | `aspecto` | `{ disposicion, tamano, linea, altoLogos }`, explicado en [la plantilla `secciones`](#la-plantilla-secciones) | |
+| `pie` | `texto` * | texto | |
+| | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` | `centro` |
 | `titular` | `titulo` * | texto | |
 | | `subtitulos` | lista de textos | |
 | | `nivel` | `1` (grande y centrado), `2` o `3`. Generan `h2`, `h3` y `h4` | `1` |
 | `foto` | `alternativo` * | descripción de la imagen | |
 | | `imagen` | dirección `https:` o `http:`, ruta relativa o imagen `data:` que no sea SVG. Sin ella se dibuja un hueco | |
 | | `pie`, `credito` | textos | |
+| | `ancho` | de 20 a 100, en tanto por ciento | `100` |
+| | `recorte` | `16:9`, `4:3`, `1:1`, `3:4` o `21:9` | sin recortar |
+| | `encuadre` | `[x, y]`, de 0 a 100: el punto que no debe perderse al recortar | `[50, 50]` |
+| | `rodeada` | `izquierda` o `derecha`: lado en el que se coloca para que la rodee el texto que sigue. En móvil va sola. Sin `ancho`, ocupa la mitad | |
 | `cita` | `texto` * | texto | |
 | | `autor` | texto | |
 | `breve` | `titulo` *, `texto` * | textos | |
@@ -83,15 +187,91 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `pronunciacion`, `ejemplo` | textos | |
 | `articulo` | `parrafos` * | lista de textos | |
 | | `titulo`, `subtitulos`, `nivel` | como en `titular` | |
-| | `foto` | las opciones de `foto` | |
+| | `foto` | `alternativo`, `imagen`, `pie` y `credito`, como en `foto` | |
 | | `cita` | las opciones de `cita` y `despuesDe`: número del párrafo tras el que va | a mitad del texto |
 | | `columnas` | `1`, `2` o `3`, si caben | `1` |
 | | `capital` | `true` o `false` | `false` |
 | | `firma` | texto | |
 | | `fuentes` | lista de nombres | |
+| `texto` | `texto` * | texto con [marcas](#texto-con-marcas) | |
+| | `columnas` | `1`, `2` o `3`. En móvil siempre es una | `1` |
+| | `capital` | `true` o `false` | `false` |
+| `lista` | `puntos` * | lista de textos con [marcas](#texto-con-marcas) | |
+| | `forma` | `puntos`, `numeros` o `casillas` | `puntos` |
+| `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). La primera es la cabecera. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
+| | `titulo`, `nota` | textos | |
+| `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
+| | `forma` | `barras` o `linea` | `barras` |
+| | `titulo`, `nota` | textos | |
+| `formula` | `piezas` * | lista de [piezas](#piezas-de-una-fórmula) | |
+| | `texto` | texto | |
+| `codigo` | `codigo` * | texto; se respetan sus espacios y saltos de línea | |
+| | `lenguaje` | rótulo encima del código, por ejemplo `Java`. No lo colorea | |
+| | `texto` | texto | |
+| `referencias` | `lista` * | lista de `{ autor, anio, titulo, editorial, enlace }`; solo `titulo` es obligatorio. `enlace` empieza por `https://`, `http://` o `mailto:`. Se ordena por autor o, si no hay, por título | |
+| | `titulo` | texto | |
+| `cifra` | `valor` * | texto, tal como debe verse | |
+| | `texto` | texto | |
 | `rejilla` | `contenido` * | lista de HTML de otros componentes. **No se escapa** | |
 | | `columnas` | número de columnas o proporciones, como `[2, 5, 2]` | una por pieza |
 | | `hilos` | `true` o `false` | `true` |
+
+### Texto con marcas
+
+Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
+
+| Se escribe | Se ve |
+|---|---|
+| `**negrita**` | **negrita** |
+| `*cursiva*` | *cursiva* |
+| `[texto](https://ejemplo.es)` | un enlace. Solo `http://`, `https://` y `mailto:` |
+
+En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
+
+### Cantidades
+
+En `grafica`, `valor` lleva solo el número, como texto o como número, y se ve tal como se escribe. La unidad va en `titulo` o en `nota`.
+
+| Se escribe | Vale |
+|---|---|
+| `"2,01"` o `"2.01"` | 2,01 |
+| `"1.234,5"` o `"1 234,5"` | mil doscientos treinta y cuatro y medio |
+| `"1.000"` | mil: un punto seguido de tres cifras separa miles |
+| `"0.125"` | un octavo: ningún millar empieza por cero |
+
+No se admiten negativos. La escala empieza siempre en cero.
+
+### Piezas de una fórmula
+
+`formula` genera MathML, sin nada externo. Cada pieza dice cuál es en `pieza`:
+
+| `pieza` | Campos |
+|---|---|
+| `texto` | `texto` * |
+| `fraccion` | `arriba` *, `abajo` * |
+| `raiz` | `dentro` *, `indice` |
+| `sumatorio`, `integral` | `desde`, `hasta`, `dentro` * |
+| `limite` | `cuando` *, `dentro` |
+| `matriz` | `filas` *: lista de filas de huecos, con 20 columnas como máximo |
+
+Cada campo es un **hueco**: otra lista de piezas, con 5 niveles como máximo. Solo cambian `texto`, que es un texto, y `filas`.
+
+En `texto`, `^` eleva y `_` pone subíndice. Afectan a un carácter, a un número (`x^-1`) o a un grupo entre paréntesis, que no se ven: `x^(n − 1)`. Las letras van en cursiva; los números y las funciones (`sen`, `cos`, `ln`, `lím`…), no. También se puede escribir `<=`, `>=`, `!=`, `->`, `*` y `'`.
+
+Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en medio: `texto` con `(`, una `fraccion` y `texto` con `)`.
+
+> [!IMPORTANT]
+> Las raíces y los paréntesis que crecen necesitan una fuente matemática. Windows y macOS traen una; para que se vea igual en todas partes, carga STIX Two Math:
+>
+> ```html
+> <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
+> ```
+
+### Lo que no cabe a lo ancho
+
+- Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
+- Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza sin cambiar de letra. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir.
+- Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.
 
 ### Las demás funciones
 
@@ -101,8 +281,44 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `montar(selector, html)` | Coloca el HTML en un elemento de la página y devuelve ese elemento |
 | `validar(edicion)` | Devuelve la lista de errores, vacía si todo está bien |
 | `importar(texto)` | Lee el texto de una IA y devuelve `{ edicion, errores }` |
+| `avisos(edicion)` | Devuelve una lista de `{ id, tipo, mensaje }` con lo que no es un error, pero conviene revisar |
+| `fuentesDe(edicion)` | Devuelve las direcciones de Google Fonts que necesita la edición |
 | `fichas` | Lista con el nombre, las distribuciones y las zonas de cada plantilla |
 | `ErrorRotativa` | Clase de los errores por datos mal escritos |
+
+**`avisos`** mira cuatro cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"` o `"pie"`:
+
+| `tipo` | Qué avisa |
+|---|---|
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más |
+| `imagen` | una imagen o un logotipo sin poner o sin descripción |
+| `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
+| `vacia` | una sección sin bloques |
+
+**`fuentesDe`** no carga nada. Para enlazar las fuentes de una edición:
+
+```js
+for (const direccion of fuentesDe(edicion)) {
+  const enlace = document.createElement("link");
+  enlace.rel = "stylesheet";
+  enlace.href = direccion;
+  document.head.append(enlace);
+}
+```
+
+## Imprimir y guardar en PDF
+
+La plantilla `secciones` se imprime en A4 vertical, con las columnas en su sitio, los fondos de color hasta el borde y el número de página. No hay que cambiar nada en el diálogo de impresión.
+
+- La letra baja al 80 % para que quepa lo mismo que en pantalla, pero nunca de 9 puntos. Los exponentes y subíndices de una fórmula sí son menores.
+- Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
+- El número de página y el color del papel en los márgenes de la hoja solo salen, por ahora, en Chrome y Edge.
+
+`montar` guarda el color del papel en la variable `--rt-hoja` de la raíz, que es de donde lo lee la hoja. Si colocas el HTML por tu cuenta, defínela tú:
+
+```js
+document.documentElement.style.setProperty("--rt-hoja", edicion.colores.papel);
+```
 
 ## Cambiar colores y fuentes
 

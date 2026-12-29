@@ -122,6 +122,50 @@ export function leerEntero(funcion, campo, valor, porDefecto) {
   return valor;
 }
 
+/** Indica si un valor es un número dentro de unos límites, ambos incluidos. */
+export function enLimites(valor, { min, max }) {
+  return typeof valor === "number" && valor >= min && valor <= max;
+}
+
+/** Devuelve un número dentro de unos límites, o el valor por defecto si falta. */
+export function leerNumero(funcion, campo, valor, limites, porDefecto) {
+  if (falta(valor)) return porDefecto;
+  if (!enLimites(valor, limites)) {
+    throw new ErrorRotativa(`${funcion}: ${campo} debe ser un número de ${limites.min} a ${limites.max}.`);
+  }
+  return valor;
+}
+
+/**
+ * Una cantidad escrita a la española: coma decimal y, para los miles, puntos o espacios ("1.234,5" o "1 234,5").
+ * Un punto suelto que no separa miles es decimal: "1.5" es uno y medio, y "0.125", un octavo.
+ */
+export const CANTIDAD = "\\d{1,15}([.,]\\d{1,15})?|[1-9]\\d{0,2}([. \\u00a0\\u2009\\u202f]\\d{3}){1,4}(,\\d{1,15})?";
+export const MAX_CANTIDAD = 1e15;
+
+const ES_CANTIDAD = new RegExp(`^(${CANTIDAD})$`);
+
+export const AYUDA_CANTIDAD =
+  'Escribe solo el número, por ejemplo "2,01". La unidad va en titulo o en nota, y no se admiten negativos.';
+
+/** Convierte una cantidad en número, o devuelve null si no lo es. */
+export function leerCantidad(valor) {
+  if (typeof valor === "number") return enLimites(valor, { min: 0, max: MAX_CANTIDAD }) ? valor : null;
+  if (typeof valor !== "string" || !ES_CANTIDAD.test(valor.trim())) return null;
+  const texto = valor.trim();
+  const conMiles = /^[1-9]\d{0,2}([.\s]\d{3})+(,|$)/.test(texto);
+  return Number((conMiles ? texto.replace(/[.\s]/g, "") : texto).replace(",", "."));
+}
+
+/**
+ * Escribe un atributo style que solo contiene variables, sin el prefijo --rt- en los nombres.
+ * Los valores deben venir ya comprobados: escapar evita salir del atributo, no que se escriba otro CSS.
+ */
+export function escribirEstilo(variables) {
+  const partes = Object.entries(variables).map(([nombre, valor]) => `--rt-${nombre}:${valor}`);
+  return partes.length > 0 ? ` style="${escapar(partes.join(";"))}"` : "";
+}
+
 /** Indica si una dirección es https, http, una ruta relativa o una imagen data: que no sea SVG. */
 export function esImagenAdmitida(url) {
   // El navegador ignora los saltos y tabuladores de una URL: "java\nscript:" sería "javascript:".

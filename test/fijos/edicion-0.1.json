@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "plantilla": "clasica",
+  "tema": "clasico",
+  "distribucion": "tres",
+  "estilo": { "color": "azul", "papel": "prensa", "separador": "grueso", "rotulo": "gotica" },
+  "cabecera": {
+    "nombre": "La Gaceta Lunar",
+    "lema": "Noticias a 384.400 kilómetros de casa",
+    "aviso": "Mar de la Tranquilidad.\nDespejado y sin viento",
+    "edicion": "Año I, número 11",
+    "lugar": "Houston",
+    "fecha": "1969-07-21",
+    "resumen": "7 noticias, 5 minutos"
+  },
+  "titulosZona": { "inferior": "Noticias rápidas" },
+  "bloques": [
+    {
+      "id": "alunizaje",
+      "tipo": "articulo",
+      "zona": "principal",
+      "datos": {
+        "titulo": "El ser humano pisa la Luna por primera vez",
+        "subtitulos": [
+          "Neil Armstrong y Buzz Aldrin pasan más de dos horas sobre la superficie del mar de la Tranquilidad",
+          "Michael Collins los espera en órbita a bordo del Columbia"
+        ],
+        "foto": {
+          "imagen": "img/tierra.svg",
+          "alternativo": "Grabado de la Tierra en el cielo negro, sobre el horizonte de la Luna",
+          "pie": "La Tierra, vista desde la superficie lunar",
+          "credito": "Ilustración: rotativa"
+        },
+        "parrafos": [
+          "Neil Armstrong bajó ayer la escalerilla del módulo Eagle y se convirtió en la primera persona que camina sobre otro mundo. En España eran las 3:56 de la madrugada del 21 de julio.",
+          "Buzz Aldrin salió unos veinte minutos después. Juntos plantaron una bandera, hablaron por radio con el presidente Nixon y recogieron 21,5 kilos de rocas y polvo para los laboratorios de Houston.",
+          "Los dos astronautas instalaron también un sismómetro, que registrará los temblores de la Luna, y un reflector que permitirá medir con láser su distancia a la Tierra.",
+          "La misión Apolo 11 despegó de Florida el 16 de julio, sobre un cohete Saturno V de 111 metros de altura. Tardó cuatro días en alcanzar su destino."
+        ],
+        "cita": {
+          "texto": "Es un pequeño paso para un hombre, pero un gran salto para la humanidad",
+          "autor": "Neil Armstrong",
+          "despuesDe": 2
+        },
+        "firma": "Redacción, Houston",
+        "fuentes": ["NASA"]
+      }
+    },
+    { "id": "adorno", "tipo": "filete", "zona": "principal", "datos": { "tipo": "adorno" } },
+    {
+      "id": "aldrin-titular",
+      "tipo": "titular",
+      "zona": "principal",
+      "datos": { "titulo": "Así describió Aldrin el paisaje", "nivel": 2 }
+    },
+    {
+      "id": "aldrin-cita",
+      "tipo": "cita",
+      "zona": "principal",
+      "datos": { "texto": "Magnífica desolación", "autor": "Buzz Aldrin, al pisar la Luna" }
+    },
+    {
+      "id": "descenso",
+      "tipo": "articulo",
+      "zona": "derecha",
+      "datos": {
+        "titulo": "Un descenso a mano y casi sin combustible",
+        "subtitulos": ["El ordenador de a bordo dio varias alarmas durante la maniobra"],
+        "parrafos": [
+          "El piloto automático llevaba al Eagle hacia un cráter rodeado de rocas. Armstrong tomó el control y voló hasta encontrar un terreno llano.",
+          "Cuando el módulo se posó, quedaba muy poco margen de combustible para el descenso."
+        ],
+        "fuentes": ["NASA"]
+      }
+    },
+    {
+      "id": "collins",
+      "tipo": "articulo",
+      "zona": "derecha",
+      "datos": {
+        "titulo": "Collins, a solas tras la cara oculta",
+        "parrafos": [
+          "En cada vuelta a la Luna, Michael Collins pasa unos 48 minutos sin radio. Mientras sus compañeros caminan, mantiene el Columbia listo para llevarlos de regreso."
+        ],
+        "fuentes": ["NASA"]
+      }
+    },
+    {
+      "id": "modulo",
+      "tipo": "foto",
+      "zona": "derecha",
+      "datos": {
+        "imagen": "",
+        "alternativo": "El módulo Eagle posado en la Luna, con Aldrin junto a la escalerilla",
+        "pie": "El Eagle, en el mar de la Tranquilidad"
+      }
+    },
+    {
+      "id": "cifras",
+      "tipo": "recuadro",
+      "zona": "izquierda",
+      "datos": {
+        "titulo": "El viaje en cifras",
+        "marco": false,
+        "contenido": [
+          { "titulo": "Distancia", "texto": "La Luna está a 384.400 kilómetros de media." },
+          { "titulo": "Gravedad", "texto": "Una persona pesa allí la sexta parte que en la Tierra." },
+          { "titulo": "Tripulación", "texto": "Viajan tres astronautas; dos bajan a la superficie." }
+        ]
+      }
+    },
+    {
+      "id": "palabra",
+      "tipo": "palabra",
+      "zona": "izquierda",
+      "datos": {
+        "palabra": "moon",
+        "idioma": "en",
+        "pronunciacion": "mun",
+        "significado": "luna",
+        "ejemplo": "We choose to go to the moon."
+      }
+    },
+    {
+      "id": "efemerides",
+      "tipo": "recuadro",
+      "zona": "izquierda",
+      "datos": {
+        "titulo": "Tal día como hoy",
+        "marco": false,
+        "contenido": [
+          { "titulo": "1798", "texto": "Napoleón vence en la batalla de las Pirámides." },
+          { "titulo": "1899", "texto": "Nace en Oak Park el escritor Ernest Hemingway." }
+        ]
+      }
+    },
+    {
+      "id": "television",
+      "tipo": "breve",
+      "zona": "inferior",
+      "datos": {
+        "titulo": "El mundo, ante el televisor",
+        "texto": "Cientos de millones de personas siguieron el paseo en directo.",
+        "fuente": "NASA"
+      }
+    },
+    {
+      "id": "placa",
+      "tipo": "breve",
+      "zona": "inferior",
+      "datos": {
+        "titulo": "Una placa para quien llegue después",
+        "texto": "«Vinimos en paz en nombre de toda la humanidad», dice la que queda en el módulo.",
+        "fuente": "NASA"
+      }
+    },
+    {
+      "id": "luna-15",
+      "tipo": "breve",
+      "zona": "inferior",
+      "datos": {
+        "titulo": "La sonda soviética Luna 15 se estrella",
+        "texto": "Orbitaba la Luna al mismo tiempo que el Apolo 11 e intentaba traer muestras.",
+        "fuente": "NASA"
+      }
+    },
+    {
+      "id": "regreso",
+      "tipo": "breve",
+      "zona": "inferior",
+      "datos": {
+        "titulo": "Regreso previsto para el día 24",
+        "texto": "La cápsula caerá en el océano Pacífico, donde la espera el portaaviones Hornet.",
+        "fuente": "NASA"
+      }
+    }
+  ]
+}

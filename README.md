@@ -1,12 +1,13 @@
 # rotativa
 
-**Tus datos entran, un periódico sale.** `rotativa` es una librería de JavaScript y CSS que convierte un objeto con noticias en una portada de prensa clásica.
+**Tus datos entran, una publicación sale.** `rotativa` es una librería de JavaScript y CSS que convierte un objeto con textos, imágenes y datos en un periódico, una revista, un informe, un debate o unos apuntes.
 
-![Portada de La Gaceta Lunar, un periódico de ejemplo creado con rotativa](demo/img/portada.png)
+![Cinco publicaciones de ejemplo creadas con rotativa: un periódico, una revista, un informe, un debate y unos apuntes](demo/img/publicaciones.png)
 
 - **Sin dependencias ni compilación.** Funciona directamente en el navegador.
-- **Diez componentes:** cabecera, titulares, artículos, citas, fotos, breves, recuadros, palabra del día, filetes y rejilla.
-- **Tres distribuciones,** adaptadas al móvil y a la impresión.
+- **Dieciséis tipos de bloque:** desde artículos, fotos y citas hasta tablas, gráficas, fórmulas, código y bibliografía.
+- **Dos plantillas:** `secciones`, con columnas, colores y fuentes a tu elección, y `clasica`, una portada de prensa.
+- **Para pantalla, móvil y papel.** Se imprime o se guarda en PDF, en A4.
 - **Preparada para la IA.** Un modelo de lenguaje escribe los datos y la librería los comprueba y los dibuja.
 
 ## Ejemplo
@@ -16,41 +17,48 @@ import { montar, renderizar } from "rotativa";
 
 const edicion = {
   version: 1,
-  cabecera: { nombre: "La Gaceta", lugar: "Madrid", fecha: "2026-12-26" },
-  bloques: [
+  plantilla: "secciones",
+  colores: { principal: "#1746c7", secundario: "#ffe9a8" },
+  cabecera: { nombre: "Cuaderno de Ciencias", fecha: "2026-12-26" },
+  secciones: [
     {
-      id: "faro",
-      tipo: "articulo",
-      zona: "principal",
-      datos: {
-        titulo: "El faro vuelve a encenderse después de veinte años",
-        parrafos: ["La luz del faro volvió a verse anoche desde el puerto."],
-      },
+      id: "s1",
+      columnas: [8, 4], // los anchos suman 12
+      fondo: "secundario",
+      contenido: [
+        [
+          { id: "e1", tipo: "titular", datos: { titulo: "Al péndulo le da igual cuánto pesa" } },
+          { id: "e2", tipo: "texto", datos: { texto: "Solo cuentan **el largo del hilo** y la gravedad." } },
+        ],
+        [{ id: "e3", tipo: "cifra", datos: { valor: "2,01 s", texto: "tarda un péndulo de un metro" } }],
+      ],
     },
   ],
 };
 
-montar("#periodico", renderizar(edicion));
+montar("#publicacion", renderizar(edicion));
 ```
 
-En [`demo/pagina.html`](demo/pagina.html) hay una página completa y lista para usar.
+Con `plantilla: "clasica"` sale una portada de periódico: en [`demo/pagina.html`](demo/pagina.html) hay una completa, y en [`demo/ejemplos`](demo/ejemplos), las publicaciones de la imagen.
+
+![Portada de La Gaceta Lunar, un periódico de ejemplo con la plantilla clasica](demo/img/portada.png)
 
 ## Instalación
 
 **En una página web,** desde un CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.1.0/src/temas/clasico.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.1.0/src/rotativa.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/temas/clasico.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/rotativa.css">
 <script type="module">
-  import { montar, renderizar } from "https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.1.0/src/rotativa.js";
+  import { montar, renderizar } from "https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/rotativa.js";
 </script>
 ```
 
 **En un proyecto con Node:**
 
 ```bash
-npm install github:TheXHunter21/rotativa#v0.1.0
+npm install github:TheXHunter21/rotativa#v0.2.0
 ```
 
 ```js
@@ -59,27 +67,27 @@ import "rotativa/temas/clasico.css";
 import "rotativa/rotativa.css";
 ```
 
-Las fuentes del tema clásico son de Google Fonts. El enlace para cargarlas está en [`demo/pagina.html`](demo/pagina.html); sin ellas se usan las del sistema.
+Las fuentes son de Google Fonts. `fuentesDe(edicion)` devuelve las direcciones que necesita una edición, para ponerlas en un `<link rel="stylesheet">`; sin ellas se usan las del sistema.
 
-## Crear un periódico con IA
+## Crear una publicación con IA
 
-[`GUIA-IA.md`](GUIA-IA.md) explica el formato a cualquier modelo de lenguaje. Con esa guía y unos apuntes, la IA devuelve la edición en JSON, e `importar` la lee y la comprueba:
+Dos guías explican el formato a cualquier modelo de lenguaje: [`GUIA-IA-SECCIONES.md`](GUIA-IA-SECCIONES.md) para la plantilla `secciones` y [`GUIA-IA.md`](GUIA-IA.md) para la portada `clasica`. Con una de ellas y unos apuntes, la IA devuelve la edición en JSON, e `importar` la lee y la comprueba:
 
 ```js
 const { edicion, errores } = importar(respuesta);
-if (edicion) montar("#periodico", renderizar(edicion));
+if (edicion) montar("#publicacion", renderizar(edicion));
 ```
 
 Los errores están escritos para que la propia IA pueda corregirlos:
 
 ```text
-bloques[2].tipo: "noticias" no existe. Usa uno de estos: articulo, titular, foto, cita, breve, recuadro, palabra, filete.
+bloques[2].tipo: "noticias" no existe. Usa uno de estos: articulo, titular, foto, cita, breve, recuadro, palabra, filete, texto, lista, tabla, grafica, formula, codigo, referencias, cifra.
 ```
 
 ## Documentación
 
 - [Referencia](docs/REFERENCIA.md): la edición, los componentes, las opciones, los colores y la seguridad.
-- [Guía para IA](GUIA-IA.md): el formato, explicado a un modelo de lenguaje.
+- Guías para IA: [`secciones`](GUIA-IA-SECCIONES.md) y [`clasica`](GUIA-IA.md).
 - [Esquema JSON](esquema/edicion.schema.json) de la edición.
 - [Cambios](CHANGELOG.md) de cada versión.
 

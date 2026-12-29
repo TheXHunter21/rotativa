@@ -1,159 +1,496 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "title": "Edición de rotativa",
-  "description": "Un periódico completo. Un campo opcional vacío (\"\" o null) equivale a no ponerlo. Los id de los bloques no pueden repetirse; JSON Schema no puede comprobarlo, validar() sí.",
+  "description": "Una publicación completa. Sus campos dependen de la plantilla. Un campo opcional vacío (\"\" o null) equivale a no ponerlo. JSON Schema no puede comprobar que los id no se repitan ni que las columnas sumen 12; validar() sí.",
   "type": "object",
-  "required": [
-    "version",
-    "cabecera",
-    "bloques"
-  ],
-  "additionalProperties": false,
-  "properties": {
-    "version": {
-      "description": "Versión del formato, no de la librería",
-      "enum": [
-        1
-      ]
-    },
-    "plantilla": {
-      "enum": [
-        "clasica",
-        "",
-        null
-      ]
-    },
-    "tema": {
-      "enum": [
-        "clasico",
-        "",
-        null
-      ]
-    },
-    "distribucion": {
-      "enum": [
-        "tres",
-        "dos",
-        "una",
-        "",
-        null
-      ]
-    },
-    "estilo": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/vacio"
-        },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "properties": {
-            "color": {
-              "enum": [
-                "azul",
-                "rojo",
-                "verde",
-                "negro",
-                "",
-                null
-              ]
-            },
-            "papel": {
-              "enum": [
-                "prensa",
-                "blanco",
-                "crema",
-                "",
-                null
-              ]
-            },
-            "separador": {
-              "enum": [
-                "grueso",
-                "fino",
-                "doble",
-                "",
-                null
-              ]
-            },
-            "rotulo": {
-              "enum": [
-                "gotica",
-                "clasica",
-                "moderna",
-                "",
-                null
-              ]
-            }
-          }
-        }
-      ]
-    },
-    "cabecera": {
+  "if": {
+    "required": [
+      "plantilla"
+    ],
+    "properties": {
+      "plantilla": {
+        "const": "secciones"
+      }
+    }
+  },
+  "then": {
+    "$ref": "#/$defs/edicionSecciones"
+  },
+  "else": {
+    "$ref": "#/$defs/edicionClasica"
+  },
+  "$defs": {
+    "edicionClasica": {
       "type": "object",
       "required": [
-        "nombre"
+        "version",
+        "cabecera",
+        "bloques"
       ],
       "additionalProperties": false,
       "properties": {
-        "nombre": {
-          "$ref": "#/$defs/textoObligatorio"
+        "version": {
+          "description": "Versión del formato, no de la librería",
+          "enum": [
+            1
+          ]
         },
-        "lema": {
-          "description": "Recuadro a la izquierda del nombre",
-          "$ref": "#/$defs/texto"
+        "plantilla": {
+          "enum": [
+            "clasica",
+            "",
+            null
+          ]
         },
-        "aviso": {
-          "description": "Recuadro a la derecha del nombre",
-          "$ref": "#/$defs/texto"
+        "tema": {
+          "enum": [
+            "clasico",
+            "",
+            null
+          ]
         },
-        "edicion": {
-          "$ref": "#/$defs/texto"
+        "distribucion": {
+          "enum": [
+            "tres",
+            "dos",
+            "una",
+            "",
+            null
+          ]
         },
-        "lugar": {
-          "$ref": "#/$defs/texto"
-        },
-        "fecha": {
-          "description": "AAAA-MM-DD",
+        "estilo": {
           "anyOf": [
             {
               "$ref": "#/$defs/vacio"
             },
             {
-              "type": "string",
-              "format": "date"
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "color": {
+                  "enum": [
+                    "azul",
+                    "rojo",
+                    "verde",
+                    "negro",
+                    "",
+                    null
+                  ]
+                },
+                "papel": {
+                  "enum": [
+                    "prensa",
+                    "blanco",
+                    "crema",
+                    "",
+                    null
+                  ]
+                },
+                "separador": {
+                  "enum": [
+                    "grueso",
+                    "fino",
+                    "doble",
+                    "",
+                    null
+                  ]
+                },
+                "rotulo": {
+                  "enum": [
+                    "gotica",
+                    "clasica",
+                    "moderna",
+                    "",
+                    null
+                  ]
+                }
+              }
             }
           ]
         },
-        "resumen": {
-          "$ref": "#/$defs/texto"
-        }
-      }
-    },
-    "titulosZona": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/vacio"
-        },
-        {
+        "cabecera": {
           "type": "object",
+          "required": [
+            "nombre"
+          ],
           "additionalProperties": false,
           "properties": {
-            "inferior": {
-              "$ref": "#/$defs/texto"
+            "nombre": {
+              "$ref": "#/$defs/textoObligatorio"
+            },
+            "lema": {
+              "description": "Recuadro a la izquierda del nombre",
+              "$ref": "#/$defs/textoOpcional"
+            },
+            "aviso": {
+              "description": "Recuadro a la derecha del nombre",
+              "$ref": "#/$defs/textoOpcional"
+            },
+            "edicion": {
+              "$ref": "#/$defs/textoOpcional"
+            },
+            "lugar": {
+              "$ref": "#/$defs/textoOpcional"
+            },
+            "fecha": {
+              "description": "AAAA-MM-DD",
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/vacio"
+                },
+                {
+                  "type": "string",
+                  "format": "date"
+                }
+              ]
+            },
+            "resumen": {
+              "$ref": "#/$defs/textoOpcional"
             }
           }
+        },
+        "titulosZona": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "inferior": {
+                  "$ref": "#/$defs/textoOpcional"
+                }
+              }
+            }
+          ]
+        },
+        "bloques": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/bloque"
+          }
         }
-      ]
-    },
-    "bloques": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/bloque"
       }
-    }
-  },
-  "$defs": {
+    },
+    "edicionSecciones": {
+      "type": "object",
+      "required": [
+        "version",
+        "secciones"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "version": {
+          "description": "Versión del formato, no de la librería",
+          "enum": [
+            1
+          ]
+        },
+        "plantilla": {
+          "const": "secciones"
+        },
+        "tema": {
+          "enum": [
+            "clasico",
+            "",
+            null
+          ]
+        },
+        "colores": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "principal": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "secundario": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "papel": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                },
+                "tinta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/codigoColor"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "fuentes": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "titulos": {
+                  "enum": [
+                    "old-standard",
+                    "bodoni",
+                    "caslon",
+                    "garamond",
+                    "source-serif",
+                    "literata",
+                    "stix",
+                    "schibsted",
+                    "bricolage",
+                    "atkinson",
+                    "gotica",
+                    "",
+                    null
+                  ]
+                },
+                "textos": {
+                  "enum": [
+                    "old-standard",
+                    "bodoni",
+                    "caslon",
+                    "garamond",
+                    "source-serif",
+                    "literata",
+                    "stix",
+                    "schibsted",
+                    "bricolage",
+                    "atkinson",
+                    "gotica",
+                    "",
+                    null
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "cabecera": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "nombre"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "nombre": {
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "lema": {
+                  "description": "Texto bajo el nombre",
+                  "$ref": "#/$defs/textoOpcional"
+                },
+                "autor": {
+                  "description": "Solo el nombre, sin la palabra Por",
+                  "$ref": "#/$defs/textoOpcional"
+                },
+                "edicion": {
+                  "$ref": "#/$defs/textoOpcional"
+                },
+                "lugar": {
+                  "$ref": "#/$defs/textoOpcional"
+                },
+                "fecha": {
+                  "description": "AAAA-MM-DD",
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "string",
+                      "format": "date"
+                    }
+                  ]
+                },
+                "logos": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "additionalProperties": false,
+                        "properties": {
+                          "imagen": {
+                            "description": "Vacía si aún no hay imagen",
+                            "$ref": "#/$defs/imagen"
+                          },
+                          "alternativo": {
+                            "$ref": "#/$defs/textoOpcional"
+                          }
+                        }
+                      }
+                    }
+                  ]
+                },
+                "aspecto": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "disposicion": {
+                          "enum": [
+                            "linea",
+                            "izquierda",
+                            "centro",
+                            "",
+                            null
+                          ]
+                        },
+                        "tamano": {
+                          "description": "Tamaño del nombre",
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 12,
+                              "maximum": 120
+                            }
+                          ]
+                        },
+                        "fuente": {
+                          "enum": [
+                            "old-standard",
+                            "bodoni",
+                            "caslon",
+                            "garamond",
+                            "source-serif",
+                            "literata",
+                            "stix",
+                            "schibsted",
+                            "bricolage",
+                            "atkinson",
+                            "gotica",
+                            "",
+                            null
+                          ]
+                        },
+                        "color": {
+                          "$ref": "#/$defs/color"
+                        },
+                        "fondo": {
+                          "$ref": "#/$defs/color"
+                        },
+                        "linea": {
+                          "description": "Grosor de la línea inferior; 0 la quita",
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 0,
+                              "maximum": 12
+                            }
+                          ]
+                        },
+                        "altoLogos": {
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "type": "number",
+                              "minimum": 20,
+                              "maximum": 160
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "secciones": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/seccion"
+          }
+        },
+        "pie": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "object",
+              "required": [
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                },
+                "alineacion": {
+                  "enum": [
+                    "izquierda",
+                    "centro",
+                    "derecha",
+                    "justificado",
+                    "",
+                    null
+                  ]
+                },
+                "color": {
+                  "$ref": "#/$defs/color"
+                },
+                "fondo": {
+                  "$ref": "#/$defs/color"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
     "vacio": {
       "type": [
         "string",
@@ -161,7 +498,7 @@
       ],
       "pattern": "^[\\s\\u00ad\\u034f\\u115f\\u1160\\u17b4\\u17b5\\u180b-\\u180f\\u200b-\\u200f\\u202a-\\u202e\\u2060-\\u206f\\u2800\\u3164\\ufe00-\\ufe0f\\ufeff\\uffa0]*$"
     },
-    "texto": {
+    "textoOpcional": {
       "type": [
         "string",
         "number",
@@ -178,10 +515,1851 @@
     "textosObligatorios": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/texto"
+        "$ref": "#/$defs/textoOpcional"
       },
       "contains": {
         "$ref": "#/$defs/textoObligatorio"
+      }
+    },
+    "cantidad": {
+      "anyOf": [
+        {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000000000
+        },
+        {
+          "type": "string",
+          "pattern": "^\\s*(\\d{1,15}([.,]\\d{1,15})?|[1-9]\\d{0,2}([. \\u00a0\\u2009\\u202f]\\d{3}){1,4}(,\\d{1,15})?)\\s*$"
+        }
+      ]
+    },
+    "enlace": {
+      "description": "https://, http:// o mailto:",
+      "type": "string",
+      "pattern": "^\\s*([Hh][Tt][Tt][Pp][Ss]?://|[Mm][Aa][Ii][Ll][Tt][Oo]:)[^\\u0000-\\u0020]+\\s*$"
+    },
+    "piezas1": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pieza"
+        ],
+        "properties": {
+          "pieza": {
+            "enum": [
+              "texto",
+              "fraccion",
+              "raiz",
+              "sumatorio",
+              "integral",
+              "limite",
+              "matriz"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "texto"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "fraccion"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "arriba",
+                "abajo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "arriba": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                },
+                "abajo": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "raiz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                },
+                "indice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "sumatorio"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "integral"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "limite"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "cuando"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "cuando": {
+                  "$ref": "#/$defs/piezas2",
+                  "minItems": 1
+                },
+                "dentro": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas2"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "matriz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "filas"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "filas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/vacio"
+                        },
+                        {
+                          "$ref": "#/$defs/piezas2"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piezas2": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pieza"
+        ],
+        "properties": {
+          "pieza": {
+            "enum": [
+              "texto",
+              "fraccion",
+              "raiz",
+              "sumatorio",
+              "integral",
+              "limite",
+              "matriz"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "texto"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "fraccion"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "arriba",
+                "abajo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "arriba": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                },
+                "abajo": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "raiz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                },
+                "indice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "sumatorio"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "integral"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "limite"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "cuando"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "cuando": {
+                  "$ref": "#/$defs/piezas3",
+                  "minItems": 1
+                },
+                "dentro": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas3"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "matriz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "filas"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "filas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/vacio"
+                        },
+                        {
+                          "$ref": "#/$defs/piezas3"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piezas3": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pieza"
+        ],
+        "properties": {
+          "pieza": {
+            "enum": [
+              "texto",
+              "fraccion",
+              "raiz",
+              "sumatorio",
+              "integral",
+              "limite",
+              "matriz"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "texto"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "fraccion"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "arriba",
+                "abajo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "arriba": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                },
+                "abajo": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "raiz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                },
+                "indice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "sumatorio"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "integral"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "limite"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "cuando"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "cuando": {
+                  "$ref": "#/$defs/piezas4",
+                  "minItems": 1
+                },
+                "dentro": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas4"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "matriz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "filas"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "filas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/vacio"
+                        },
+                        {
+                          "$ref": "#/$defs/piezas4"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piezas4": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pieza"
+        ],
+        "properties": {
+          "pieza": {
+            "enum": [
+              "texto",
+              "fraccion",
+              "raiz",
+              "sumatorio",
+              "integral",
+              "limite",
+              "matriz"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "texto"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "fraccion"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "arriba",
+                "abajo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "arriba": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                },
+                "abajo": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "raiz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                },
+                "indice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "sumatorio"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "integral"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                },
+                "dentro": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "limite"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "cuando"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "cuando": {
+                  "$ref": "#/$defs/piezas5",
+                  "minItems": 1
+                },
+                "dentro": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "$ref": "#/$defs/piezas5"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "matriz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "filas"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "filas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/vacio"
+                        },
+                        {
+                          "$ref": "#/$defs/piezas5"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "piezas5": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "pieza"
+        ],
+        "properties": {
+          "pieza": {
+            "enum": [
+              "texto",
+              "fraccion",
+              "raiz",
+              "sumatorio",
+              "integral",
+              "limite",
+              "matriz"
+            ]
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "texto"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "texto"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "texto": {
+                  "$ref": "#/$defs/textoObligatorio"
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "fraccion"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "arriba",
+                "abajo"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "arriba": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                },
+                "abajo": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "raiz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "dentro": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                },
+                "indice": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "sumatorio"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                },
+                "dentro": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "integral"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "dentro"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "desde": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                },
+                "hasta": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                },
+                "dentro": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "limite"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "cuando"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "cuando": {
+                  "type": "array",
+                  "maxItems": 0,
+                  "minItems": 1
+                },
+                "dentro": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "type": "array",
+                      "maxItems": 0
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "if": {
+              "required": [
+                "pieza"
+              ],
+              "properties": {
+                "pieza": {
+                  "const": "matriz"
+                }
+              }
+            },
+            "then": {
+              "type": "object",
+              "required": [
+                "pieza",
+                "filas"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "pieza": {
+                  "enum": [
+                    "texto",
+                    "fraccion",
+                    "raiz",
+                    "sumatorio",
+                    "integral",
+                    "limite",
+                    "matriz"
+                  ]
+                },
+                "filas": {
+                  "type": "array",
+                  "minItems": 1,
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "items": {
+                      "anyOf": [
+                        {
+                          "$ref": "#/$defs/vacio"
+                        },
+                        {
+                          "type": "array",
+                          "maxItems": 0
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        ]
       }
     },
     "imagen": {
@@ -191,6 +2369,29 @@
         "null"
       ],
       "pattern": "^(?!\\s*[A-Za-z][A-Za-z0-9+.-]*:)[^\\u0000-\\u001f]*$|^\\s*[Hh][Tt][Tt][Pp][Ss]?:[^\\u0000-\\u001f]*$|^\\s*data:image/(png|jpe?g|gif|webp|avif);base64,[A-Za-z0-9+/=]+\\s*$"
+    },
+    "codigoColor": {
+      "type": "string",
+      "pattern": "^#[0-9A-Fa-f]{6}$"
+    },
+    "color": {
+      "description": "principal, secundario, papel, tinta o un código #rrggbb",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/vacio"
+        },
+        {
+          "enum": [
+            "principal",
+            "secundario",
+            "papel",
+            "tinta"
+          ]
+        },
+        {
+          "$ref": "#/$defs/codigoColor"
+        }
+      ]
     },
     "bloque": {
       "type": "object",
@@ -214,7 +2415,15 @@
             "breve",
             "recuadro",
             "palabra",
-            "filete"
+            "filete",
+            "texto",
+            "lista",
+            "tabla",
+            "grafica",
+            "formula",
+            "codigo",
+            "referencias",
+            "cifra"
           ]
         },
         "zona": {
@@ -411,6 +2620,182 @@
         {
           "if": {
             "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "texto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "lista"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/lista"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "tabla"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/tabla"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "grafica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/grafica"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "formula"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/formula"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "codigo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/codigo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "referencias"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/referencias"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cifra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cifra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
               "zona"
             ],
             "properties": {
@@ -428,8 +2813,766 @@
                   "cita",
                   "breve",
                   "recuadro",
-                  "palabra"
+                  "palabra",
+                  "texto",
+                  "lista",
+                  "tabla",
+                  "grafica",
+                  "formula",
+                  "codigo",
+                  "referencias",
+                  "cifra"
                 ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "bloqueDeSeccion": {
+      "type": "object",
+      "required": [
+        "id",
+        "tipo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Distinto en cada bloque",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "tipo": {
+          "enum": [
+            "articulo",
+            "titular",
+            "foto",
+            "cita",
+            "breve",
+            "recuadro",
+            "palabra",
+            "filete",
+            "texto",
+            "lista",
+            "tabla",
+            "grafica",
+            "formula",
+            "codigo",
+            "referencias",
+            "cifra"
+          ]
+        },
+        "datos": true,
+        "estilo": true
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "articulo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/articulo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "titular"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/titular"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "foto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/foto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cita"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cita"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "breve"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/breve"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "recuadro"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/recuadro"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "palabra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/palabra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "filete"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "datos": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/filete"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "texto"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/texto"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "lista"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/lista"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "tabla"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/tabla"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "grafica"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/grafica"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "formula"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/formula"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "codigo"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/codigo"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "referencias"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/referencias"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "const": "cifra"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "datos"
+            ],
+            "properties": {
+              "datos": {
+                "$ref": "#/$defs/cifra"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "recuadro",
+                  "codigo"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "fondo": {
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "seccion": {
+      "type": "object",
+      "required": [
+        "id",
+        "columnas",
+        "contenido"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Distinto en cada sección y en cada bloque",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "columnas": {
+          "description": "Ancho de cada columna. Deben sumar 12",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 4,
+          "items": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "maximum": 12
+          }
+        },
+        "fondo": {
+          "$ref": "#/$defs/color"
+        },
+        "fondosColumnas": {
+          "description": "Un color por columna, o null para dejarla sin fondo",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/color"
+              }
+            }
+          ]
+        },
+        "espacio": {
+          "description": "Aire por encima y por debajo",
+          "enum": [
+            "justo",
+            "normal",
+            "amplio",
+            "",
+            null
+          ]
+        },
+        "linea": {
+          "description": "Línea vertical entre las columnas",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "centrado": {
+          "description": "Centra en vertical el contenido de las columnas",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "contenido": {
+          "description": "Una lista de bloques por columna",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/bloqueDeSeccion"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 1
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 1,
+                "maxItems": 1
+              },
+              "fondosColumnas": {
+                "maxItems": 1
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 2
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 2,
+                "maxItems": 2
+              },
+              "fondosColumnas": {
+                "maxItems": 2
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 3,
+                "maxItems": 3
+              },
+              "fondosColumnas": {
+                "maxItems": 3
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "columnas"
+            ],
+            "properties": {
+              "columnas": {
+                "type": "array",
+                "minItems": 4,
+                "maxItems": 4
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "contenido": {
+                "minItems": 4,
+                "maxItems": 4
+              },
+              "fondosColumnas": {
+                "maxItems": 4
               }
             }
           }
@@ -444,7 +3587,7 @@
       "additionalProperties": false,
       "properties": {
         "titulo": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "subtitulos": {
           "anyOf": [
@@ -454,7 +3597,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -490,10 +3633,10 @@
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "pie": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "credito": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 }
               }
             }
@@ -518,7 +3661,7 @@
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "autor": {
-                  "$ref": "#/$defs/texto"
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "despuesDe": {
                   "description": "Número del párrafo tras el que se coloca la cita",
@@ -556,7 +3699,7 @@
           ]
         },
         "firma": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "fuentes": {
           "description": "Solo los nombres, sin la palabra Fuentes",
@@ -567,7 +3710,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -592,7 +3735,7 @@
             {
               "type": "array",
               "items": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               }
             }
           ]
@@ -624,10 +3767,62 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "pie": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "credito": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "ancho": {
+          "description": "Tanto por ciento de la columna",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "number",
+              "minimum": 20,
+              "maximum": 100
+            }
+          ]
+        },
+        "recorte": {
+          "description": "Proporción a la que se recorta",
+          "enum": [
+            "16:9",
+            "4:3",
+            "1:1",
+            "3:4",
+            "21:9",
+            "",
+            null
+          ]
+        },
+        "encuadre": {
+          "description": "Punto [x, y] que no debe perderse al recortar",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "items": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            }
+          ]
+        },
+        "rodeada": {
+          "description": "Lado en el que se coloca para que el texto que sigue la rodee",
+          "enum": [
+            "izquierda",
+            "derecha",
+            "",
+            null
+          ]
         }
       }
     },
@@ -642,7 +3837,7 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "autor": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -662,7 +3857,7 @@
         },
         "fuente": {
           "description": "Solo el nombre, sin la palabra Fuente",
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -679,7 +3874,6 @@
         },
         "contenido": {
           "type": "array",
-          "minItems": 1,
           "items": {
             "type": "object",
             "required": [
@@ -688,13 +3882,14 @@
             "additionalProperties": false,
             "properties": {
               "titulo": {
-                "$ref": "#/$defs/texto"
+                "$ref": "#/$defs/textoOpcional"
               },
               "texto": {
                 "$ref": "#/$defs/textoObligatorio"
               }
             }
-          }
+          },
+          "minItems": 1
         },
         "marco": {
           "enum": [
@@ -745,13 +3940,13 @@
         },
         "pronunciacion": {
           "description": "Sin comillas, por ejemplo bon-YUR",
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         },
         "significado": {
           "$ref": "#/$defs/textoObligatorio"
         },
         "ejemplo": {
-          "$ref": "#/$defs/texto"
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     },
@@ -769,6 +3964,252 @@
             "",
             null
           ]
+        },
+        "grosor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 12
+            }
+          ]
+        }
+      }
+    },
+    "texto": {
+      "type": "object",
+      "required": [
+        "texto"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "texto": {
+          "description": "Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "columnas": {
+          "enum": [
+            1,
+            2,
+            3,
+            "",
+            null
+          ]
+        },
+        "capital": {
+          "description": "Primera letra grande",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "lista": {
+      "type": "object",
+      "required": [
+        "puntos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "puntos": {
+          "description": "Admite las mismas marcas que texto",
+          "$ref": "#/$defs/textosObligatorios"
+        },
+        "forma": {
+          "enum": [
+            "puntos",
+            "numeros",
+            "casillas",
+            "",
+            null
+          ]
+        }
+      }
+    },
+    "tabla": {
+      "type": "object",
+      "required": [
+        "filas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "filas": {
+          "description": "Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "maxItems": 20,
+            "items": {
+              "$ref": "#/$defs/textoOpcional"
+            }
+          },
+          "contains": {
+            "contains": {
+              "$ref": "#/$defs/textoObligatorio"
+            }
+          }
+        },
+        "titulo": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "nota": {
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "grafica": {
+      "type": "object",
+      "required": [
+        "datos"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "datos": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "nombre",
+              "valor"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "nombre": {
+                "$ref": "#/$defs/textoObligatorio"
+              },
+              "valor": {
+                "description": "Solo el número, con coma decimal; por ejemplo 2,01. Sin negativos",
+                "$ref": "#/$defs/cantidad"
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "forma": {
+          "enum": [
+            "barras",
+            "linea",
+            "",
+            null
+          ]
+        },
+        "titulo": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "nota": {
+          "description": "Aquí se dice la unidad",
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "formula": {
+      "type": "object",
+      "required": [
+        "piezas"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "piezas": {
+          "description": "Partes de la fórmula, con 5 niveles como máximo",
+          "$ref": "#/$defs/piezas1",
+          "minItems": 1
+        },
+        "texto": {
+          "description": "Explicación",
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "codigo": {
+      "type": "object",
+      "required": [
+        "codigo"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "codigo": {
+          "description": "Se respetan los espacios y los saltos de línea",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "lenguaje": {
+          "description": "Rótulo, por ejemplo Java",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "texto": {
+          "description": "Explicación",
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "referencias": {
+      "type": "object",
+      "required": [
+        "lista"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "lista": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "titulo"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "autor": {
+                "description": "Apellido, Inicial",
+                "$ref": "#/$defs/textoOpcional"
+              },
+              "anio": {
+                "$ref": "#/$defs/textoOpcional"
+              },
+              "titulo": {
+                "$ref": "#/$defs/textoObligatorio"
+              },
+              "editorial": {
+                "description": "Editorial, revista o web",
+                "$ref": "#/$defs/textoOpcional"
+              },
+              "enlace": {
+                "description": "https://, http:// o mailto:",
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/enlace"
+                  }
+                ]
+              }
+            }
+          },
+          "minItems": 1
+        },
+        "titulo": {
+          "$ref": "#/$defs/textoOpcional"
+        }
+      }
+    },
+    "cifra": {
+      "type": "object",
+      "required": [
+        "valor"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "valor": {
+          "description": "Tal como debe verse, por ejemplo 2,01 s",
+          "$ref": "#/$defs/textoObligatorio"
+        },
+        "texto": {
+          "$ref": "#/$defs/textoOpcional"
         }
       }
     }

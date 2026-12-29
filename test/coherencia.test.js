@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { generarEsquema } from "../herramientas/esquema.js";
 import * as componentes from "../src/componentes.js";
 import { ESTILOS, TEMAS, TIPOS_BLOQUE } from "../src/formato.js";
@@ -16,7 +16,7 @@ const leer = (ruta) => readFileSync(url(ruta), "utf8");
 const nombres = Object.keys(componentes).filter((nombre) => typeof componentes[nombre] === "function");
 
 /** Componentes que usa la plantilla y no son un tipo de bloque del JSON. */
-const NO_SON_BLOQUES = ["cabecera", "rejilla"];
+const NO_SON_BLOQUES = ["cabecera", "encabezado", "pie", "rejilla"];
 
 test("el esquema está al día con src/formato.js", () => {
   assert.deepEqual(
@@ -45,13 +45,36 @@ test("cada componente es un tipo de bloque, y cada tipo de bloque un componente"
   );
 });
 
-test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla y sale en la demo", () => {
-  const usados = JSON.parse(leer("demo/edicion.json")).bloques.map(({ tipo }) => tipo);
+const ejemplos = readdirSync(url("demo/ejemplos")).filter((archivo) => archivo.endsWith(".json"));
+const leerJson = (ruta) => JSON.parse(leer(ruta));
+const bloquesDe = ({ bloques, secciones }) => bloques ?? secciones.flatMap(({ contenido }) => contenido.flat());
+
+test("cada tipo de bloque sale en alguna publicación de la demo", () => {
+  const publicaciones = ["demo/edicion.json", ...ejemplos.map((archivo) => `demo/ejemplos/${archivo}`)].map(leerJson);
+  const usados = new Set(publicaciones.flatMap(bloquesDe).map(({ tipo }) => tipo));
+  for (const tipo of TIPOS_BLOQUE) assert.ok(usados.has(tipo), `Añade un bloque ${tipo} a una publicación de demo/ejemplos`);
+});
+
+test("las publicaciones de ejemplo no tienen errores, sus imágenes existen y están en el selector", () => {
+  const selector = leer("demo/index.html");
+  for (const archivo of ejemplos) {
+    const edicion = leerJson(`demo/ejemplos/${archivo}`);
+    assert.deepEqual(rotativa.validar(edicion), [], archivo);
+    assert.doesNotMatch(rotativa.renderizar(edicion), /rt-aviso|undefined/, archivo);
+    assert.deepEqual(rotativa.avisos(edicion).filter(({ tipo }) => tipo !== "hueco"), [], archivo);
+    for (const { datos } of bloquesDe(edicion)) {
+      if (datos.imagen) assert.ok(existsSync(url(`demo/${datos.imagen}`)), `${archivo}: ${datos.imagen}`);
+    }
+    assert.ok(selector.includes(`value="ejemplos/${archivo.replace(".json", "")}"`), `Falta ${archivo} en demo/index.html`);
+  }
+});
+
+test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla", () => {
   for (const tipo of TIPOS_BLOQUE) {
-    for (const { nombre, zonas } of rotativa.fichas) {
+    // Una plantilla sin zonas, como secciones, admite todos los tipos en cualquier columna.
+    for (const { nombre, zonas } of rotativa.fichas.filter(({ zonas }) => Object.keys(zonas).length > 0)) {
       assert.ok(Object.values(zonas).flat().includes(tipo), `Ninguna zona de ${nombre} admite ${tipo}`);
     }
-    assert.ok(usados.includes(tipo), `Falta un bloque ${tipo} en demo/edicion.json`);
   }
 });
 

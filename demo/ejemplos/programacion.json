@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": { "principal": "#4b2e83", "secundario": "#e9e2f5", "papel": "#ffffff", "tinta": "#1c1826" },
+  "fuentes": { "titulos": "schibsted", "textos": "source-serif" },
+  "cabecera": { "nombre": "Programación", "autor": "[tu nombre]", "edicion": "Diciembre de 2026" },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [8, 4],
+      "contenido": [
+        [
+          { "id": "e1", "tipo": "titular", "datos": { "titulo": "Un bucle sabe cuándo parar" }, "estilo": { "tamano": 56 } },
+          { "id": "e2", "tipo": "texto", "datos": { "texto": "Repite unas instrucciones mientras se cumpla una condición. Si la condición nunca cambia, no termina." }, "estilo": { "tamano": 20 } }
+        ],
+        [
+          { "id": "e3", "tipo": "palabra", "datos": { "palabra": "loop", "idioma": "en", "pronunciacion": "lup", "significado": "bucle" } }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [6, 6],
+      "fondo": "secundario",
+      "contenido": [
+        [
+          { "id": "e4", "tipo": "titular", "datos": { "titulo": "Con for, si sabes cuántas veces" } },
+          { "id": "e5", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int suma = 0;\nfor (int i = 1; i <= 10; i++) {\n    suma += i;\n}\nSystem.out.println(suma);", "texto": "Suma los números del 1 al 10 y escribe 55." }, "estilo": { "fondo": "papel" } }
+        ],
+        [
+          { "id": "e6", "tipo": "titular", "datos": { "titulo": "Con while, si no lo sabes" } },
+          { "id": "e7", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int n = 100;\nint pasos = 0;\nwhile (n > 1) {\n    n = n / 2;\n    pasos++;\n}", "texto": "Cuenta cuántas veces se puede dividir 100 entre 2: son 6." }, "estilo": { "fondo": "papel" } }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [7, 5],
+      "contenido": [
+        [
+          { "id": "e8", "tipo": "tabla", "datos": { "titulo": "Cuál elegir", "filas": [["Bucle", "Comprueba la condición", "Vueltas como mínimo"], ["for", "Antes de cada vuelta", "0"], ["while", "Antes de cada vuelta", "0"], ["do while", "Después de cada vuelta", "1"]] } }
+        ],
+        [
+          { "id": "e9", "tipo": "recuadro", "datos": { "titulo": "Error típico", "contenido": [{ "texto": "Un punto y coma detrás del paréntesis deja el bucle vacío. El bloque de debajo se ejecuta una sola vez." }], "marco": false }, "estilo": { "fondo": "principal" } }
+        ]
+      ]
+    }
+  ]
+}

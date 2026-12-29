@@ -1,0 +1,484 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": {
+    "principal": "#1746c7",
+    "secundario": "#ffe9a8",
+    "papel": "#ffffff",
+    "tinta": "#10182b"
+  },
+  "fuentes": {
+    "titulos": "schibsted",
+    "textos": "stix"
+  },
+  "cabecera": {
+    "nombre": "Cuaderno de Ciencias",
+    "autor": "[tu nombre]",
+    "edicion": "Diciembre de 2026",
+    "aspecto": {
+      "disposicion": "linea",
+      "tamano": 30,
+      "linea": 3
+    }
+  },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [
+        12
+      ],
+      "fondo": "principal",
+      "espacio": "amplio",
+      "contenido": [
+        [
+          {
+            "id": "e1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Al péndulo le da igual cuánto pesa"
+            },
+            "estilo": {
+              "tamano": 58
+            }
+          },
+          {
+            "id": "e2",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Lo que decide cuánto tarda en ir y volver es la longitud del hilo."
+            },
+            "estilo": {
+              "tamano": 20
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [
+        8,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e3",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Resumen"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e4",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Calculamos cuánto dura una oscilación al cambiar la longitud, la masa y el lugar. Solo cuentan dos cosas: el largo del hilo y la gravedad. La masa no interviene."
+            },
+            "estilo": {
+              "tamano": 18.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e5",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Palabras clave",
+              "contenido": [
+                {
+                  "texto": "Péndulo simple, periodo, gravedad, oscilaciones pequeñas"
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "secundario"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [
+        8,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e6",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "Con cuatro veces más hilo, tarda el doble",
+              "forma": "barras",
+              "datos": [
+                {
+                  "nombre": "25 cm",
+                  "valor": "1,00"
+                },
+                {
+                  "nombre": "50 cm",
+                  "valor": "1,42"
+                },
+                {
+                  "nombre": "75 cm",
+                  "valor": "1,74"
+                },
+                {
+                  "nombre": "1 m",
+                  "valor": "2,01"
+                },
+                {
+                  "nombre": "1,5 m",
+                  "valor": "2,46"
+                },
+                {
+                  "nombre": "2 m",
+                  "valor": "2,84"
+                }
+              ],
+              "nota": "Segundos que dura una oscilación. Valores teóricos, con g = 9,81 m/s²."
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          }
+        ],
+        [
+          {
+            "id": "e7",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "2,01 s",
+              "texto": "tarda un péndulo de un metro"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          },
+          {
+            "id": "e8",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "× 2",
+              "texto": "de tiempo con cuatro veces más hilo"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          },
+          {
+            "id": "e9",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "0",
+              "texto": "efecto de la masa en el modelo ideal"
+            },
+            "estilo": {
+              "tamano": 52
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [
+        4,
+        8
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e10",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/informe-pendulo.svg",
+              "alternativo": "Esquema de un péndulo con el hilo L y la masa m",
+              "pie": "El modelo: un hilo sin peso y una masa pequeña."
+            }
+          }
+        ],
+        [
+          {
+            "id": "e11",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Por qué no importa el peso"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e12",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Una bola más pesada recibe más fuerza de la gravedad, pero también cuesta más moverla. Los dos efectos se compensan y la masa desaparece de la ecuación."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          },
+          {
+            "id": "e13",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "T = 2π"
+                },
+                {
+                  "pieza": "raiz",
+                  "dentro": [
+                    {
+                      "pieza": "fraccion",
+                      "arriba": [
+                        {
+                          "pieza": "texto",
+                          "texto": "L"
+                        }
+                      ],
+                      "abajo": [
+                        {
+                          "pieza": "texto",
+                          "texto": "g"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ],
+              "texto": "T es el periodo, L la longitud del hilo y g la gravedad. Vale para oscilaciones pequeñas."
+            },
+            "estilo": {
+              "tamano": 40
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [
+        12
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e14",
+            "tipo": "tabla",
+            "datos": {
+              "titulo": "Qué cambia el periodo y qué no",
+              "filas": [
+                [
+                  "Magnitud",
+                  "¿Influye?",
+                  "Qué ocurre si se duplica"
+                ],
+                [
+                  "Longitud del hilo",
+                  "Sí",
+                  "Tarda un 41 % más"
+                ],
+                [
+                  "Gravedad",
+                  "Sí",
+                  "Tarda un 29 % menos"
+                ],
+                [
+                  "Masa",
+                  "No",
+                  "Nada"
+                ]
+              ]
+            },
+            "estilo": {
+              "tamano": 16
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s6",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "amplio",
+      "contenido": [
+        [
+          {
+            "id": "e15",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "El mismo péndulo, en otros mundos",
+              "forma": "barras",
+              "datos": [
+                {
+                  "nombre": "Júpiter",
+                  "valor": "1,26"
+                },
+                {
+                  "nombre": "Tierra",
+                  "valor": "2,01"
+                },
+                {
+                  "nombre": "Marte",
+                  "valor": "3,26"
+                },
+                {
+                  "nombre": "Luna",
+                  "valor": "4,94"
+                }
+              ],
+              "nota": "Segundos por oscilación con un metro de hilo."
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          }
+        ],
+        [
+          {
+            "id": "e16",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "La fórmula falla con ángulos grandes",
+              "forma": "linea",
+              "datos": [
+                {
+                  "nombre": "15°",
+                  "valor": "0,4"
+                },
+                {
+                  "nombre": "30°",
+                  "valor": "1,7"
+                },
+                {
+                  "nombre": "45°",
+                  "valor": "4,0"
+                },
+                {
+                  "nombre": "60°",
+                  "valor": "7,3"
+                },
+                {
+                  "nombre": "75°",
+                  "valor": "11,9"
+                },
+                {
+                  "nombre": "90°",
+                  "valor": "18,0"
+                }
+              ],
+              "nota": "Tanto por ciento que tarda de más, según el ángulo inicial."
+            },
+            "estilo": {
+              "tamano": 23
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s7",
+      "columnas": [
+        6,
+        6
+      ],
+      "fondo": "secundario",
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e17",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Compruébalo en casa"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e18",
+            "tipo": "lista",
+            "datos": {
+              "forma": "numeros",
+              "puntos": [
+                "Cuelga una tuerca de un hilo de un metro.",
+                "Sepárala un poco y suéltala **sin empujar**.",
+                "Cronometra diez oscilaciones y divide entre diez.",
+                "Repite con dos tuercas. ¿Cambia algo?"
+              ]
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e19",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Límites",
+              "contenido": [
+                {
+                  "texto": "El modelo no cuenta el rozamiento del aire ni el peso del hilo. En una medida real saldrán pequeñas diferencias."
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "principal"
+            }
+          },
+          {
+            "id": "e20",
+            "tipo": "referencias",
+            "datos": {
+              "titulo": "Bibliografía",
+              "lista": [
+                {
+                  "autor": "Galilei, G.",
+                  "anio": "1638",
+                  "titulo": "Discorsi e dimostrazioni matematiche intorno a due nuove scienze",
+                  "editorial": "Elsevier"
+                },
+                {
+                  "autor": "[Apellido, N.]",
+                  "anio": "[año]",
+                  "titulo": "[Título]",
+                  "editorial": "[editorial o revista]"
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 15
+            }
+          }
+        ]
+      ]
+    }
+  ],
+  "pie": {
+    "texto": "[Universidad], [asignatura]. Curso 2026-27.",
+    "alineacion": "centro"
+  }
+}

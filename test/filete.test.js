@@ -36,3 +36,14 @@ test("filete avisa si no recibe un objeto", () => {
     assert.throws(() => filete(datos), /filete: los datos deben ir en un objeto/);
   }
 });
+
+test("filete admite un grosor de 1 a 12", () => {
+  assert.equal(
+    filete({ grosor: 8 }),
+    '<div class="rt-filete rt-filete--fino rt-filete--grosor" style="--rt-grosor:8" aria-hidden="true"></div>'
+  );
+  assert.equal(filete({ grosor: "" }), filete());
+  for (const grosor of [0, 13, "8", "8px;color:red", NaN]) {
+    assert.throws(() => filete({ grosor }), /grosor debe ser un número de 1 a 12/, String(grosor));
+  }
+});

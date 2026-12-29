@@ -1,27 +1,54 @@
 // Componentes: funciones puras que reciben un objeto de datos y devuelven un string de HTML.
 
 import {
+  AYUDA_CANTIDAD,
   AYUDA_FECHA,
   ErrorRotativa,
   elegir,
+  escapar,
+  enLimites,
+  escribirEstilo,
   esObjeto,
   escribirFecha,
   exigirObjeto,
   exigirTexto,
   falta,
   leerBooleano,
+  leerCantidad,
   leerEntero,
   leerImagen,
   leerLista,
+  leerNumero,
   leerTexto,
   mostrar,
   terminar,
 } from "./datos.js";
+import { escribirTramos } from "./formulas.js";
+import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos } from "./marcas.js";
 
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
+export const COLUMNAS_TEXTO = [1, 2, 3];
+export const FORMAS_LISTA = ["puntos", "numeros", "casillas"];
+export const FORMAS_GRAFICA = ["barras", "linea"];
+export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
+export const LADOS_FOTO = ["izquierda", "derecha"];
 const MAX_COLUMNAS = 12;
+export const MAX_COLUMNAS_TABLA = 20;
+
+/** Límites de las medidas que elige quien escribe la edición. Los tamaños van en --rt-unidad. */
+export const TAMANOS = { min: 12, max: 120 };
+export const GROSORES_LINEA = { min: 0, max: 12 };
+export const GROSORES_FILETE = { min: 1, max: 12 };
+export const ANCHOS_FOTO = { min: 20, max: 100 };
+export const ENCUADRE = { min: 0, max: 100 };
+export const ALTOS_LOGO = { min: 20, max: 160 };
+
+export const DISPOSICIONES = ["linea", "izquierda", "centro"];
+
+/** Alineaciones, con su valor en CSS. */
+export const ALINEACIONES = { izquierda: "left", centro: "center", derecha: "right", justificado: "justify" };
 
 /** Idiomas de la palabra del día: código para el navegador y nombre para el lector. */
 export const IDIOMAS = {
@@ -35,11 +62,38 @@ const ADORNO =
   '<svg class="rt-filete__adorno" viewBox="0 0 58 14">' +
   '<path d="M29 0l7 7-7 7-7-7zM11 3l4 4-4 4-4-4zM47 3l4 4-4 4-4-4z"/></svg>';
 
+/** Número mayor de una lista. Math.max(...lista) agota la pila con una lista enorme. */
+const mayor = (numeros) => numeros.reduce((maximo, numero) => Math.max(maximo, numero), 0);
+
+/** Texto que se ve de un HTML propio: sin etiquetas y con cada entidad como una sola letra. */
+const loQueSeVe = (html) => html.replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/g, "x");
+
+/** Letras de la palabra más larga. Con ellas se decide la forma de tablas y gráficas, sin medir la pantalla. */
+const palabraMasLarga = (html) => mayor(loQueSeVe(html).split(/\s+/).map((palabra) => palabra.length));
+
+/** Caja que se desplaza en horizontal. Con tabindex también se puede mover con el teclado. */
+function escribirCaja(nombre, contenido, seDesplaza) {
+  const teclado = seDesplaza ? ` tabindex="0" role="region" aria-label="${nombre}"` : "";
+  return `<div class="rt-caja"${teclado}>${contenido}</div>`;
+}
+
 /** Línea de fuentes, común a varios componentes. Recibe los nombres ya escapados. */
 function escribirFuentes(nombres) {
   if (nombres.length === 0) return "";
   const rotulo = nombres.length === 1 ? "Fuente" : "Fuentes";
   return `<p class="rt-fuentes">${rotulo}: ${nombres.join(", ")}</p>`;
+}
+
+/** Lugar y fecha, común a cabecera y encabezado. Recibe los textos ya escapados. */
+function escribirLugarYFecha(funcion, lugar, fecha, original) {
+  if (!fecha) return lugar;
+  const escrita = escribirFecha(fecha);
+  if (escrita === null) {
+    throw new ErrorRotativa(`${funcion}: fecha ${mostrar(original)} no es una fecha válida. ${AYUDA_FECHA}`);
+  }
+  const visible = lugar ? escrita : escrita[0].toUpperCase() + escrita.slice(1);
+  const cuando = `<time datetime="${fecha}">${visible}</time>`;
+  return lugar ? `${lugar}, ${cuando}` : cuando;
 }
 
 /** Título y subtítulos, común a titular y articulo. Recibe los textos ya escapados. */
@@ -57,13 +111,16 @@ function escribirTitular(titulo, subtitulos, nivel) {
  *
  * @param {object} [datos]
  * @param {"fino"|"grueso"|"doble"|"corto"|"adorno"} [datos.tipo="fino"]
+ * @param {number} [datos.grosor] de 1 a 12. Si falta, el de su tipo
  * @returns {string} HTML
  */
 export function filete(datos = {}) {
   exigirObjeto("filete", datos);
   const tipo = elegir("filete", "tipo", datos.tipo, TIPOS_FILETE, "fino");
+  const grosor = leerNumero("filete", "grosor", datos.grosor, GROSORES_FILETE);
   const contenido = tipo === "adorno" ? ADORNO : "";
-  return `<div class="rt-filete rt-filete--${tipo}" aria-hidden="true">${contenido}</div>`;
+  const [clase, estilo] = grosor === undefined ? ["", ""] : [" rt-filete--grosor", escribirEstilo({ grosor })];
+  return `<div class="rt-filete rt-filete--${tipo}${clase}"${estilo} aria-hidden="true">${contenido}</div>`;
 }
 
 /**
@@ -90,17 +147,7 @@ export function cabecera(datos) {
   const oreja = (texto) => (texto ? `<p class="rt-cabecera__oreja">${texto}</p>` : "");
   const orejas = lema || aviso ? " rt-cabecera__rotulo--orejas" : "";
 
-  let cuando = "";
-  if (fecha) {
-    const escrita = escribirFecha(fecha);
-    if (escrita === null) {
-      throw new ErrorRotativa(`cabecera: fecha ${mostrar(datos.fecha)} no es una fecha válida. ${AYUDA_FECHA}`);
-    }
-    const visible = lugar ? escrita : escrita[0].toUpperCase() + escrita.slice(1);
-    cuando = `<time datetime="${fecha}">${visible}</time>`;
-  }
-  const dondeYCuando = [lugar, cuando].filter(Boolean).join(", ");
-  const tira = [edicion, dondeYCuando, resumen]
+  const tira = [edicion, escribirLugarYFecha("cabecera", lugar, fecha, datos.fecha), resumen]
     .filter(Boolean)
     .map((dato) => `<span>${dato}</span>`)
     .join("");
@@ -112,6 +159,84 @@ export function cabecera(datos) {
     filete({ tipo: "doble" }) +
     (tira ? `<div class="rt-cabecera__datos">${tira}</div>` : "") +
     "</header>"
+  );
+}
+
+/**
+ * Cabecera de la plantilla secciones: nombre, logotipos y datos sobre una línea. Genera el <h1>.
+ *
+ * Los campos fuente, color y fondo de aspecto los aplica renderizar(), que conoce los colores de la edición.
+ *
+ * @param {object} datos
+ * @param {string} datos.nombre
+ * @param {string} [datos.lema] texto bajo el nombre
+ * @param {string} [datos.autor] solo el nombre; la palabra "Por" la pone la librería
+ * @param {string} [datos.edicion]
+ * @param {string} [datos.lugar]
+ * @param {string} [datos.fecha] en formato AAAA-MM-DD
+ * @param {{imagen?: string, alternativo?: string}[]} [datos.logos] los que no tienen imagen no se dibujan
+ * @param {object} [datos.aspecto] disposicion ("linea", "izquierda" o "centro"), tamano del nombre,
+ *   linea (grosor; 0 la quita) y altoLogos
+ * @returns {string} HTML
+ */
+export function encabezado(datos) {
+  exigirObjeto("encabezado", datos);
+  const nombre = exigirTexto("encabezado", "nombre", datos.nombre);
+  const [lema, autor, edicion, lugar, fecha] = ["lema", "autor", "edicion", "lugar", "fecha"].map((campo) =>
+    leerTexto("encabezado", campo, datos[campo])
+  );
+  const aspecto = falta(datos.aspecto) ? {} : datos.aspecto;
+  if (!esObjeto(aspecto)) throw new ErrorRotativa("encabezado: aspecto debe ser un objeto.");
+  const disposicion = elegir("encabezado", "aspecto.disposicion", aspecto.disposicion, DISPOSICIONES, "linea");
+  const medidas = {
+    tamano: leerNumero("encabezado", "aspecto.tamano", aspecto.tamano, TAMANOS),
+    linea: leerNumero("encabezado", "aspecto.linea", aspecto.linea, GROSORES_LINEA),
+    "alto-logos": leerNumero("encabezado", "aspecto.altoLogos", aspecto.altoLogos, ALTOS_LOGO),
+  };
+  const puestas = Object.fromEntries(Object.entries(medidas).filter(([, valor]) => valor !== undefined));
+
+  const lista = falta(datos.logos) ? [] : datos.logos;
+  if (!Array.isArray(lista) || !lista.every(esObjeto)) {
+    throw new ErrorRotativa('encabezado: logos debe ser una lista, por ejemplo [{ imagen: "…", alternativo: "…" }].');
+  }
+  const logos = lista
+    .map((logo, i) => {
+      const imagen = leerImagen("encabezado", `logos[${i}].imagen`, logo.imagen);
+      const alternativo = leerTexto("encabezado", `logos[${i}].alternativo`, logo.alternativo);
+      return imagen && `<img class="rt-encabezado__logo" src="${imagen}" alt="${alternativo}">`;
+    })
+    .join("");
+  const credito = [autor && `Por ${autor}`, edicion, escribirLugarYFecha("encabezado", lugar, fecha, datos.fecha)]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    `<header class="rt-encabezado rt-encabezado--${disposicion}"${escribirEstilo(puestas)}>` +
+    '<div class="rt-encabezado__marca">' +
+    (logos && `<div class="rt-encabezado__logos">${logos}</div>`) +
+    `<div class="rt-encabezado__rotulo"><h1 class="rt-encabezado__nombre">${nombre}</h1>` +
+    (lema && `<p class="rt-encabezado__lema">${lema}</p>`) +
+    "</div></div>" +
+    (credito && `<p class="rt-encabezado__datos">${credito}</p>`) +
+    "</header>"
+  );
+}
+
+/**
+ * Pie de la plantilla secciones: una nota al final, por ejemplo la universidad y el curso.
+ *
+ * @param {object} datos
+ * @param {string} datos.texto
+ * @param {"izquierda"|"centro"|"derecha"|"justificado"} [datos.alineacion="centro"]
+ * @returns {string} HTML
+ */
+export function pie(datos) {
+  exigirObjeto("pie", datos);
+  const texto = exigirTexto("pie", "texto", datos.texto);
+  const alineacion = elegir("pie", "alineacion", datos.alineacion, Object.keys(ALINEACIONES), "centro");
+  return (
+    `<footer class="rt-pie"${escribirEstilo({ alineacion: ALINEACIONES[alineacion] })}>` +
+    `<p class="rt-pie__texto">${texto}</p></footer>`
   );
 }
 
@@ -134,6 +259,27 @@ export function titular(datos) {
   return escribirTitular(titulo, subtitulos, nivel);
 }
 
+/** Tamaño, recorte y posición de una foto: devuelve sus clases y su atributo style, vacíos si no hay nada. */
+function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
+  const clases = [];
+  const variables = {};
+  if (!falta(ancho)) {
+    variables.ancho = `${leerNumero("foto", "ancho", ancho, ANCHOS_FOTO)}%`;
+    clases.push(" rt-foto--ancho");
+  }
+  if (!falta(recorte)) {
+    variables.recorte = elegir("foto", "recorte", recorte, RECORTES).replace(":", " / ");
+    clases.push(" rt-foto--recorte");
+  }
+  if (!falta(encuadre)) {
+    const vale = Array.isArray(encuadre) && encuadre.length === 2 && encuadre.every((n) => enLimites(n, ENCUADRE));
+    if (!vale) throw new ErrorRotativa("foto: encuadre debe ser una lista de dos números de 0 a 100, como [50, 20].");
+    variables.encuadre = encuadre.map((n) => `${n}%`).join(" ");
+  }
+  if (!falta(rodeada)) clases.push(` rt-foto--${elegir("foto", "rodeada", rodeada, LADOS_FOTO)}`);
+  return [clases.join(""), escribirEstilo(variables)];
+}
+
 /**
  * Imagen con su pie. Sin imagen dibuja un hueco con la descripción, para añadirla después.
  *
@@ -142,6 +288,11 @@ export function titular(datos) {
  * @param {string} [datos.imagen] dirección https, ruta relativa o imagen data:
  * @param {string} [datos.pie]
  * @param {string} [datos.credito] por ejemplo "Foto: Ana Ruiz"
+ * @param {number} [datos.ancho=100] de 20 a 100, en tanto por ciento de la columna
+ * @param {"16:9"|"4:3"|"1:1"|"3:4"|"21:9"} [datos.recorte] proporción a la que se recorta
+ * @param {number[]} [datos.encuadre=[50, 50]] punto [x, y], de 0 a 100, que no debe perderse al recortar
+ * @param {"izquierda"|"derecha"} [datos.rodeada] lado en el que se coloca para que el texto que sigue
+ *   la rodee; en móvil va sola
  * @returns {string} HTML
  */
 export function foto(datos) {
@@ -150,6 +301,7 @@ export function foto(datos) {
   const imagen = leerImagen("foto", "imagen", datos.imagen);
   const pie = leerTexto("foto", "pie", datos.pie);
   const credito = leerTexto("foto", "credito", datos.credito);
+  const [clases, estilo] = leerMedidasFoto(datos);
 
   const dibujo = imagen
     ? `<img class="rt-foto__imagen" src="${imagen}" alt="${alternativo}">`
@@ -159,7 +311,7 @@ export function foto(datos) {
   const leyenda = pie && credito ? `${terminar(pie)} ${credito}` : pie || credito;
 
   return (
-    `<figure class="rt-foto">${dibujo}` +
+    `<figure class="rt-foto${clases}"${estilo}>${dibujo}` +
     (leyenda ? `<figcaption class="rt-foto__pie">${leyenda}</figcaption>` : "") +
     "</figure>"
   );
@@ -318,6 +470,351 @@ export function articulo(datos) {
     (falta(datos.foto) ? "" : foto(datos.foto)) +
     `<div class="rt-articulo__cuerpo rt-articulo__cuerpo--${columnas}">${cuerpo.join("")}</div>` +
     `${escribirFuentes(fuentes)}</article>`
+  );
+}
+
+/**
+ * Texto corrido, con **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa los párrafos.
+ *
+ * @param {object} datos
+ * @param {string} datos.texto
+ * @param {1|2|3} [datos.columnas=1] en móvil siempre es una
+ * @param {boolean} [datos.capital=false] letra capital en el primer párrafo
+ * @returns {string} HTML
+ */
+export function texto(datos) {
+  exigirObjeto("texto", datos);
+  const parrafos = separarParrafos(exigirTexto("texto", "texto", datos.texto));
+  const columnas = elegir("texto", "columnas", datos.columnas, COLUMNAS_TEXTO, 1);
+  const capital = leerBooleano("texto", "capital", datos.capital, false);
+  const contenido = parrafos.map((parrafo, i) => {
+    const clase = capital && i === 0 ? " rt-texto__parrafo--capital" : "";
+    return `<p class="rt-texto__parrafo${clase}">${aplicarMarcas(parrafo)}</p>`;
+  });
+  return `<div class="rt-texto rt-texto--${columnas}">${contenido.join("")}</div>`;
+}
+
+/**
+ * Lista de puntos, numerada o de casillas para marcar a mano. Admite las mismas marcas que texto.
+ *
+ * @param {object} datos
+ * @param {string[]} datos.puntos
+ * @param {"puntos"|"numeros"|"casillas"} [datos.forma="puntos"]
+ * @returns {string} HTML
+ */
+export function lista(datos) {
+  exigirObjeto("lista", datos);
+  const puntos = leerLista("lista", "puntos", datos.puntos);
+  if (puntos.length === 0) throw new ErrorRotativa("lista: falta puntos, que es obligatorio.");
+  const forma = elegir("lista", "forma", datos.forma, FORMAS_LISTA, "puntos");
+  const etiqueta = forma === "numeros" ? "ol" : "ul";
+  const contenido = puntos.map((punto) => `<li class="rt-lista__punto">${aplicarMarcas(punto)}</li>`).join("");
+  // Con role, Safari sigue anunciando la lista aunque el CSS le quite los puntos.
+  return `<${etiqueta} class="rt-lista rt-lista--${forma}" role="list">${contenido}</${etiqueta}>`;
+}
+
+/**
+ * Un dato grande con su explicación.
+ *
+ * @param {object} datos
+ * @param {string} datos.valor tal como debe verse, por ejemplo "2,01 s"
+ * @param {string} [datos.texto]
+ * @returns {string} HTML
+ */
+export function cifra(datos) {
+  exigirObjeto("cifra", datos);
+  const valor = exigirTexto("cifra", "valor", datos.valor);
+  const explicacion = leerTexto("cifra", "texto", datos.texto);
+  return (
+    `<div class="rt-cifra"><p class="rt-cifra__valor">${valor}</p>` +
+    (explicacion && `<p class="rt-cifra__texto">${explicacion}</p>`) +
+    "</div>"
+  );
+}
+
+/** Letras a partir de las cuales una palabra se puede partir dentro de una celda. */
+const PALABRA_PARTIBLE = 20;
+
+/** Letras de una tabla que caben, más o menos, en un móvil estrecho. */
+const LETRAS_MOVIL = 30;
+
+/**
+ * Tabla. La primera fila es la cabecera y la primera celda de cada fila, su nombre.
+ * Si no cabe, se desplaza dentro de su caja. Las celdas admiten las mismas marcas que texto.
+ *
+ * @param {object} datos
+ * @param {string[][]} datos.filas las filas cortas se completan con celdas vacías
+ * @param {string} [datos.titulo]
+ * @param {string} [datos.nota]
+ * @returns {string} HTML
+ */
+export function tabla(datos) {
+  exigirObjeto("tabla", datos);
+  const { filas } = datos;
+  if (falta(filas)) throw new ErrorRotativa("tabla: falta filas, que es obligatorio.");
+  if (!Array.isArray(filas) || !filas.every(Array.isArray)) {
+    throw new ErrorRotativa('tabla: filas debe ser una lista de listas, por ejemplo [["Mes", "Total"], ["Mayo", "12"]].');
+  }
+  const columnas = mayor(filas.map((fila) => fila.length));
+  if (columnas > MAX_COLUMNAS_TABLA) {
+    throw new ErrorRotativa(`tabla: filas admite como mucho ${MAX_COLUMNAS_TABLA} columnas.`);
+  }
+  const celdas = filas.map((fila, i) =>
+    Array.from({ length: columnas }, (_, j) => aplicarMarcas(leerTexto("tabla", `filas[${i}][${j}]`, fila[j])))
+  );
+  if (!celdas.some((fila) => fila.some(Boolean))) throw new ErrorRotativa("tabla: falta filas, que es obligatorio.");
+  const titulo = leerTexto("tabla", "titulo", datos.titulo);
+  const nota = leerTexto("tabla", "nota", datos.nota);
+
+  // Letras que necesita cada columna para no partir palabras, con una y media más por su margen.
+  // Al imprimir, el CSS reparte con ellas el ancho y ajusta la letra.
+  const letras = Array.from(
+    { length: columnas },
+    (_, j) => Math.min(PALABRA_PARTIBLE, mayor(celdas.map((fila) => palabraMasLarga(fila[j])))) + 1.5
+  );
+  const total = letras.reduce((suma, ancho) => suma + ancho, 0);
+
+  const escribirCelda = (contenido, ambito, estilo = "") => {
+    const clase = palabraMasLarga(contenido) > PALABRA_PARTIBLE ? ' class="rt-tabla__larga"' : "";
+    return ambito && contenido
+      ? `<th scope="${ambito}"${clase}${estilo}>${contenido}</th>`
+      : `<td${clase}${estilo}>${contenido}</td>`;
+  };
+  const [primera, ...cuerpo] = celdas;
+  const cabecera = primera.map((celda, j) => escribirCelda(celda, "col", escribirEstilo({ letras: letras[j] })));
+  const escritas = cuerpo.map((fila) => `<tr>${fila.map((celda, j) => escribirCelda(celda, j === 0 && "row")).join("")}</tr>`);
+  return (
+    `<div class="rt-tabla"${escribirEstilo({ total })}>` +
+    escribirCaja(
+      titulo || "Tabla",
+      '<table class="rt-tabla__tabla">' +
+        (titulo && `<caption class="rt-tabla__titulo"><span>${titulo}</span></caption>`) +
+        `<thead><tr>${cabecera.join("")}</tr></thead>` +
+        (escritas.length > 0 ? `<tbody>${escritas.join("")}</tbody>` : "") +
+        "</table>",
+      total > LETRAS_MOVIL
+    ) +
+    (nota && `<p class="rt-tabla__nota">${nota}</p>`) +
+    "</div>"
+  );
+}
+
+/** Letras que caben, más o menos, a lo ancho de una gráfica en un móvil. Una hoja A4 tiene sitio para girar otras tantas. */
+const ANCHO_GRAFICA = 40;
+
+/** Clase del valor de un punto de la línea, para que ningún tramo lo cruce. */
+function ladoDelValor(partes, i) {
+  const DESNIVEL = 0.1;
+  const sube = (vecino) => vecino !== undefined && vecino - partes[i] > DESNIVEL;
+  const [antes, despues] = [sube(partes[i - 1]), sube(partes[i + 1])];
+  if (antes && despues) return partes[i] > 0.2 ? " rt-grafica__dato--debajo" : "";
+  if (despues) return " rt-grafica__dato--izquierda";
+  return antes ? " rt-grafica__dato--derecha" : "";
+}
+
+/**
+ * Gráfica de barras o de línea, con el valor escrito en cada dato. Empieza siempre en cero.
+ * Los datos son una lista: un lector de pantalla los lee uno a uno. Si no caben de pie, las barras se
+ * tumban y los textos de la línea se giran; una línea que no cabría en una hoja se dibuja con barras tumbadas.
+ *
+ * @param {object} datos
+ * @param {{nombre: string, valor: string|number}[]} datos.datos valor admite coma decimal y se ve como se escribió
+ * @param {"barras"|"linea"} [datos.forma="barras"]
+ * @param {string} [datos.titulo]
+ * @param {string} [datos.nota]
+ * @returns {string} HTML
+ */
+export function grafica(datos) {
+  exigirObjeto("grafica", datos);
+  if (falta(datos.datos) || (Array.isArray(datos.datos) && datos.datos.length === 0)) {
+    throw new ErrorRotativa("grafica: falta datos, que es obligatorio.");
+  }
+  if (!Array.isArray(datos.datos) || !datos.datos.every(esObjeto)) {
+    throw new ErrorRotativa('grafica: datos debe ser una lista, por ejemplo [{ nombre: "Mayo", valor: "12,5" }].');
+  }
+  const lista = datos.datos.map((dato, i) => {
+    const cantidad = leerCantidad(dato.valor);
+    const valor = exigirTexto("grafica", `datos[${i}].valor`, dato.valor);
+    if (cantidad === null) {
+      throw new ErrorRotativa(`grafica: datos[${i}].valor ${mostrar(dato.valor)} no es un número admitido. ${AYUDA_CANTIDAD}`);
+    }
+    return { nombre: exigirTexto("grafica", `datos[${i}].nombre`, dato.nombre), valor, cantidad };
+  });
+  const forma = elegir("grafica", "forma", datos.forma, FORMAS_GRAFICA, "barras");
+  const titulo = leerTexto("grafica", "titulo", datos.titulo);
+  const nota = leerTexto("grafica", "nota", datos.nota);
+
+  const maximo = mayor(lista.map(({ cantidad }) => cantidad));
+  const partes = lista.map(({ cantidad }) => (maximo > 0 ? Number((cantidad / maximo).toFixed(4)) : 0));
+
+  const valores = mayor(lista.map(({ valor }) => loQueSeVe(valor).length));
+  const nombreMayor = mayor(lista.map(({ nombre }) => loQueSeVe(nombre).length));
+  const nombresNoCaben =
+    nombreMayor > 24 || lista.length * mayor(lista.map(({ nombre }) => palabraMasLarga(nombre))) > ANCHO_GRAFICA;
+  const valoresNoCaben = lista.length * valores > ANCHO_GRAFICA;
+
+  // Ancho de una línea con los textos girados: un nombre ocupa un renglón por cada 24 letras.
+  const minimo = lista.length * 1.4 * (nombresNoCaben ? Math.ceil(nombreMayor / 24) : 1);
+  const seGira = forma === "linea" && (nombresNoCaben || valoresNoCaben);
+  const seTumba = forma === "barras" ? nombresNoCaben || valoresNoCaben : seGira && minimo > ANCHO_GRAFICA;
+  const esLinea = forma === "linea" && !seTumba;
+  const seDesplaza = esLinea && seGira && minimo > ANCHO_GRAFICA / 2;
+
+  const clases = [`rt-grafica--${esLinea ? "linea" : "barras"}`, `rt-grafica--${seTumba ? "tumbada" : "vertical"}`];
+  if (esLinea && nombresNoCaben) clases.push("rt-grafica--nombres-girados");
+  if (esLinea && valoresNoCaben) clases.push("rt-grafica--valores-girados");
+  if (seDesplaza) clases.push("rt-grafica--densa");
+
+  const puntos = partes.map(
+    (parte, i) => `${(((i + 0.5) / lista.length) * 100).toFixed(2)},${(100 - parte * 100).toFixed(2)}`
+  );
+  const trazo = esLinea
+    ? '<svg class="rt-grafica__trazo" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' +
+      `<polyline points="${puntos.join(" ")}" vector-effect="non-scaling-stroke"/></svg>`
+    : "";
+  const escritos = lista.map(({ nombre, valor }, i) => {
+    const lado = esLinea && !valoresNoCaben ? ladoDelValor(partes, i) : "";
+    return (
+      `<li class="rt-grafica__dato${lado}"${escribirEstilo({ parte: partes[i] })}>` +
+      `<span class="rt-grafica__nombre">${nombre}</span> <span class="rt-grafica__valor">${valor}</span>` +
+      '<span class="rt-grafica__marca"></span></li>'
+    );
+  });
+  return (
+    `<figure class="rt-grafica ${clases.join(" ")}">` +
+    (titulo && `<figcaption class="rt-grafica__titulo">${titulo}</figcaption>`) +
+    escribirCaja(
+      titulo || "Gráfica",
+      `<div class="rt-grafica__lienzo"${escribirEstilo({ valores, ...(seDesplaza ? { minimo: Number(minimo.toFixed(1)) } : {}) })}>${trazo}` +
+        `<ul class="rt-grafica__datos" role="list">${escritos.join("")}</ul></div>`,
+      seDesplaza
+    ) +
+    (nota && `<p class="rt-grafica__nota">${nota}</p>`) +
+    "</figure>"
+  );
+}
+
+/** Letras de una fórmula que caben, más o menos, en un móvil estrecho. */
+const FORMULA_MOVIL = 22;
+
+/**
+ * Fórmula matemática, en MathML. Las piezas están en formulas.js; ^ eleva y _ pone subíndice.
+ *
+ * @param {object} datos
+ * @param {object[]} datos.piezas por ejemplo [{ pieza: "raiz", dentro: [{ pieza: "texto", texto: "x^2 + 1" }] }]
+ * @param {string} [datos.texto] explicación
+ * @returns {string} HTML
+ */
+export function formula(datos) {
+  exigirObjeto("formula", datos);
+  const { tramos, ancho } = escribirTramos(datos.piezas);
+  const larga = ancho > FORMULA_MOVIL && tramos.length > 1;
+  const html = larga ? tramos.map((tramo) => `<mrow>${tramo}</mrow>`).join("") : tramos.join("");
+  const explicacion = leerTexto("formula", "texto", datos.texto);
+  const math = `<math class="rt-formula__math${larga ? " rt-formula__math--larga" : ""}" displaystyle="true">${html}</math>`;
+  return (
+    `<div class="rt-formula"${escribirEstilo({ total: Number(ancho.toFixed(1)) })}>` +
+    escribirCaja("Fórmula", math, ancho > FORMULA_MOVIL) +
+    (explicacion && `<p class="rt-formula__texto">${explicacion}</p>`) +
+    "</div>"
+  );
+}
+
+/** Letras de una línea de código que caben, más o menos, en un móvil estrecho. */
+const CODIGO_MOVIL = 34;
+
+/**
+ * Código de programación, con sus espacios y saltos de línea, sin colorear.
+ *
+ * @param {object} datos
+ * @param {string} datos.codigo
+ * @param {string} [datos.lenguaje] rótulo encima del código, por ejemplo "Java"
+ * @param {string} [datos.texto] explicación
+ * @returns {string} HTML
+ */
+export function codigo(datos) {
+  exigirObjeto("codigo", datos);
+  exigirTexto("codigo", "codigo", datos.codigo);
+  // Solo se quitan las líneas en blanco del principio y del final: el sangrado de la primera línea cuenta.
+  const lineas = String(datos.codigo).split(/\r\n?|\n/);
+  const primera = lineas.findIndex((linea) => linea.trim() !== "");
+  const ultima = lineas.findLastIndex((linea) => linea.trim() !== "");
+  const visibles = lineas.slice(primera, ultima + 1).map((linea) => linea.trimEnd());
+  const lenguaje = leerTexto("codigo", "lenguaje", datos.lenguaje);
+  const explicacion = leerTexto("codigo", "texto", datos.texto);
+  return (
+    '<figure class="rt-codigo"><div class="rt-codigo__marco">' +
+    (lenguaje && `<p class="rt-codigo__lenguaje">${lenguaje}</p>`) +
+    escribirCaja(
+      lenguaje ? `Código ${lenguaje}` : "Código",
+      `<pre class="rt-codigo__lineas"><code>${escapar(visibles.join("\n"))}</code></pre>`,
+      visibles.some((linea) => linea.length > CODIGO_MOVIL)
+    ) +
+    "</div>" +
+    (explicacion && `<figcaption class="rt-codigo__texto">${explicacion}</figcaption>`) +
+    "</figure>"
+  );
+}
+
+/**
+ * Clave para ordenar un texto en español sin Intl: las tildes no cuentan y la ñ va detrás de la n.
+ * Un hueco por completar, como "[Apellido]", va al final.
+ */
+function claveDeOrden(texto) {
+  const letras = texto
+    .normalize("NFC")
+    .toLowerCase()
+    .replace(/ñ/g, "n\uffff")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .replace(/[^\p{L}\p{N}\uffff]+/gu, " ")
+    .trim();
+  return texto.trim().startsWith("[") ? `\uffff${letras}` : letras;
+}
+
+/**
+ * Bibliografía: Autor (año). Título. Editorial. Enlace. Se ordena por autor o, si no hay, por título.
+ *
+ * @param {object} datos
+ * @param {{autor?: string, anio?: string|number, titulo: string, editorial?: string, enlace?: string}[]} datos.lista
+ * @param {string} [datos.titulo]
+ * @returns {string} HTML
+ */
+export function referencias(datos) {
+  exigirObjeto("referencias", datos);
+  if (falta(datos.lista) || (Array.isArray(datos.lista) && datos.lista.length === 0)) {
+    throw new ErrorRotativa("referencias: falta lista, que es obligatorio.");
+  }
+  if (!Array.isArray(datos.lista) || !datos.lista.every(esObjeto)) {
+    throw new ErrorRotativa('referencias: lista debe ser una lista, por ejemplo [{ autor: "Galilei, G.", titulo: "…" }].');
+  }
+  const obras = datos.lista.map((obra, i) => {
+    const campo = (nombre) => leerTexto("referencias", `lista[${i}].${nombre}`, obra[nombre]);
+    const [autor, anio, editorial, enlace] = ["autor", "anio", "editorial", "enlace"].map(campo);
+    const nombre = exigirTexto("referencias", `lista[${i}].titulo`, obra.titulo);
+    if (enlace && !esEnlaceAdmitido(String(obra.enlace).trim())) {
+      throw new ErrorRotativa(`referencias: lista[${i}].enlace ${mostrar(obra.enlace)} no es una dirección admitida. ${AYUDA_ENLACE}`);
+    }
+    const punto = terminar(nombre) === nombre ? "" : ".";
+    const fecha = anio && ` (${anio})`;
+    const partes = [
+      ...(autor ? [anio ? `${autor}${fecha}.` : terminar(autor), `<em>${nombre}</em>${punto}`] : [`<em>${nombre}</em>${fecha}${fecha ? "." : punto}`]),
+      ...(editorial ? [terminar(editorial)] : []),
+      ...(enlace ? [`<a class="rt-enlace" href="${enlace}">${enlace}</a>`] : []),
+    ];
+    const clave = [falta(obra.autor) ? obra.titulo : obra.autor, falta(obra.anio) ? "" : obra.anio, obra.titulo];
+    return { clave: clave.map((texto) => claveDeOrden(String(texto))), html: partes.join(" ") };
+  });
+  obras.sort(({ clave: a }, { clave: b }) => {
+    const i = a.findIndex((texto, j) => texto !== b[j]);
+    return i === -1 ? 0 : a[i] < b[i] ? -1 : 1;
+  });
+  const titulo = leerTexto("referencias", "titulo", datos.titulo);
+  return (
+    '<section class="rt-referencias">' +
+    (titulo && `<h3 class="rt-referencias__titulo">${titulo}</h3>`) +
+    `<ul class="rt-referencias__lista" role="list">${obras.map(({ html }) => `<li class="rt-referencias__obra">${html}</li>`).join("")}</ul>` +
+    "</section>"
   );
 }
 

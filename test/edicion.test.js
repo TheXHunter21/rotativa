@@ -131,6 +131,18 @@ test("montar coloca el HTML en el elemento y avisa si no existe", () => {
   }
 });
 
+test("montar guarda en la raíz el color del papel de la plantilla secciones, para la hoja impresa", () => {
+  const raiz = new Map();
+  const conPapel = (papel) => ({
+    querySelector: () => papel && { parentElement: { style: { getPropertyValue: () => papel } } },
+    ownerDocument: { documentElement: { style: { setProperty: (nombre, valor) => raiz.set(nombre, valor) } } },
+  });
+  montar(conPapel(null), "<p>A</p>");
+  assert.equal(raiz.size, 0);
+  montar(conPapel("#ffffff"), "<p>A</p>");
+  assert.deepEqual([...raiz], [["--rt-hoja", "#ffffff"]]);
+});
+
 test("los separadores van entre noticias, pero no tras un titular ni antes de un marco", () => {
   const bloques = [
     { id: "t", tipo: "titular", zona: "derecha", datos: { titulo: "T" } },

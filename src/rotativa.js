@@ -4,14 +4,25 @@ export {
   articulo,
   breve,
   cabecera,
+  cifra,
   cita,
+  codigo,
+  encabezado,
   filete,
+  formula,
   foto,
+  grafica,
+  lista,
   palabra,
+  pie,
   recuadro,
+  referencias,
   rejilla,
+  tabla,
+  texto,
   titular,
 } from "./componentes.js";
+export { avisos, fuentesDe } from "./consultas.js";
 export { ErrorRotativa } from "./datos.js";
 export { fichas, renderizar } from "./edicion.js";
 export { montar } from "./montar.js";

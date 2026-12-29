@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Componentes de rotativa</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Narrow:wght@500;600;700&family=Old+Standard+TT:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=UnifrakturMaguntia&display=swap">
 <link rel="stylesheet" href="../src/temas/clasico.css">
 <link rel="stylesheet" href="../src/rotativa.css">
@@ -21,10 +22,16 @@
   <h2>cabecera</h2>
   <div id="cabecera"></div>
 
+  <h2>encabezado: las tres disposiciones</h2>
+  <div id="encabezado"></div>
+
+  <h2>pie</h2>
+  <div id="pie"></div>
+
   <h2>titular: niveles 1, 2 y 3</h2>
   <div id="titular"></div>
 
-  <h2>foto: con imagen y pendiente de imagen</h2>
+  <h2>foto: con imagen, pendiente de imagen y recortada</h2>
   <div id="foto" class="pareja"></div>
 
   <h2>cita: con autor y sin autor</h2>
@@ -42,6 +49,30 @@
   <h2>articulo: a dos columnas, con letra capital y cita</h2>
   <div id="articulo"></div>
 
+  <h2>texto: con marcas y letra capital, en dos columnas</h2>
+  <div id="texto"></div>
+
+  <h2>lista: puntos, números y casillas</h2>
+  <div id="lista" class="pareja"></div>
+
+  <h2>cifra</h2>
+  <div id="cifra" class="pareja"></div>
+
+  <h2>tabla</h2>
+  <div id="tabla"></div>
+
+  <h2>grafica: barras, barras tumbadas y línea</h2>
+  <div id="grafica" class="pareja"></div>
+
+  <h2>formula</h2>
+  <div id="formula" class="pareja"></div>
+
+  <h2>codigo</h2>
+  <div id="codigo"></div>
+
+  <h2>referencias: ordenadas y con sangría francesa</h2>
+  <div id="referencias"></div>
+
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
@@ -49,7 +80,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cita, filete, foto, palabra, recuadro, rejilla, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, palabra, pie, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -67,6 +98,19 @@
     }),
     cabecera({ nombre: "El Faro", fecha: "2026-12-26" }),
   ]);
+
+  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) =>
+    encabezado({
+      nombre: "Cuaderno de Ciencias",
+      lema: "Física I",
+      autor: "Lucía Campos",
+      edicion: "Curso 2026-27",
+      logos: [{ imagen: "img/tierra.svg", alternativo: "Emblema del cuaderno" }],
+      aspecto: { disposicion },
+    })
+  ));
+
+  mostrar("pie", [pie({ texto: "Facultad de Ciencias, Física I. Curso 2026-27." })]);
 
   mostrar("titular", [
     titular({
@@ -94,6 +138,14 @@
     foto({
       alternativo: "Un astronauta junto a la bandera, con el módulo lunar detrás",
       pie: "Aldrin, durante el paseo lunar",
+    }),
+    foto({
+      imagen: "img/tierra.svg",
+      alternativo: "La Tierra sobre el horizonte lunar, recortada en un cuadrado",
+      pie: "Al 60 % del ancho y recortada, con el encuadre en la Tierra",
+      ancho: 60,
+      recorte: "1:1",
+      encuadre: [65, 40],
     }),
   ]);
 
@@ -159,12 +211,116 @@
     }),
   ]);
 
+  mostrar("texto", [
+    texto({
+      texto:
+        "La Luna se aleja de la Tierra unos **3,8 centímetros al año**. Lo sabemos gracias a los *retrorreflectores* " +
+        "que dejaron allí varias misiones, y que devuelven la luz de un láser.\n\n" +
+        "La causa está en las mareas: frenan el giro de la Tierra y empujan a la Luna hacia fuera. " +
+        "Hay más datos en la [página de la NASA](https://science.nasa.gov/moon/).",
+      columnas: 2,
+      capital: true,
+    }),
+  ]);
+
+  mostrar("lista", ["puntos", "numeros", "casillas"].map((forma) =>
+    lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
+  ));
+
+  mostrar("cifra", [
+    cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
+    cifra({ valor: "27,3" }),
+  ]);
+
+  mostrar("tabla", [
+    tabla({
+      titulo: "Los cuatro planetas rocosos",
+      filas: [
+        ["Planeta", "Distancia al Sol", "Año", "Lunas"],
+        ["Mercurio", "58 millones de km", "88 días"],
+        ["Venus", "108 millones de km", "225 días"],
+        ["Tierra", "150 millones de km", "**365 días**", "1"],
+        ["Marte", "228 millones de km", "687 días", "2"],
+      ],
+      nota: "Las filas cortas se completan con celdas vacías.",
+    }),
+  ]);
+
+  mostrar("grafica", [
+    grafica({
+      titulo: "En Marte pesas casi tres veces menos",
+      datos: [{ nombre: "Tierra", valor: "9,8" }, { nombre: "Marte", valor: "3,7" }, { nombre: "Luna", valor: "1,6" }],
+      nota: "Gravedad, en metros por segundo al cuadrado.",
+    }),
+    grafica({
+      titulo: "Con nombres largos, las barras se tumban",
+      datos: [
+        { nombre: "Océano de las Tormentas", valor: "2.592" },
+        { nombre: "Mar de las Lluvias", valor: "1.146" },
+        { nombre: "Mar de la Tranquilidad", valor: "876" },
+        { nombre: "Mar de la Serenidad", valor: "674" },
+      ],
+      nota: "Diámetro de cuatro mares de la Luna, en kilómetros.",
+    }),
+    grafica({
+      forma: "linea",
+      titulo: "La Luna crece en dos semanas",
+      datos: [["0", 0], ["3", 10], ["6", 36], ["9", 67], ["12", 92], ["15", 100]].map(([nombre, valor]) => ({ nombre, valor })),
+      nota: "Tanto por ciento iluminado, según los días que han pasado desde la luna nueva.",
+    }),
+  ]);
+
+  const t = (texto) => [{ pieza: "texto", texto }];
+  mostrar("formula", [
+    formula({
+      piezas: [
+        ...t("v ="),
+        { pieza: "raiz", dentro: [{ pieza: "fraccion", arriba: t("2GM"), abajo: t("R") }] },
+      ],
+      texto: "Velocidad para escapar de un astro de masa M y radio R.",
+    }),
+    formula({
+      piezas: [
+        { pieza: "sumatorio", desde: t("n = 1"), hasta: t("∞"), dentro: [{ pieza: "fraccion", arriba: t("1"), abajo: t("n^2") }] },
+        ...t("="),
+        { pieza: "fraccion", arriba: t("π^2"), abajo: t("6") },
+      ],
+      texto: "Problema de Basilea.",
+    }),
+    formula({
+      piezas: [...t("R ="), { pieza: "matriz", filas: [[t("cos θ"), t("−sen θ")], [t("sen θ"), t("cos θ")]] }],
+      texto: "Giro de un ángulo θ en el plano.",
+    }),
+  ]);
+
+  mostrar("codigo", [
+    codigo({
+      lenguaje: "Java",
+      codigo: "for (int dia = 1; dia <= 28; dia++) {\n    if (dia % 7 == 0) {\n        System.out.println(\"Cambia la fase: \" + dia);\n    }\n}",
+      texto: "Avisa cada siete días.",
+    }),
+  ]);
+
+  mostrar("referencias", [
+    referencias({
+      titulo: "Bibliografía",
+      lista: [
+        { autor: "Newton, I.", anio: 1687, titulo: "Philosophiæ naturalis principia mathematica" },
+        { autor: "Galilei, G.", anio: 1610, titulo: "Sidereus nuncius", enlace: "https://es.wikipedia.org/wiki/Sidereus_nuncius" },
+        { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", editorial: "Johannes Petreius" },
+      ],
+    }),
+  ]);
+
   const pieza = (titulo) => breve({ titulo, texto: "Cada pieza es el HTML de otro componente." });
   mostrar("rejilla", [
     rejilla({ columnas: [2, 5, 2], contenido: [pieza("Izquierda"), pieza("Principal"), pieza("Derecha")] }),
   ]);
 
-  mostrar("filete", ["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })));
+  mostrar("filete", [
+    ...["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })),
+    filete({ grosor: 8 }),
+  ]);
 </script>
 </body>
 </html>

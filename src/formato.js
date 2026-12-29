@@ -4,7 +4,30 @@
 // esquema/edicion.schema.json, que se genera con "npm run esquema" y no se edita a mano.
 // Las clases de campo están definidas en validar.js y en herramientas/esquema.js.
 
-import { COLUMNAS_ARTICULO, IDIOMAS, NIVELES, TIPOS_FILETE } from "./componentes.js";
+import { COLORES } from "./colores.js";
+import { MAX_COLUMNAS_MATRIZ, MAX_NIVELES, PIEZAS } from "./formulas.js";
+import {
+  ALINEACIONES,
+  ALTOS_LOGO,
+  ANCHOS_FOTO,
+  COLUMNAS_ARTICULO,
+  COLUMNAS_TEXTO,
+  DISPOSICIONES,
+  ENCUADRE,
+  FORMAS_GRAFICA,
+  FORMAS_LISTA,
+  GROSORES_FILETE,
+  GROSORES_LINEA,
+  IDIOMAS,
+  LADOS_FOTO,
+  MAX_COLUMNAS_TABLA,
+  NIVELES,
+  RECORTES,
+  TAMANOS,
+  TIPOS_FILETE,
+} from "./componentes.js";
+import { falta } from "./datos.js";
+import { FUENTES } from "./fuentes.js";
 
 export const VERSION = 1;
 export const TEMAS = ["clasico"];
@@ -23,6 +46,8 @@ const booleano = { clase: "booleano" };
 const entero = { clase: "entero" };
 const fecha = { clase: "fecha" };
 const imagen = { clase: "imagen" };
+const color = { clase: "color" };
+const numero = (limites) => ({ clase: "numero", limites });
 const opcion = (opciones) => ({ clase: "opcion", opciones });
 const objeto = (campos) => ({ clase: "objeto", campos });
 const objetos = (campos) => ({ clase: "objetos", campos });
@@ -69,7 +94,14 @@ export const BLOQUES = {
     fuentes: con("Solo los nombres, sin la palabra Fuentes", textos),
   },
   titular: { titulo: obligatorio(texto), subtitulos: textos, nivel: opcion(NIVELES) },
-  foto: FOTO,
+  // Estos cuatro son solo del bloque: la foto de un artículo ocupa siempre su ancho.
+  foto: {
+    ...FOTO,
+    ancho: con("Tanto por ciento de la columna", numero(ANCHOS_FOTO)),
+    recorte: con("Proporción a la que se recorta", opcion(RECORTES)),
+    encuadre: con("Punto [x, y] que no debe perderse al recortar", { clase: "punto", limites: ENCUADRE }),
+    rodeada: con("Lado en el que se coloca para que el texto que sigue la rodee", opcion(LADOS_FOTO)),
+  },
   cita: CITA,
   breve: {
     titulo: obligatorio(texto),
@@ -88,7 +120,169 @@ export const BLOQUES = {
     significado: obligatorio(texto),
     ejemplo: texto,
   },
-  filete: { tipo: opcion(TIPOS_FILETE) },
+  filete: { tipo: opcion(TIPOS_FILETE), grosor: numero(GROSORES_FILETE) },
+  texto: {
+    texto: con("Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos", obligatorio(texto)),
+    columnas: opcion(COLUMNAS_TEXTO),
+    capital: con("Primera letra grande", booleano),
+  },
+  lista: {
+    puntos: con("Admite las mismas marcas que texto", obligatorio(textos)),
+    forma: opcion(FORMAS_LISTA),
+  },
+  tabla: {
+    filas: con("Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto", {
+      clase: "filas",
+      maxColumnas: MAX_COLUMNAS_TABLA,
+      obligatorio: true,
+    }),
+    titulo: texto,
+    nota: texto,
+  },
+  grafica: {
+    datos: obligatorio(
+      objetos({
+        nombre: obligatorio(texto),
+        valor: con("Solo el número, con coma decimal; por ejemplo 2,01. Sin negativos", { clase: "cantidad", obligatorio: true }),
+      })
+    ),
+    forma: opcion(FORMAS_GRAFICA),
+    titulo: texto,
+    nota: con("Aquí se dice la unidad", texto),
+  },
+  formula: {
+    piezas: con(`Partes de la fórmula, con ${MAX_NIVELES} niveles como máximo`, { clase: "piezas", nivel: 1, obligatorio: true }),
+    texto: con("Explicación", texto),
+  },
+  codigo: {
+    codigo: con("Se respetan los espacios y los saltos de línea", obligatorio(texto)),
+    lenguaje: con("Rótulo, por ejemplo Java", texto),
+    texto: con("Explicación", texto),
+  },
+  referencias: {
+    lista: obligatorio(
+      objetos({
+        autor: con("Apellido, Inicial", texto),
+        anio: texto,
+        titulo: obligatorio(texto),
+        editorial: con("Editorial, revista o web", texto),
+        enlace: con("https://, http:// o mailto:", { clase: "enlace" }),
+      })
+    ),
+    titulo: texto,
+  },
+  cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
 };
 
+/** Campos de una pieza de fórmula que está en un nivel. Sus huecos son del nivel siguiente. */
+export function camposDePieza(tipo, nivel) {
+  const claseDe = {
+    texto: texto,
+    matriz: { clase: "matriz", maxColumnas: MAX_COLUMNAS_MATRIZ, nivel: nivel + 1 },
+  };
+  return {
+    pieza: obligatorio(opcion(Object.keys(PIEZAS))),
+    ...Object.fromEntries(
+      Object.entries(PIEZAS[tipo]).map(([hueco, necesario]) => [
+        hueco,
+        { ...(claseDe[tipo] ?? { clase: "piezas", nivel: nivel + 1 }), ...(necesario ? { obligatorio: true } : {}) },
+      ])
+    ),
+  };
+}
+
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
+
+/** Tipos de bloque que pueden llevar un color de fondo propio. */
+const CON_FONDO = ["recuadro", "codigo"];
+
+const FUENTE = opcion(Object.keys(FUENTES));
+const ALINEACION = opcion(Object.keys(ALINEACIONES));
+
+/** Campos de estilo de un bloque de la plantilla secciones. Con un tipo desconocido, los devuelve todos. */
+export function estiloDe(tipo) {
+  return {
+    fuente: FUENTE,
+    tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
+    color: con("Si falta, se elige uno que se lea bien", color),
+    ...(CON_FONDO.includes(tipo) || !TIPOS_BLOQUE.includes(tipo) ? { fondo: color } : {}),
+    alineacion: ALINEACION,
+    negrita: booleano,
+    cursiva: booleano,
+  };
+}
+
+/** Cabecera de la plantilla secciones. */
+export const ENCABEZADO = {
+  nombre: obligatorio(texto),
+  lema: con("Texto bajo el nombre", texto),
+  autor: con("Solo el nombre, sin la palabra Por", texto),
+  edicion: texto,
+  lugar: texto,
+  fecha: con("AAAA-MM-DD", fecha),
+  logos: objetos({ imagen: con("Vacía si aún no hay imagen", imagen), alternativo: texto }),
+  aspecto: objeto({
+    disposicion: opcion(DISPOSICIONES),
+    tamano: con("Tamaño del nombre", numero(TAMANOS)),
+    fuente: FUENTE,
+    color,
+    fondo: color,
+    linea: con("Grosor de la línea inferior; 0 la quita", numero(GROSORES_LINEA)),
+    altoLogos: numero(ALTOS_LOGO),
+  }),
+};
+
+export const PIE = { texto: obligatorio(texto), alineacion: ALINEACION, color, fondo: color };
+
+export const MAX_COLUMNAS_SECCION = 4;
+export const TOTAL_COLUMNAS = 12;
+export const ESPACIOS = ["justo", "normal", "amplio"];
+
+/** Una sección. contenido lleva una lista de bloques por columna. */
+export const SECCION = {
+  id: con("Distinto en cada sección y en cada bloque", obligatorio(texto)),
+  columnas: con("Ancho de cada columna. Deben sumar 12", obligatorio({ clase: "columnas" })),
+  fondo: color,
+  fondosColumnas: con("Un color por columna, o null para dejarla sin fondo", { clase: "colores" }),
+  espacio: con("Aire por encima y por debajo", opcion(ESPACIOS)),
+  linea: con("Línea vertical entre las columnas", booleano),
+  centrado: con("Centra en vertical el contenido de las columnas", booleano),
+  contenido: con("Una lista de bloques por columna", obligatorio({ clase: "contenido" })),
+};
+
+const PLANTILLAS = ["clasica", "secciones"];
+
+const GENERALES = {
+  version: con("Versión del formato, no de la librería", obligatorio(opcion([VERSION]))),
+  plantilla: opcion(PLANTILLAS),
+  tema: opcion(TEMAS),
+};
+
+/**
+ * Campos de la edición según su plantilla. Cada función recibe la ficha de la plantilla, porque las
+ * distribuciones y las zonas están en su archivo.
+ */
+export const EDICIONES = {
+  clasica: ({ distribuciones, zonas }) => ({
+    ...GENERALES,
+    distribucion: opcion(distribuciones),
+    estilo: objeto(Object.fromEntries(Object.entries(ESTILOS).map(([nombre, opciones]) => [nombre, opcion(opciones)]))),
+    cabecera: obligatorio(objeto(CABECERA)),
+    titulosZona: objeto(TITULOS_ZONA),
+    bloques: obligatorio({ clase: "bloques", zonas }),
+  }),
+  secciones: () => ({
+    ...GENERALES,
+    colores: objeto(Object.fromEntries(COLORES.map((nombre) => [nombre, { clase: "codigoColor" }]))),
+    fuentes: objeto({ titulos: FUENTE, textos: FUENTE }),
+    cabecera: objeto(ENCABEZADO),
+    secciones: obligatorio({ clase: "secciones" }),
+    pie: objeto(PIE),
+  }),
+};
+
+/** Nombre de la plantilla de una edición. Si no se indica o no existe, se deduce de sus campos. */
+export function plantillaDe(edicion) {
+  if (Object.keys(EDICIONES).includes(edicion?.plantilla)) return edicion.plantilla;
+  return Array.isArray(edicion?.secciones) && falta(edicion.bloques) ? "secciones" : "clasica";
+}
