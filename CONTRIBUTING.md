@@ -20,21 +20,28 @@ Cada archivo solo importa de los que tiene encima, para evitar dependencias circ
 | Archivo | Responsabilidad |
 |---|---|
 | `src/datos.js` | Lee, comprueba y escapa valores. `ErrorRotativa` |
+| `src/colores.js` | Comprueba los colores, los calcula y mide su contraste |
+| `src/marcas.js` | `**negrita**`, `*cursiva*`, enlaces y párrafos |
+| `src/fuentes.js` | Las fuentes que se pueden elegir y sus direcciones |
+| `src/formulas.js` | Convierte las piezas de una fórmula en MathML |
 | `src/componentes.js` | Los componentes: funciones puras de objeto a HTML |
 | `src/formato.js` | **Única fuente** de los campos, tipos de bloque y opciones de la edición |
-| `src/plantillas/clasica.js` | Decide dónde va cada bloque. Exporta la función y su `ficha` |
+| `src/estilo.js` | Convierte colores, fuentes y estilos en variables `--rt-…` |
+| `src/plantillas/*.js` | Deciden dónde va cada bloque. Cada una exporta su función y su `ficha` |
 | `src/edicion.js` | `renderizar` y el registro `PLANTILLAS` |
 | `src/validar.js` | `validar` e `importar` |
+| `src/consultas.js` | `avisos` y `fuentesDe` |
 | `src/montar.js` | La única función que toca la página |
 | `src/rotativa.js` | API pública: solo reexporta |
 | `src/rotativa.css` | Estructura. Sin colores ni fuentes escritos a mano |
 | `src/temas/*.css` | Solo variables `--rt-…` y las opciones de `estilo` |
 | `herramientas/esquema.js` | Genera `esquema/edicion.schema.json` |
+| `demo/ejemplos/*.json` | Publicaciones completas de la plantilla `secciones` |
 
 ## Reglas del código
 
 1. **Sin dependencias ni compilación.** Módulos ES que el navegador carga tal cual.
-2. **Todo texto de los datos se escapa.** Usa siempre `leerTexto`, `exigirTexto`, `leerLista` o `leerImagen`; nunca pongas `datos.algo` directamente en el HTML ni conviertas en texto un valor sin comprobar antes su tipo. La única excepción es `rejilla.contenido`, que es HTML de otros componentes.
+2. **Todo texto de los datos se escapa.** Usa siempre `leerTexto`, `exigirTexto`, `leerLista` o `leerImagen`; nunca pongas `datos.algo` directamente en el HTML ni conviertas en texto un valor sin comprobar antes su tipo. La única excepción es `rejilla.contenido`, que es HTML de otros componentes. Lo que acabe en un atributo `style` pasa antes por una comprobación cerrada, como `esCodigoColor`, y solo se escriben variables `--rt-…`.
 3. **Los componentes son puros.** Sin `document`, fecha actual, azar ni `Intl`: la misma edición produce siempre el mismo HTML.
 4. **La edición es JSON.** Sin funciones ni HTML dentro.
 5. **Un opcional vacío** (`undefined`, `null` o `""`) equivale a no ponerlo: no deja huecos ni escribe `undefined`. Si falta uno obligatorio, `ErrorRotativa` dice cuál y en qué función.
@@ -53,12 +60,13 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 3. **`src/formato.js`**: añade `encuesta: { … }` a `BLOQUES`, con los mismos campos y obligatorios que la función. Usa `con("…", campo)` para explicar lo que no sea evidente.
    - Si necesitas una clase de campo nueva, defínela en `CLASES` de `validar.js` y de `herramientas/esquema.js`.
    - Si no debe ser un bloque del JSON, como `rejilla`, no la pongas aquí: añádela a `NO_SON_BLOQUES` en `test/coherencia.test.js`.
+   - Decide a qué parte afecta su `tamano` y, si admite `fondo`, añádelo a `CON_FONDO`. Si tiene un texto grande, añádelo a `GRANDES` en `src/estilo.js`.
 4. **`src/plantillas/clasica.js`**: un tipo nuevo se admite solo en todas las zonas. Revisa si hay que excluirlo de `EN_FILA` y si debe estar en `SE_SEPARAN` (línea de separación encima) o en `ABREN` (sin línea debajo).
 5. **`src/rotativa.css`**: estilos con la clase `.rt-encuesta`, para móvil primero y con `@media (min-width: 901px)` para escritorio. Las medidas nuevas van como variables en **todos** los temas; los tamaños de letra, con `calc(16 * var(--rt-unidad))`. Una palabra larguísima no debe salirse, y al imprimir la pieza no debe partirse (`@media print`).
 6. **`npm run esquema`**: actualiza el esquema. No lo edites a mano.
 7. **`test/encuesta.test.js`**: al menos un caso normal, uno con opcionales vacíos, uno por obligatorio que falte y uno con HTML malicioso en todos los textos. En `test/validar.test.js`, añade el ejemplo mínimo a `DATOS` y los casos dudosos a `VALIDAS` e `INVALIDAS`.
-8. **Demo**: un ejemplo en `demo/componentes.html` con `mostrar("encuesta", […])`.
-9. **Documentos**: `GUIA-IA.md` (sección `### encuesta: …`, con longitudes recomendadas, y el número de tipos), `docs/REFERENCIA.md` (ejemplo y tabla de opciones) y `CHANGELOG.md`.
+8. **Demo**: un ejemplo suelto en `demo/componentes.html` con `mostrar("encuesta", […])`, y el bloque dentro de alguna publicación de `demo/ejemplos`. **Cada tipo debe salir en alguna publicación de la demo**, para verlo colocado junto a otros y no solo aislado; `test/coherencia.test.js` lo exige. `demo/edicion.json` no se amplía: es la portada de la 0.1.
+9. **Documentos**: `GUIA-IA.md` y `GUIA-IA-SECCIONES.md` (sección `### encuesta: …`, con longitudes recomendadas), `docs/REFERENCIA.md` (ejemplo y tabla de opciones) y `CHANGELOG.md`.
 
 ## Añadir una opción de estilo
 
@@ -74,20 +82,31 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 3. `test/tema.test.js` solo mira el tema clásico: amplíalo para que compruebe el contraste del nuevo.
 4. `npm run esquema`, `GUIA-IA.md`, `docs/REFERENCIA.md` y `CHANGELOG.md`.
 
+## Añadir una fuente
+
+1. Añádela a `FUENTES` en `src/fuentes.js`. Debe estar en Google Fonts y tener tildes, eñes y signos de apertura.
+2. `npm run esquema`, `GUIA-IA-SECCIONES.md` (con su uso recomendado), `docs/REFERENCIA.md` y `CHANGELOG.md`.
+
+## Añadir una publicación de ejemplo
+
+1. Guárdala en `demo/ejemplos/nombre.json`, con textos inventados y sin personas reales de actualidad. Sus imágenes van en `demo/img` y se escriben como `img/archivo.svg`, porque la ruta parte de `demo/index.html`.
+2. Añádela al selector de `demo/index.html`. Las pruebas comprueban que está en él, que no tiene errores y que sus imágenes existen.
+
 ## Añadir una plantilla
 
-1. Crea `src/plantillas/nombre.js` con su función y su `ficha` (`nombre`, `descripcion`, `distribuciones`, `zonas` y `etiquetas`). Toma `clasica.js` como modelo: solo coloca bloques, no los dibuja.
+1. Crea `src/plantillas/nombre.js` con su función y su `ficha` (`nombre`, `descripcion`, `distribuciones`, `zonas` y `etiquetas`). Toma `clasica.js` como modelo si tiene zonas, o `secciones.js` si no: solo coloca bloques, no los dibuja.
 2. Regístrala en `PLANTILLAS`, en `src/edicion.js`, y pon sus estilos en `src/rotativa.css` con la clase `.rt-nombre`.
 3. El HTML sigue el orden de lectura del móvil; el CSS recoloca en escritorio. Ningún bloque se pierde al cambiar de distribución ni de plantilla.
-4. **La segunda plantilla exige adaptar** lo que hoy supone que solo hay una: `herramientas/esquema.js` (lanza un error que lo recuerda), `TITULOS_ZONA` en `formato.js` y las pruebas que usan `fichas[0]`.
+4. En `src/formato.js`, añade su nombre a `PLANTILLAS` y sus campos a `EDICIONES`. Añade también su regla a `generarEsquema()`, en `herramientas/esquema.js`, que lanza un error si falta.
 5. `etiquetas` describe el uso de la plantilla. La librería todavía no la utiliza.
-6. Pruebas, demo, `GUIA-IA.md`, `docs/REFERENCIA.md` y `CHANGELOG.md`.
+6. Pruebas, demo, una guía para IA completa por sí sola (añadida a `files` en `package.json`), `docs/REFERENCIA.md` y `CHANGELOG.md`.
 
 ## Antes de enviar un cambio
 
 - `npm run esquema` actualiza el esquema y `npm test` pasa entero. Las pruebas avisan si falta algún paso.
-- Las dos páginas de la demo se ven bien a 1280, 900 y 390 px, en las tres distribuciones.
-- En móvil, el orden de lectura es noticia principal, derecha, izquierda e inferior.
+- La demo se ve bien a 1280, 900 y 390 px: todas las publicaciones, la portada clásica en sus tres distribuciones y los componentes sueltos. Las publicaciones, también en PDF.
+- El HTML de las ediciones de la 0.1 no cambia: `test/compatibilidad.test.js` lo comprueba con los archivos de `test/fijos`, que no se actualizan.
+- En la portada clásica, el orden de lectura en móvil es noticia principal, derecha, izquierda e inferior.
 - El cambio está anotado en `CHANGELOG.md`.
 
 ## Publicar una versión

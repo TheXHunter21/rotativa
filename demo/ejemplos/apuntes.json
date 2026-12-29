@@ -1,0 +1,408 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": {
+    "principal": "#a33a12",
+    "secundario": "#dcebe4",
+    "papel": "#ffffff",
+    "tinta": "#1d2320"
+  },
+  "fuentes": {
+    "titulos": "bricolage",
+    "textos": "atkinson"
+  },
+  "cabecera": {
+    "nombre": "Cálculo I",
+    "autor": "[tu nombre]",
+    "edicion": "Diciembre de 2026",
+    "aspecto": {
+      "disposicion": "linea",
+      "tamano": 30,
+      "linea": 3
+    }
+  },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [
+        7,
+        5
+      ],
+      "espacio": "normal",
+      "centrado": true,
+      "contenido": [
+        [
+          {
+            "id": "e1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Derivadas en una página"
+            },
+            "estilo": {
+              "tamano": 60
+            }
+          },
+          {
+            "id": "e2",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Qué miden, las tres reglas que más se usan y el error que más puntos quita."
+            },
+            "estilo": {
+              "tamano": 20
+            }
+          }
+        ],
+        [
+          {
+            "id": "e3",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/apuntes-tangente.svg",
+              "alternativo": "Curva con su recta tangente en un punto"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e4",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Qué es"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e5",
+            "tipo": "texto",
+            "datos": {
+              "texto": "La derivada mide a qué ritmo cambia una función en un punto. En el dibujo es la pendiente de la recta tangente."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e6",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "f ′(x) ="
+                },
+                {
+                  "pieza": "limite",
+                  "cuando": [
+                    {
+                      "pieza": "texto",
+                      "texto": "h → 0"
+                    }
+                  ]
+                },
+                {
+                  "pieza": "fraccion",
+                  "arriba": [
+                    {
+                      "pieza": "texto",
+                      "texto": "f(x + h) − f(x)"
+                    }
+                  ],
+                  "abajo": [
+                    {
+                      "pieza": "texto",
+                      "texto": "h"
+                    }
+                  ]
+                }
+              ],
+              "texto": "Definición: la pendiente cuando el paso h se hace cada vez más pequeño."
+            },
+            "estilo": {
+              "tamano": 32
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "fondo": "secundario",
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e7",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Potencia"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e8",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "(x^n)′ = n x^(n − 1)"
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 25
+            }
+          }
+        ],
+        [
+          {
+            "id": "e9",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Producto"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e10",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "(uv)′ = u′v + uv′"
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 25
+            }
+          }
+        ],
+        [
+          {
+            "id": "e11",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Cociente"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e12",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "(u/v)′ ="
+                },
+                {
+                  "pieza": "fraccion",
+                  "arriba": [
+                    {
+                      "pieza": "texto",
+                      "texto": "u′v − uv′"
+                    }
+                  ],
+                  "abajo": [
+                    {
+                      "pieza": "texto",
+                      "texto": "v^2"
+                    }
+                  ]
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 25
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [
+        7,
+        5
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e13",
+            "tipo": "tabla",
+            "datos": {
+              "titulo": "Derivadas que salen siempre",
+              "filas": [
+                [
+                  "Función",
+                  "Derivada"
+                ],
+                [
+                  "xⁿ",
+                  "n · xⁿ⁻¹"
+                ],
+                [
+                  "eˣ",
+                  "eˣ"
+                ],
+                [
+                  "ln x",
+                  "1 / x"
+                ],
+                [
+                  "sen x",
+                  "cos x"
+                ],
+                [
+                  "cos x",
+                  "−sen x"
+                ]
+              ]
+            },
+            "estilo": {
+              "tamano": 16
+            }
+          }
+        ],
+        [
+          {
+            "id": "e14",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Antes del examen"
+            },
+            "estilo": {
+              "tamano": 26
+            }
+          },
+          {
+            "id": "e15",
+            "tipo": "lista",
+            "datos": {
+              "forma": "casillas",
+              "puntos": [
+                "Repasar las tres reglas",
+                "Hacer cinco derivadas sin mirar la tabla",
+                "Repetir las que salgan mal"
+              ]
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e16",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Ejemplo resuelto"
+            },
+            "estilo": {
+              "tamano": 30
+            }
+          },
+          {
+            "id": "e17",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Derivamos término a término. La constante desaparece."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          },
+          {
+            "id": "e18",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "f(x) = 3x^2 + 5x − 2"
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e19",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "texto",
+                  "texto": "f ′(x) = 6x + 5"
+                }
+              ]
+            },
+            "estilo": {
+              "tamano": 24,
+              "color": "principal"
+            }
+          }
+        ],
+        [
+          {
+            "id": "e20",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Error típico",
+              "contenido": [
+                {
+                  "texto": "La derivada de un producto no es el producto de las derivadas. Si ves dos funciones multiplicadas, usa la regla del producto."
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 18,
+              "fondo": "principal"
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

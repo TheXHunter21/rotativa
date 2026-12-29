@@ -1,0 +1,369 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": {
+    "principal": "#0f4f52",
+    "secundario": "#f0dc9c",
+    "papel": "#edf1ee",
+    "tinta": "#12282b"
+  },
+  "fuentes": {
+    "titulos": "bodoni",
+    "textos": "literata"
+  },
+  "cabecera": {
+    "nombre": "Marea",
+    "autor": "[tu nombre]",
+    "edicion": "Diciembre de 2026",
+    "aspecto": {
+      "disposicion": "linea",
+      "tamano": 30,
+      "linea": 3
+    }
+  },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [
+        6,
+        6
+      ],
+      "espacio": "normal",
+      "centrado": true,
+      "contenido": [
+        [
+          {
+            "id": "e1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "El pueblo que aprendió a escuchar el mar"
+            },
+            "estilo": {
+              "tamano": 56
+            }
+          },
+          {
+            "id": "e2",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Tres generaciones de pescadores leen las olas de memoria. Ahora enseñan a hacerlo a una clase de Geografía."
+            },
+            "estilo": {
+              "tamano": 20
+            }
+          },
+          {
+            "id": "e3",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Texto de [nombre]. Ilustraciones de [nombre]."
+            },
+            "estilo": {
+              "tamano": 15
+            }
+          }
+        ],
+        [
+          {
+            "id": "e4",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/revista-mar.svg",
+              "alternativo": "Ilustración de un sol sobre las olas"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [
+        8,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e5",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Antes del amanecer"
+            },
+            "estilo": {
+              "tamano": 34
+            }
+          },
+          {
+            "id": "e6",
+            "tipo": "texto",
+            "datos": {
+              "texto": "La clase empieza en el puerto, con las linternas apagadas. Nadie habla durante diez minutos. Después, cada estudiante dice qué ha oído y la patrona explica qué significa.\n\nUna ola que rompe dos veces anuncia un banco de arena. Un silencio largo, que cambia el viento.",
+              "capital": true
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e7",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Patrona",
+              "contenido": [
+                {
+                  "texto": "La persona que gobierna una embarcación pequeña."
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "secundario"
+            }
+          },
+          {
+            "id": "e8",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "En este número",
+              "contenido": [
+                {
+                  "texto": "El puerto a oscuras\nLo que dice el faro\nTres ejercicios de escucha"
+                }
+              ],
+              "marco": false
+            },
+            "estilo": {
+              "tamano": 16.5,
+              "fondo": "principal"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [
+        12
+      ],
+      "fondo": "principal",
+      "espacio": "amplio",
+      "contenido": [
+        [
+          {
+            "id": "e9",
+            "tipo": "cita",
+            "datos": {
+              "texto": "El mar avisa siempre; lo difícil es callarse a tiempo",
+              "autor": "[Nombre], patrona"
+            },
+            "estilo": {
+              "tamano": 40,
+              "alineacion": "centro"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [
+        12
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e10",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Lo que dice el faro"
+            },
+            "estilo": {
+              "tamano": 34
+            }
+          },
+          {
+            "id": "e11",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/revista-faro.svg",
+              "alternativo": "Un faro ilumina el mar de noche",
+              "pie": "Cada faro tiene su propio ritmo.",
+              "ancho": 44,
+              "rodeada": "derecha"
+            }
+          },
+          {
+            "id": "e12",
+            "tipo": "texto",
+            "datos": {
+              "texto": "A mediodía, la clase sube al faro. Desde arriba el mar parece quieto, y ese es el primer error que comete quien llega de tierra adentro.\n\n«Desde aquí se ve el dibujo, pero no se oye nada», explica la patrona. Por eso el ejercicio consiste en mirar primero, apuntar lo que uno cree que va a pasar y bajar después a comprobarlo con los oídos.\n\nLa mitad de la clase se equivoca. La otra mitad también, aunque tarda más en darse cuenta. Al tercer intento empiezan a coincidir el cuaderno y la orilla."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "fondo": "secundario",
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e13",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "3",
+              "texto": "generaciones de la misma familia en el puerto"
+            },
+            "estilo": {
+              "tamano": 72
+            }
+          }
+        ],
+        [
+          {
+            "id": "e14",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "10",
+              "texto": "minutos de silencio antes de cada clase"
+            },
+            "estilo": {
+              "tamano": 72
+            }
+          }
+        ],
+        [
+          {
+            "id": "e15",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "12",
+              "texto": "puntos marcados en el mapa de sonidos"
+            },
+            "estilo": {
+              "tamano": 72
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s6",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e16",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/revista-barca.svg",
+              "alternativo": "Una barca de vela en calma",
+              "recorte": "4:3"
+            }
+          },
+          {
+            "id": "e17",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Cuaderno de campo"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e18",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Qué apuntar, cada cuánto y con qué lápiz para que no se borre con la humedad."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e19",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/revista-mapa.svg",
+              "alternativo": "Mapa de la costa con puntos marcados",
+              "recorte": "4:3"
+            }
+          },
+          {
+            "id": "e20",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Mapa de sonidos"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e21",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Doce puntos de la costa para sentarse a escuchar, del puerto al acantilado."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ],
+        [
+          {
+            "id": "e22",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/revista-mar.svg",
+              "alternativo": "Sol sobre las olas",
+              "recorte": "4:3"
+            }
+          },
+          {
+            "id": "e23",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "La próxima salida"
+            },
+            "estilo": {
+              "tamano": 24
+            }
+          },
+          {
+            "id": "e24",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Será en primavera. Las plazas se piden en la secretaría de la facultad."
+            },
+            "estilo": {
+              "tamano": 17.5
+            }
+          }
+        ]
+      ]
+    }
+  ]
+}

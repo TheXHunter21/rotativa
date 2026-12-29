@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { generarEsquema } from "../herramientas/esquema.js";
 import * as componentes from "../src/componentes.js";
 import { ESTILOS, TEMAS, TIPOS_BLOQUE } from "../src/formato.js";
@@ -43,6 +43,30 @@ test("cada componente es un tipo de bloque, y cada tipo de bloque un componente"
     [...nombres].sort(),
     "Los tipos de BLOQUES en src/formato.js no coinciden con las funciones de src/componentes.js"
   );
+});
+
+const ejemplos = readdirSync(url("demo/ejemplos")).filter((archivo) => archivo.endsWith(".json"));
+const leerJson = (ruta) => JSON.parse(leer(ruta));
+const bloquesDe = ({ bloques, secciones }) => bloques ?? secciones.flatMap(({ contenido }) => contenido.flat());
+
+test("cada tipo de bloque sale en alguna publicación de la demo", () => {
+  const publicaciones = ["demo/edicion.json", ...ejemplos.map((archivo) => `demo/ejemplos/${archivo}`)].map(leerJson);
+  const usados = new Set(publicaciones.flatMap(bloquesDe).map(({ tipo }) => tipo));
+  for (const tipo of TIPOS_BLOQUE) assert.ok(usados.has(tipo), `Añade un bloque ${tipo} a una publicación de demo/ejemplos`);
+});
+
+test("las publicaciones de ejemplo no tienen errores, sus imágenes existen y están en el selector", () => {
+  const selector = leer("demo/index.html");
+  for (const archivo of ejemplos) {
+    const edicion = leerJson(`demo/ejemplos/${archivo}`);
+    assert.deepEqual(rotativa.validar(edicion), [], archivo);
+    assert.doesNotMatch(rotativa.renderizar(edicion), /rt-aviso|undefined/, archivo);
+    assert.deepEqual(rotativa.avisos(edicion).filter(({ tipo }) => tipo !== "hueco"), [], archivo);
+    for (const { datos } of bloquesDe(edicion)) {
+      if (datos.imagen) assert.ok(existsSync(url(`demo/${datos.imagen}`)), `${archivo}: ${datos.imagen}`);
+    }
+    assert.ok(selector.includes(`value="ejemplos/${archivo.replace(".json", "")}"`), `Falta ${archivo} en demo/index.html`);
+  }
 });
 
 test("cada tipo de bloque tiene sitio en alguna zona de cada plantilla", () => {

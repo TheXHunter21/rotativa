@@ -19,7 +19,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 | `bloques` | lista de `{ id, tipo, zona, datos }` |
 
 - **Obligatorios:** `version`, `cabecera` y `bloques`. En los demás, el primer valor es el de por defecto.
-- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `palabra` o `filete`. En `datos` van las opciones del componente con ese nombre.
+- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `palabra`, `filete`, `texto`, `lista`, `tabla`, `grafica`, `formula`, `codigo`, `referencias` o `cifra`. En `datos` van las opciones del componente con ese nombre.
 - **`zona`:** `principal`, `izquierda`, `derecha` o `inferior`. En la distribución `dos`, la izquierda y la derecha se juntan en una columna; en `una`, pasan debajo de la principal. El dato no cambia, así que al volver a `tres` cada bloque recupera su sitio.
 - **`id`:** aparece en el HTML como `data-rt-bloque`, para saber qué bloque se ha pulsado.
 - **Aspecto automático:** si un `articulo` no indica `nivel`, `columnas` o `capital`, la plantilla los elige según su zona.
@@ -27,7 +27,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 
 ## La plantilla `secciones`
 
-Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para revistas, informes, debates o apuntes.
+Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para periódicos, revistas, informes, debates o apuntes. Hay seis publicaciones completas en [`demo/ejemplos`](../demo/ejemplos).
 
 ```json
 {
