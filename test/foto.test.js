@@ -22,8 +22,25 @@ test("foto sin imagen dibuja un hueco con la descripción", () => {
   assert.equal(foto({ imagen: "", alternativo: "Un puente", pie: "", credito: null }), hueco);
 });
 
-test("foto exige el texto alternativo", () => {
-  assert.throws(() => foto({ imagen: "a.jpg" }), { message: "foto: falta alternativo, que es obligatorio." });
+test("foto sin descripción se dibuja con alt vacío y, sin imagen, solo dice que está pendiente", () => {
+  const sinDescripcion = '<figure class="rt-foto"><img class="rt-foto__imagen" src="a.jpg" alt=""></figure>';
+  const pendiente =
+    '<figure class="rt-foto"><div class="rt-foto__hueco"><span class="rt-foto__aviso">Imagen pendiente</span></div></figure>';
+  for (const alternativo of [undefined, null, "", " "]) {
+    assert.equal(foto({ imagen: "a.jpg", alternativo }), sinDescripcion);
+    assert.equal(foto({ alternativo }), pendiente);
+  }
+  assert.throws(() => foto({ alternativo: ["A"] }), /foto: alternativo debe ser un texto/);
+});
+
+test("foto se coloca a un lado solo si tiene ancho y no va rodeada", () => {
+  const con = (datos) => foto({ alternativo: "A", ...datos });
+  assert.match(con({ ancho: 60, posicion: "izquierda" }), /^<figure class="rt-foto rt-foto--ancho rt-foto--pegada-izquierda" style="--rt-ancho:60%">/);
+  assert.match(con({ ancho: 60, posicion: "derecha" }), /rt-foto--pegada-derecha"/);
+  for (const posicion of ["centro", "", null, undefined]) assert.equal(con({ ancho: 60, posicion }), con({ ancho: 60 }));
+  assert.equal(con({ posicion: "derecha" }), con({}));
+  const rodeada = { ancho: 60, rodeada: "izquierda" };
+  assert.equal(con({ ...rodeada, posicion: "derecha" }), con(rodeada));
 });
 
 test("foto admite direcciones web, rutas e imágenes incrustadas", () => {
@@ -81,6 +98,7 @@ test("foto rechaza unas medidas que no valen", () => {
   const casos = [
     [{ ancho: 10 }, /ancho debe ser un número de 20 a 100/], [{ ancho: malo }, /ancho/], [{ recorte: "2:1" }, /recorte "2:1" no existe/],
     [{ recorte: malo }, /recorte/], [{ rodeada: malo }, /rodeada/], [{ rodeada: "centro" }, /Usa uno de estos: izquierda, derecha/],
+    [{ posicion: "justificado" }, /posicion "justificado" no existe\. Usa uno de estos: izquierda, centro, derecha/], [{ posicion: malo }, /posicion/],
     ...[[50], [50, 101], [malo, malo], [NaN, 0], "50 50", { 0: 1, 1: 2, length: 2 }].map((encuadre) => [{ encuadre }, /encuadre debe ser/]),
   ];
   for (const [medidas, mensaje] of casos) assert.throws(() => foto({ alternativo: "A", ...medidas }), mensaje);

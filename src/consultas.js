@@ -30,17 +30,41 @@ const CONTRASTE = 4.5;
 const CONTRASTE_GRANDE = 3;
 const LETRA_GRANDE = 24;
 
-/** Solo hay que mirar los colores elegidos: los automáticos ya se leen bien. */
-function avisoDeContraste({ color, tamano }, fondo, paleta) {
+/** El de las barras o la línea de una gráfica, que hay que distinguir para entenderla. */
+const CONTRASTE_DATOS = 3;
+
+/** Un filete es un adorno y puede ser suave: solo se avisa si casi no se ve. */
+const CONTRASTE_FILETE = 1.5;
+
+const conComa = (numero) => String(numero).replace(".", ",");
+
+/**
+ * Cómo es el contraste de un color si no llega al mínimo; si llega, null.
+ * Solo hay que mirar los colores elegidos: los automáticos ya se leen bien.
+ */
+function medirContraste(color, fondo, paleta, minimo) {
   const elegido = resolverColor(color, paleta);
   if (!elegido) return null;
-  const minimo = enLimites(tamano, { min: LETRA_GRANDE, max: Infinity }) ? CONTRASTE_GRANDE : CONTRASTE;
   const valor = contraste(elegido, fondo);
   // Se redondea hacia abajo: 4,49 no debe leerse como 4,5.
-  const escrito = (Math.floor(valor * 10) / 10).toFixed(1).replace(".", ",");
-  return valor < minimo
-    ? `El texto se lee mal sobre su fondo: tiene un contraste de ${escrito}:1 y necesita ${String(minimo).replace(".", ",")}:1.`
-    : null;
+  const escrito = conComa((Math.floor(valor * 10) / 10).toFixed(1));
+  return valor < minimo ? `un contraste de ${escrito}:1` : null;
+}
+
+function avisoDeTexto({ color, tamano }, fondo, paleta) {
+  const minimo = enLimites(tamano, { min: LETRA_GRANDE, max: Infinity }) ? CONTRASTE_GRANDE : CONTRASTE;
+  const medida = medirContraste(color, fondo, paleta, minimo);
+  return medida && `El texto se lee mal sobre su fondo: tiene ${medida} y necesita ${conComa(minimo)}:1.`;
+}
+
+function avisoDeFilete({ color }, fondo, paleta) {
+  const medida = medirContraste(color, fondo, paleta, CONTRASTE_FILETE);
+  return medida && `La línea casi no se ve sobre su fondo: tiene ${medida} y necesita ${conComa(CONTRASTE_FILETE)}:1.`;
+}
+
+function avisoDeDatos({ colorDatos }, fondo, paleta) {
+  const medida = medirContraste(colorDatos, fondo, paleta, CONTRASTE_DATOS);
+  return medida && `Las barras o la línea de la gráfica se ven mal sobre su fondo: tienen ${medida} y necesitan ${conComa(CONTRASTE_DATOS)}:1.`;
 }
 
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
@@ -101,7 +125,7 @@ export function avisos(edicion) {
     if (esSecciones && esObjeto(aspecto)) {
       // El color de la cabecera afecta también a sus datos, que son de letra pequeña.
       const fondo = resolverColor(aspecto.fondo, paleta) ?? paleta.papel;
-      avisar(nombre, "contraste", avisoDeContraste({ color: aspecto.color }, fondo, paleta));
+      avisar(nombre, "contraste", avisoDeTexto({ color: aspecto.color }, fondo, paleta));
     }
     if (esSecciones) {
       objetos(parte.logos).forEach((logo, i) =>
@@ -116,7 +140,9 @@ export function avisos(edicion) {
     const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
     if (fondo) {
       const propio = Object.hasOwn(estiloDe(bloque.tipo), "fondo") ? resolverColor(estilo.fondo, paleta) : null;
-      avisar(bloque.id, "contraste", avisoDeContraste(estilo, propio ?? fondo, paleta));
+      const avisoDeColor = bloque.tipo === "filete" ? avisoDeFilete : avisoDeTexto;
+      avisar(bloque.id, "contraste", avisoDeColor(estilo, propio ?? fondo, paleta));
+      if (bloque.tipo === "grafica") avisar(bloque.id, "contraste", avisoDeDatos(estilo, fondo, paleta));
     }
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));

@@ -108,11 +108,11 @@ En cada zona, los bloques salen en el orden de la lista. En `"inferior"` no se a
 
 | Campo | Valor | Longitud |
 |---|---|---|
-| `alternativo` * | qué se ve, o qué imagen convendría | 8 a 20 palabras |
+| `alternativo` | qué se ve, o qué imagen convendría. No es obligatorio, pero ponlo siempre: lo leen quienes no pueden ver la imagen | 8 a 20 palabras |
 | `imagen` | dirección que haya dado el usuario, o `""` | |
 | `pie` | texto | hasta 20 palabras |
 | `credito` | por ejemplo `"Foto: Ana Ruiz"` | |
-| `ancho`, `recorte`, `encuadre`, `rodeada` | tanto por ciento de la columna (`20` a `100`), proporción (`"16:9"`, `"4:3"`, `"1:1"`, `"3:4"`, `"21:9"`), punto importante (`[50, 20]`) y lado para que el texto la rodee (`"izquierda"`, `"derecha"`). No los pongas si el usuario no lo pide. No valen en la `foto` de un `articulo` | |
+| `ancho`, `recorte`, `encuadre`, `rodeada`, `posicion` | tanto por ciento de la columna (`20` a `100`), proporción (`"16:9"`, `"4:3"`, `"1:1"`, `"3:4"`, `"21:9"`), punto importante (`[50, 20]`), lado para que el texto la rodee (`"izquierda"`, `"derecha"`) y sitio en la columna si tiene `ancho` y no va rodeada (`"izquierda"`, `"centro"`, `"derecha"`). No los pongas si el usuario no lo pide. No valen en la `foto` de un `articulo` | |
 
 ### cita: frase destacada
 

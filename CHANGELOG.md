@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.0
+
+- `foto` admite `posicion`: a la izquierda, en el centro o a la derecha de la columna, si tiene `ancho` y no va `rodeada`.
+- El `estilo` de `grafica` admite `colorDatos`, un color solo para las barras o la línea. `avisos` señala si contrasta menos de 3:1 con su fondo.
+- `alternativo` es opcional en `foto`. Sin él, la imagen se dibuja con `alt=""`, en lugar de un error, y `avisos` lo sigue señalando.
+- `avisos` ya no dice que se lee mal el texto de un `filete`: solo avisa si la línea casi no se ve, con menos de 1,5:1.
+- Las ediciones de la 0.1 y la 0.2 siguen siendo válidas y se ven igual, salvo las fotos sin `alternativo`.
+
 ## 0.2.0
 
 - Plantilla `secciones`: secciones con columnas libres, colores, fuentes y estilo por bloque.

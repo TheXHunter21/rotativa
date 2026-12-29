@@ -31,7 +31,7 @@
   <h2>titular: niveles 1, 2 y 3</h2>
   <div id="titular"></div>
 
-  <h2>foto: con imagen, pendiente de imagen y recortada</h2>
+  <h2>foto: con imagen, pendiente de imagen, recortada, a la derecha y sin descripción</h2>
   <div id="foto" class="pareja"></div>
 
   <h2>cita: con autor y sin autor</h2>
@@ -147,6 +147,14 @@
       recorte: "1:1",
       encuadre: [65, 40],
     }),
+    foto({
+      imagen: "img/tierra.svg",
+      alternativo: "La Tierra sobre el horizonte lunar",
+      pie: "Al 60 % del ancho y a la derecha",
+      ancho: 60,
+      posicion: "derecha",
+    }),
+    foto({ imagen: "img/tierra.svg", pie: "Sin descripción: se dibuja, pero avisos lo señala" }),
   ]);
 
   mostrar("cita", [

@@ -346,10 +346,18 @@
   overflow-wrap: anywhere;
 }
 
-/* Con ancho o recorte. El margen lateral centra la foto en su columna. */
+/* Con ancho o recorte. El margen lateral coloca la foto en su columna: centrada, si no se elige otro sitio. */
 .rt-foto--ancho {
   width: var(--rt-ancho);
   margin-inline: auto;
+}
+
+.rt-foto--pegada-izquierda {
+  margin-inline: 0 auto;
+}
+
+.rt-foto--pegada-derecha {
+  margin-inline: auto 0;
 }
 
 .rt-foto--recorte > .rt-foto__imagen,
@@ -816,7 +824,7 @@
 }
 
 /* grafica
-   Cada dato lleva en --rt-parte su altura, de 0 a 1. */
+   Cada dato lleva en --rt-parte su altura, de 0 a 1. --rt-color-datos cambia solo las barras o la línea. */
 .rt-grafica {
   --rt-alto: calc(190 * var(--rt-paso, var(--rt-unidad)));
   color: var(--rt-tinta);
@@ -857,7 +865,7 @@
 }
 
 .rt-grafica__marca {
-  background: var(--rt-acento);
+  background: var(--rt-color-datos, var(--rt-acento));
   print-color-adjust: exact;
   -webkit-print-color-adjust: exact;
 }
@@ -941,7 +949,7 @@
   height: var(--rt-alto);
   overflow: visible;
   fill: none;
-  stroke: var(--rt-acento);
+  stroke: var(--rt-color-datos, var(--rt-acento));
   stroke-width: 4px;
   stroke-linejoin: round;
 }

@@ -42,6 +42,30 @@ test("la letra grande necesita menos contraste", () => {
   assert.deepEqual(con(undefined), ["b contraste"]);
 });
 
+test("un filete no tiene texto: solo avisa si la línea casi no se ve", () => {
+  const filete = (estilo) => avisos(edicion([bloque("filete", {}, estilo)]));
+  assert.deepEqual(filete({ color: "secundario" }), [
+    { id: "b", tipo: "contraste", mensaje: "La línea casi no se ve sobre su fondo: tiene un contraste de 1,2:1 y necesita 1,5:1." },
+  ]);
+  // Sobre blanco, #d2d2d2 da 1,51:1 y #d4d4d4, 1,48:1.
+  assert.deepEqual(filete({ color: "#d2d2d2" }), []);
+  assert.equal(filete({ color: "#d4d4d4", tamano: 24 }).length, 1);
+  assert.deepEqual(filete(undefined), []);
+});
+
+test("avisa del color de las barras o la línea de una gráfica, aparte del de sus textos", () => {
+  const datos = { datos: [{ nombre: "A", valor: 1 }] };
+  const con = (estilo, seccion) => avisos(edicion([bloque("grafica", datos, estilo)], seccion)).map(({ mensaje }) => mensaje);
+  const deDatos = "Las barras o la línea de la gráfica se ven mal sobre su fondo: tienen un contraste de 1,2:1 y necesitan 3:1.";
+  assert.deepEqual(con({ colorDatos: "secundario" }), [deDatos]);
+  assert.deepEqual(con({ colorDatos: "#888888" }), []);
+  assert.deepEqual(con({ colorDatos: "secundario" }, { fondo: "principal" }), []);
+  const [texto, barras] = con({ color: "secundario", colorDatos: "secundario" });
+  assert.match(texto, /^El texto se lee mal/);
+  assert.equal(barras, deDatos);
+  assert.deepEqual(tipos([breve({ colorDatos: "secundario" })]), []);
+});
+
 test("avisa de los colores de la cabecera y del pie", () => {
   const partes = { cabecera: { nombre: "N", aspecto: { color: "papel" } }, pie: { texto: "P", fondo: "tinta", color: "tinta" } };
   assert.deepEqual(tipos([breve()], {}, partes), ["cabecera contraste", "pie contraste"]);
@@ -51,7 +75,11 @@ test("avisa de las imágenes sin poner o sin descripción", () => {
   assert.deepEqual(avisos(edicion([bloque("foto", { alternativo: "Un faro" })])), [
     { id: "b", tipo: "imagen", mensaje: "La imagen está sin poner." },
   ]);
-  assert.deepEqual(tipos([bloque("foto", { imagen: "a.png", alternativo: " " })]), ["b imagen"]);
+  for (const datos of [{ imagen: "a.png" }, { imagen: "a.png", alternativo: " " }]) {
+    assert.deepEqual(avisos(edicion([bloque("foto", datos)])), [
+      { id: "b", tipo: "imagen", mensaje: "La imagen no tiene descripción: escribe en alternativo qué se ve." },
+    ]);
+  }
   assert.deepEqual(tipos([bloque("foto", { imagen: "a.png", alternativo: "Un faro" })]), []);
   assert.deepEqual(tipos([bloque("articulo", { titulo: "T", parrafos: ["P"], foto: {} })]), ["b imagen", "b imagen"]);
   assert.deepEqual(tipos([breve()], {}, { cabecera: { nombre: "N", logos: [{ imagen: "a.png" }] } }), ["cabecera imagen"]);

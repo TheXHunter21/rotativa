@@ -72,6 +72,8 @@ export function variablesBloque({ tipo, estilo }, paleta, fuentes) {
     { color: estilo.color, fondo: Object.hasOwn(estiloDe(tipo), "fondo") ? estilo.fondo : null },
     paleta
   );
+  const colorDatos = Object.hasOwn(estiloDe(tipo), "colorDatos") ? resolverColor(estilo.colorDatos, paleta) : null;
+  if (colorDatos) variables["color-datos"] = colorDatos;
   const fuente = buscarFuente(estilo.fuente);
   if (fuente) {
     Object.assign(variables, {

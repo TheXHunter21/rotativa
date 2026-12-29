@@ -34,6 +34,7 @@ export const FORMAS_LISTA = ["puntos", "numeros", "casillas"];
 export const FORMAS_GRAFICA = ["barras", "linea"];
 export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
 export const LADOS_FOTO = ["izquierda", "derecha"];
+export const POSICIONES_FOTO = ["izquierda", "centro", "derecha"];
 const MAX_COLUMNAS = 12;
 export const MAX_COLUMNAS_TABLA = 20;
 
@@ -260,7 +261,7 @@ export function titular(datos) {
 }
 
 /** Tamaño, recorte y posición de una foto: devuelve sus clases y su atributo style, vacíos si no hay nada. */
-function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
+function leerMedidasFoto({ ancho, recorte, encuadre, rodeada, posicion }) {
   const clases = [];
   const variables = {};
   if (!falta(ancho)) {
@@ -277,6 +278,9 @@ function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
     variables.encuadre = encuadre.map((n) => `${n}%`).join(" ");
   }
   if (!falta(rodeada)) clases.push(` rt-foto--${elegir("foto", "rodeada", rodeada, LADOS_FOTO)}`);
+  const lugar = elegir("foto", "posicion", posicion, POSICIONES_FOTO, "centro");
+  // Una foto rodeada ya tiene su lado, y sin ancho ocupa toda la columna.
+  if (lugar !== "centro" && !falta(ancho) && falta(rodeada)) clases.push(` rt-foto--pegada-${lugar}`);
   return [clases.join(""), escribirEstilo(variables)];
 }
 
@@ -284,7 +288,7 @@ function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
  * Imagen con su pie. Sin imagen dibuja un hueco con la descripción, para añadirla después.
  *
  * @param {object} datos
- * @param {string} datos.alternativo qué se ve en la imagen, para quien no puede verla
+ * @param {string} [datos.alternativo] qué se ve en la imagen, para quien no puede verla. Conviene ponerlo siempre
  * @param {string} [datos.imagen] dirección https, ruta relativa o imagen data:
  * @param {string} [datos.pie]
  * @param {string} [datos.credito] por ejemplo "Foto: Ana Ruiz"
@@ -293,11 +297,13 @@ function leerMedidasFoto({ ancho, recorte, encuadre, rodeada }) {
  * @param {number[]} [datos.encuadre=[50, 50]] punto [x, y], de 0 a 100, que no debe perderse al recortar
  * @param {"izquierda"|"derecha"} [datos.rodeada] lado en el que se coloca para que el texto que sigue
  *   la rodee; en móvil va sola
+ * @param {"izquierda"|"centro"|"derecha"} [datos.posicion="centro"] sitio en la columna cuando tiene un ancho
+ *   menor que ella y no va rodeada
  * @returns {string} HTML
  */
 export function foto(datos) {
   exigirObjeto("foto", datos);
-  const alternativo = exigirTexto("foto", "alternativo", datos.alternativo);
+  const alternativo = leerTexto("foto", "alternativo", datos.alternativo);
   const imagen = leerImagen("foto", "imagen", datos.imagen);
   const pie = leerTexto("foto", "pie", datos.pie);
   const credito = leerTexto("foto", "credito", datos.credito);
@@ -306,7 +312,7 @@ export function foto(datos) {
   const dibujo = imagen
     ? `<img class="rt-foto__imagen" src="${imagen}" alt="${alternativo}">`
     : '<div class="rt-foto__hueco"><span class="rt-foto__aviso">Imagen pendiente</span>' +
-      `<span>${alternativo}</span></div>`;
+      `${alternativo && `<span>${alternativo}</span>`}</div>`;
 
   const leyenda = pie && credito ? `${terminar(pie)} ${credito}` : pie || credito;
 

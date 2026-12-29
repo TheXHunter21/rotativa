@@ -48,17 +48,17 @@ Con `plantilla: "clasica"` sale una portada de periódico: en [`demo/pagina.html
 **En una página web,** desde un CDN:
 
 ```html
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/temas/clasico.css">
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/rotativa.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.3.0/src/temas/clasico.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.3.0/src/rotativa.css">
 <script type="module">
-  import { montar, renderizar } from "https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.2.0/src/rotativa.js";
+  import { montar, renderizar } from "https://cdn.jsdelivr.net/gh/TheXHunter21/rotativa@v0.3.0/src/rotativa.js";
 </script>
 ```
 
 **En un proyecto con Node:**
 
 ```bash
-npm install github:TheXHunter21/rotativa#v0.2.0
+npm install github:TheXHunter21/rotativa#v0.3.0
 ```
 
 ```js

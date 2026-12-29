@@ -140,3 +140,16 @@ test("un bloque de letra grande dice cuántas letras tiene su palabra más larga
   assert.match(html, /data-rt-bloque="a" style="--rt-letras:7"/);
   assert.match(html, /data-rt-bloque="b">/);
 });
+
+test("colorDatos solo cambia las barras o la línea, y solo en una gráfica", () => {
+  const estiloDe = (tipo, estilo) => {
+    const datos = tipo === "grafica" ? { datos: [{ nombre: "A", valor: 1 }] } : { titulo: "T", texto: "T" };
+    const html = renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo, datos, estilo }]] })]));
+    return html.match(/data-rt-bloque="a"(?: style="([^"]*)")?/)[1] ?? "";
+  };
+  assert.equal(estiloDe("grafica", { colorDatos: "#c2410c" }), "--rt-color-datos:#c2410c");
+  assert.match(estiloDe("grafica", { color: "#8a3b12", colorDatos: "#c2410c" }), /--rt-acento:#8a3b12;--rt-color-datos:#c2410c$/);
+  assert.match(estiloDe("grafica", { colorDatos: "principal" }), /^--rt-color-datos:#[0-9a-f]{6}$/);
+  for (const colorDatos of ["", null, "red"]) assert.equal(estiloDe("grafica", { colorDatos }), "");
+  assert.equal(estiloDe("breve", { colorDatos: "#c2410c" }), "");
+});

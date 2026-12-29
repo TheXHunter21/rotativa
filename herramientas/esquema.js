@@ -152,8 +152,9 @@ function reglaBloque({ zonas }) {
 }
 
 function reglaBloqueDeSeccion() {
-  const estilo = (tipo) => ({ properties: { estilo: oVacio(reglaObjeto(estiloDe(tipo))) } });
-  const conFondo = TIPOS_BLOQUE.filter((tipo) => Object.hasOwn(estiloDe(tipo), "fondo"));
+  // Hay una regla de estilo por cada grupo de tipos que admite los mismos campos.
+  const camposDe = (tipo) => Object.keys(estiloDe(tipo)).join();
+  const grupos = [...new Set(TIPOS_BLOQUE.map(camposDe))].map((campos) => TIPOS_BLOQUE.filter((tipo) => camposDe(tipo) === campos));
   return {
     type: "object",
     required: ["id", "tipo"],
@@ -161,11 +162,10 @@ function reglaBloqueDeSeccion() {
     properties: { id: ID, tipo: { enum: TIPOS_BLOQUE }, datos: true, estilo: true },
     allOf: [
       ...segunTipo,
-      {
-        if: { required: ["tipo"], properties: { tipo: { enum: conFondo } } },
-        then: estilo(conFondo[0]),
-        else: estilo(TIPOS_BLOQUE.find((tipo) => !conFondo.includes(tipo))),
-      },
+      ...grupos.map((tipos) => ({
+        if: { required: ["tipo"], properties: { tipo: { enum: tipos } } },
+        then: { properties: { estilo: oVacio(reglaObjeto(estiloDe(tipos[0]))) } },
+      })),
     ],
   };
 }

@@ -106,6 +106,7 @@ No existen aquí `bloques`, `zona`, `distribucion`, `estilo` general ni `titulos
 | `alineacion` | `"izquierda"`, `"centro"`, `"derecha"` o `"justificado"` |
 | `color` | un color. No lo pongas: el programa elige uno que se lee bien sobre el fondo |
 | `fondo` | un color. Solo en `recuadro` y `codigo` |
+| `colorDatos` | un color para las barras o la línea. Solo en `grafica`; sus textos no cambian. Debe distinguirse bien del fondo |
 | `fuente` | una fuente de la lista. Casi nunca hace falta |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -226,7 +227,7 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 
 | Campo | Valor | Longitud |
 |---|---|---|
-| `alternativo` * | qué se ve, o qué imagen convendría | 8 a 20 palabras |
+| `alternativo` | qué se ve, o qué imagen convendría. No es obligatorio, pero ponlo siempre: lo leen quienes no pueden ver la imagen | 8 a 20 palabras |
 | `imagen` | dirección que haya dado el usuario, o `""` | |
 | `pie` | texto | hasta 20 palabras |
 | `credito` | por ejemplo `"Foto: Ana Ruiz"` | |
@@ -234,6 +235,7 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 | `recorte` | `"16:9"`, `"4:3"`, `"1:1"`, `"3:4"` o `"21:9"`. Úsalo para que varias fotos seguidas midan lo mismo | |
 | `encuadre` | el punto que no debe perderse al recortar, de `0` a `100`: `[50, 20]` | |
 | `rodeada` | `"izquierda"` o `"derecha"`: el `texto` que sigue en la columna la rodea. Ponle un `ancho` de `40` a `50` | |
+| `posicion` | `"izquierda"`, `"centro"` (por defecto) o `"derecha"`: sitio en la columna de una foto con `ancho` y sin `rodeada` | |
 
 ### breve: noticia de un solo párrafo
 
@@ -263,7 +265,7 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 |---|---|
 | `parrafos` * | lista de textos, de 2 a 6 párrafos de 40 a 70 palabras. No admite marcas |
 | `titulo`, `subtitulos` | texto y lista de textos |
-| `foto` | objeto con `imagen`, `alternativo` *, `pie` y `credito` |
+| `foto` | objeto con `imagen`, `alternativo`, `pie` y `credito` |
 | `cita` | objeto con los campos de `cita` y, si quieres, `despuesDe`: número del párrafo tras el que va |
 | `firma`, `fuentes` | un nombre y una lista de nombres, sin la palabra «Fuentes» |
 | `nivel`, `columnas`, `capital` | tamaño del titular (`1`, `2`, `3`), columnas del texto (`1`, `2`, `3`) y primera letra grande (`true`, `false`) |
