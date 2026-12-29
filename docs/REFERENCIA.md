@@ -85,6 +85,7 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
 | `fondo` | un color. Solo en `recuadro` y `codigo` |
+| `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -168,13 +169,14 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `titular` | `titulo` * | texto | |
 | | `subtitulos` | lista de textos | |
 | | `nivel` | `1` (grande y centrado), `2` o `3`. Generan `h2`, `h3` y `h4` | `1` |
-| `foto` | `alternativo` * | descripción de la imagen | |
+| `foto` | `alternativo` | descripción de la imagen, para quien no puede verla. Sin ella, la imagen lleva `alt=""` y `avisos` lo señala | |
 | | `imagen` | dirección `https:` o `http:`, ruta relativa o imagen `data:` que no sea SVG. Sin ella se dibuja un hueco | |
 | | `pie`, `credito` | textos | |
 | | `ancho` | de 20 a 100, en tanto por ciento | `100` |
 | | `recorte` | `16:9`, `4:3`, `1:1`, `3:4` o `21:9` | sin recortar |
 | | `encuadre` | `[x, y]`, de 0 a 100: el punto que no debe perderse al recortar | `[50, 50]` |
 | | `rodeada` | `izquierda` o `derecha`: lado en el que se coloca para que la rodee el texto que sigue. En móvil va sola. Sin `ancho`, ocupa la mitad | |
+| | `posicion` | `izquierda`, `centro` o `derecha`: sitio en la columna de una foto con `ancho`. No actúa si va `rodeada` | `centro` |
 | `cita` | `texto` * | texto | |
 | | `autor` | texto | |
 | `breve` | `titulo` *, `texto` * | textos | |
@@ -290,7 +292,7 @@ Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1 |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
 | `vacia` | una sección sin bloques |

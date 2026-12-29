@@ -2493,12 +2493,16 @@
             }
           },
           "then": {
-            "required": [
-              "datos"
-            ],
             "properties": {
               "datos": {
-                "$ref": "#/$defs/foto"
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/foto"
+                  }
+                ]
               }
             }
           }
@@ -2921,12 +2925,16 @@
             }
           },
           "then": {
-            "required": [
-              "datos"
-            ],
             "properties": {
               "datos": {
-                "$ref": "#/$defs/foto"
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "$ref": "#/$defs/foto"
+                  }
+                ]
               }
             }
           }
@@ -3229,6 +3237,109 @@
             "properties": {
               "tipo": {
                 "enum": [
+                  "articulo",
+                  "titular",
+                  "foto",
+                  "cita",
+                  "breve",
+                  "palabra",
+                  "filete",
+                  "texto",
+                  "lista",
+                  "tabla",
+                  "formula",
+                  "referencias",
+                  "cifra"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
                   "recuadro",
                   "codigo"
                 ]
@@ -3314,8 +3425,22 @@
                 ]
               }
             }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "grafica"
+                ]
+              }
+            }
           },
-          "else": {
+          "then": {
             "properties": {
               "estilo": {
                 "anyOf": [
@@ -3358,6 +3483,10 @@
                       },
                       "color": {
                         "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "colorDatos": {
+                        "description": "Solo para las barras o la línea, no para los textos",
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
@@ -3619,9 +3748,6 @@
             },
             {
               "type": "object",
-              "required": [
-                "alternativo"
-              ],
               "additionalProperties": false,
               "properties": {
                 "imagen": {
@@ -3629,8 +3755,8 @@
                   "$ref": "#/$defs/imagen"
                 },
                 "alternativo": {
-                  "description": "Qué se ve en la imagen",
-                  "$ref": "#/$defs/textoObligatorio"
+                  "description": "Qué se ve en la imagen. Conviene ponerlo siempre",
+                  "$ref": "#/$defs/textoOpcional"
                 },
                 "pie": {
                   "$ref": "#/$defs/textoOpcional"
@@ -3753,9 +3879,6 @@
     },
     "foto": {
       "type": "object",
-      "required": [
-        "alternativo"
-      ],
       "additionalProperties": false,
       "properties": {
         "imagen": {
@@ -3763,8 +3886,8 @@
           "$ref": "#/$defs/imagen"
         },
         "alternativo": {
-          "description": "Qué se ve en la imagen",
-          "$ref": "#/$defs/textoObligatorio"
+          "description": "Qué se ve en la imagen. Conviene ponerlo siempre",
+          "$ref": "#/$defs/textoOpcional"
         },
         "pie": {
           "$ref": "#/$defs/textoOpcional"
@@ -3819,6 +3942,16 @@
           "description": "Lado en el que se coloca para que el texto que sigue la rodee",
           "enum": [
             "izquierda",
+            "derecha",
+            "",
+            null
+          ]
+        },
+        "posicion": {
+          "description": "Sitio en la columna, centro si falta. Necesita ancho y no actúa si va rodeada",
+          "enum": [
+            "izquierda",
+            "centro",
             "derecha",
             "",
             null

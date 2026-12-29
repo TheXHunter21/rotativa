@@ -22,6 +22,7 @@ import {
   LADOS_FOTO,
   MAX_COLUMNAS_TABLA,
   NIVELES,
+  POSICIONES_FOTO,
   RECORTES,
   TAMANOS,
   TIPOS_FILETE,
@@ -60,7 +61,7 @@ const SEGUN_ZONA = "Si falta, lo decide la plantilla según la zona";
 
 const FOTO = {
   imagen: con("Vacía si aún no hay imagen", imagen),
-  alternativo: con("Qué se ve en la imagen", obligatorio(texto)),
+  alternativo: con("Qué se ve en la imagen. Conviene ponerlo siempre", texto),
   pie: texto,
   credito: texto,
 };
@@ -94,13 +95,14 @@ export const BLOQUES = {
     fuentes: con("Solo los nombres, sin la palabra Fuentes", textos),
   },
   titular: { titulo: obligatorio(texto), subtitulos: textos, nivel: opcion(NIVELES) },
-  // Estos cuatro son solo del bloque: la foto de un artículo ocupa siempre su ancho.
+  // Estos cinco son solo del bloque: la foto de un artículo ocupa siempre su ancho.
   foto: {
     ...FOTO,
     ancho: con("Tanto por ciento de la columna", numero(ANCHOS_FOTO)),
     recorte: con("Proporción a la que se recorta", opcion(RECORTES)),
     encuadre: con("Punto [x, y] que no debe perderse al recortar", { clase: "punto", limites: ENCUADRE }),
     rodeada: con("Lado en el que se coloca para que el texto que sigue la rodee", opcion(LADOS_FOTO)),
+    posicion: con("Sitio en la columna, centro si falta. Necesita ancho y no actúa si va rodeada", opcion(POSICIONES_FOTO)),
   },
   cita: CITA,
   breve: {
@@ -201,11 +203,13 @@ const ALINEACION = opcion(Object.keys(ALINEACIONES));
 
 /** Campos de estilo de un bloque de la plantilla secciones. Con un tipo desconocido, los devuelve todos. */
 export function estiloDe(tipo) {
+  const desconocido = !TIPOS_BLOQUE.includes(tipo);
   return {
     fuente: FUENTE,
     tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
     color: con("Si falta, se elige uno que se lea bien", color),
-    ...(CON_FONDO.includes(tipo) || !TIPOS_BLOQUE.includes(tipo) ? { fondo: color } : {}),
+    ...(CON_FONDO.includes(tipo) || desconocido ? { fondo: color } : {}),
+    ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
     alineacion: ALINEACION,
     negrita: booleano,
     cursiva: booleano,

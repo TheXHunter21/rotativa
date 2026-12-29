@@ -1,5 +1,5 @@
-// Una edición de la 0.1 debe seguir siendo válida y producir exactamente el mismo HTML.
-// Los archivos de test/fijos se generaron con la 0.1.0. No se actualizan: si esta prueba falla, el cambio rompe
+// Una edición de la 0.1 o de la 0.2 debe seguir siendo válida y producir exactamente el mismo HTML.
+// Los archivos de test/fijos se generaron con la 0.1.0 y la 0.2.0, según su nombre. No se actualizan: si esta prueba falla, el cambio rompe
 // ediciones ya guardadas.
 
 import { test } from "node:test";
@@ -17,3 +17,9 @@ for (const distribucion of ["tres", "dos", "una"]) {
     assert.equal(`${renderizar(actual)}\n`, leer(`edicion-0.1-${distribucion}.html`));
   });
 }
+
+test("la edición de la 0.2 produce el mismo HTML", () => {
+  const anterior = JSON.parse(leer("edicion-0.2.json"));
+  assert.deepEqual(validar(anterior), []);
+  assert.equal(`${renderizar(anterior)}\n`, leer("edicion-0.2.html"));
+});

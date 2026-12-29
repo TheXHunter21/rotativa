@@ -388,7 +388,8 @@
               "nota": "Tanto por ciento que tarda de más, según el ángulo inicial."
             },
             "estilo": {
-              "tamano": 23
+              "tamano": 23,
+              "colorDatos": "#c2410c"
             }
           }
         ]

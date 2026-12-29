@@ -63,7 +63,7 @@ test("articulo avisa si falta algo obligatorio o está mal escrito", () => {
   assert.throws(() => articulo({ parrafos, columnas: 4 }), /columnas 4 no existe. Usa uno de estos: 1, 2, 3/);
   assert.throws(() => articulo({ parrafos, capital: "true" }), /capital debe ser true o false/);
   assert.throws(() => articulo({ parrafos, cita: { texto: "C", despuesDe: 0 } }), /cita\.despuesDe debe ser un número entero/);
-  assert.throws(() => articulo({ parrafos, foto: { pie: "Sin descripción" } }), /foto: falta alternativo/);
+  assert.throws(() => articulo({ parrafos, foto: { alternativo: ["A"] } }), /foto: alternativo debe ser un texto/);
   assert.throws(() => articulo({ parrafos, cita: "texto" }), /cita: los datos deben ir en un objeto/);
 });
 

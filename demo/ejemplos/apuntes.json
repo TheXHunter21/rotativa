@@ -59,7 +59,9 @@
             "tipo": "foto",
             "datos": {
               "imagen": "img/apuntes-tangente.svg",
-              "alternativo": "Curva con su recta tangente en un punto"
+              "alternativo": "Curva con su recta tangente en un punto",
+              "ancho": 85,
+              "posicion": "derecha"
             }
           }
         ]

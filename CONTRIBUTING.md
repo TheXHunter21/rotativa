@@ -105,7 +105,7 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 
 - `npm run esquema` actualiza el esquema y `npm test` pasa entero. Las pruebas avisan si falta algún paso.
 - La demo se ve bien a 1280, 900 y 390 px: todas las publicaciones, la portada clásica en sus tres distribuciones y los componentes sueltos. Las publicaciones, también en PDF.
-- El HTML de las ediciones de la 0.1 no cambia: `test/compatibilidad.test.js` lo comprueba con los archivos de `test/fijos`, que no se actualizan.
+- El HTML de las ediciones de la 0.1 y la 0.2 no cambia: `test/compatibilidad.test.js` lo comprueba con los archivos de `test/fijos`, que no se actualizan.
 - En la portada clásica, el orden de lectura en móvil es noticia principal, derecha, izquierda e inferior.
 - El cambio está anotado en `CHANGELOG.md`.
 
