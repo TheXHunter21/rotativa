@@ -175,7 +175,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `ancho` | de 20 a 100, en tanto por ciento | `100` |
 | | `recorte` | `16:9`, `4:3`, `1:1`, `3:4` o `21:9` | sin recortar |
 | | `encuadre` | `[x, y]`, de 0 a 100: el punto que no debe perderse al recortar | `[50, 50]` |
-| | `rodeada` | `izquierda` o `derecha`: lado en el que se coloca para que la rodee el texto que sigue. En móvil va sola. Sin `ancho`, ocupa la mitad | |
+| | `rodeada` | `izquierda` o `derecha`: lado en el que se coloca para que la rodee el texto que sigue. Sin `ancho`, ocupa la mitad. En móvil no hay sitio para el texto: va sola y ocupa toda la columna, aunque tenga `ancho` | |
 | | `posicion` | `izquierda`, `centro` o `derecha`: sitio en la columna de una foto con `ancho`. No actúa si va `rodeada` | `centro` |
 | `cita` | `texto` * | texto | |
 | | `autor` | texto | |

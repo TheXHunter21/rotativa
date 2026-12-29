@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { foto } from "../src/rotativa.js";
 
 test("foto dibuja la imagen con su texto alternativo, pie y crédito", () => {
@@ -102,4 +103,14 @@ test("foto rechaza unas medidas que no valen", () => {
     ...[[50], [50, 101], [malo, malo], [NaN, 0], "50 50", { 0: 1, 1: 2, length: 2 }].map((encuadre) => [{ encuadre }, /encuadre debe ser/]),
   ];
   for (const [medidas, mensaje] of casos) assert.throws(() => foto({ alternativo: "A", ...medidas }), mensaje);
+});
+
+test("una foto rodeada ocupa toda la columna en móvil y su ancho en escritorio y al imprimir", () => {
+  const css = readFileSync(new URL("../src/rotativa.css", import.meta.url), "utf8");
+  const selector = "\\.rt-foto--izquierda,\\s+\\.rt-foto--derecha \\{[^}]*";
+  const enMovil = css.search(new RegExp(`^${selector}\\bwidth: auto;`, "m"));
+  const conSitio = css.search(new RegExp(`@media print, \\(min-width: 901px\\) \\{\\s+${selector}\\bwidth: var\\(--rt-ancho, 50%\\);`));
+  // Las tres reglas pesan lo mismo, así que manda la última que se aplique.
+  const conAncho = css.indexOf(".rt-foto--ancho {");
+  assert.ok(conAncho !== -1 && conAncho < enMovil && enMovil < conSitio);
 });

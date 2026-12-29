@@ -296,7 +296,7 @@ function leerMedidasFoto({ ancho, recorte, encuadre, rodeada, posicion }) {
  * @param {"16:9"|"4:3"|"1:1"|"3:4"|"21:9"} [datos.recorte] proporción a la que se recorta
  * @param {number[]} [datos.encuadre=[50, 50]] punto [x, y], de 0 a 100, que no debe perderse al recortar
  * @param {"izquierda"|"derecha"} [datos.rodeada] lado en el que se coloca para que el texto que sigue
- *   la rodee; en móvil va sola
+ *   la rodee; en móvil va sola y ocupa toda la columna, aunque tenga ancho
  * @param {"izquierda"|"centro"|"derecha"} [datos.posicion="centro"] sitio en la columna cuando tiene un ancho
  *   menor que ella y no va rodeada
  * @returns {string} HTML

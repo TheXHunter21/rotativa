@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.3.1
+
+- En móvil, una foto `rodeada` ocupa toda la columna aunque tenga `ancho`. Antes lo conservaba y quedaba diminuta, con el pie partido en varias líneas. En escritorio y al imprimir no cambia.
+
 ## 0.3.0
 
 - `foto` admite `posicion`: a la izquierda, en el centro o a la derecha de la columna, si tiene `ancho` y no va `rodeada`.
