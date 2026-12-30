@@ -90,6 +90,11 @@ export function bandaSobre(fondo, paleta) {
   return [principal, secundario, tinta].find((color) => contraste(color, fondo) >= SE_DISTINGUE) ?? textoSobre(fondo, paleta);
 }
 
+/** Color para una caja que se tiene que notar: el secundario o, si se confunde con lo de detrás, otro de la edición. */
+export function cajaSobre(fondo, { secundario, principal, papel, tinta }) {
+  return [secundario, principal, papel, tinta].find((color) => contraste(color, fondo) >= SE_NOTA) ?? mezclar(fondo, tinta, 0.1);
+}
+
 /** Color para destacar sobre un fondo: el principal si se lee bien; si no, el del texto. */
 export function destacadoSobre(fondo, paleta) {
   return seLee(paleta.principal, fondo) ? paleta.principal : textoSobre(fondo, paleta);
@@ -101,9 +106,44 @@ const SIGNOS = { bien: "#0b6b55", mal: "#b42318", estrella: "#b86e00" };
 /** Lo que tiene que contrastar cada uno. Una estrella es solo un adorno. */
 const CONTRASTE_SIGNOS = { bien: CONTRASTE_MINIMO, mal: CONTRASTE_MINIMO, estrella: 3 };
 
-/** Color de un signo, más cercano al del texto si hace falta para que se distinga sobre un fondo. */
-export function signoSobre(signo, fondo, paleta) {
+/** Acerca un color al del texto lo justo para que se distinga sobre un fondo. */
+function acercar(color, fondo, paleta, minimo) {
   const texto = textoSobre(fondo, paleta);
-  const tonos = [0, 0.15, 0.3, 0.45, 0.6, 0.75].map((parte) => mezclar(SIGNOS[signo], texto, parte));
-  return tonos.find((color) => contraste(color, fondo) >= CONTRASTE_SIGNOS[signo]) ?? texto;
+  const tonos = [0, 0.15, 0.3, 0.45, 0.6, 0.75].map((parte) => mezclar(color, texto, parte));
+  return tonos.find((tono) => contraste(tono, fondo) >= minimo) ?? texto;
+}
+
+/** Color de un signo, más cercano al del texto si hace falta para que se distinga sobre un fondo. */
+export const signoSobre = (signo, fondo, paleta) => acercar(SIGNOS[signo], fondo, paleta, CONTRASTE_SIGNOS[signo]);
+
+/** Fondo e icono de los destacados que tienen su propio color. Son los mismos que en el tema. */
+export const DESTACADOS = {
+  bombilla: { fondo: "#fff3cf", icono: "#8a5a00" },
+  aviso: { fondo: "#fde7e3", icono: "#b42318" },
+  informacion: { fondo: "#e8edfc", icono: "#1746c7" },
+  chincheta: { fondo: "#e2f3ee", icono: "#0b6b55" },
+};
+
+/** Lo que tiene que contrastar un dibujo para que se reconozca. */
+export const CONTRASTE_DIBUJO = 3;
+
+/** Color del icono de un destacado: el suyo, si lo tiene, o el que destaca sobre ese fondo. */
+export function iconoSobre(icono, fondo, paleta) {
+  const propio = Object.hasOwn(DESTACADOS, icono) ? DESTACADOS[icono].icono : null;
+  return propio ? acercar(propio, fondo, paleta, CONTRASTE_DIBUJO) : destacadoSobre(fondo, paleta);
+}
+
+/** Color para un borde: el preferido, u otro de la edición, que se vea sobre lo que hay dentro y sobre lo que hay fuera. */
+export function bordeSobre(dentro, fuera, preferido, paleta) {
+  const seVe = (color) => [dentro, fuera].every((fondo) => contraste(color, fondo) >= CONTRASTE_DIBUJO);
+  return [preferido, paleta.tinta, paleta.principal].find(seVe) ?? textoSobre(dentro, paleta);
+}
+
+/** Fondos suaves para las filas de una tabla: el de una de cada dos y el de la que se señala, que se nota más. */
+export function filasSobre(fondo, texto, { principal, papel, tinta }) {
+  const tono = (partes, minimo) =>
+    [principal, texto, papel, tinta]
+      .flatMap((color) => partes.map((parte) => mezclar(fondo, color, parte)))
+      .find((color) => contraste(color, fondo) >= minimo && seLee(texto, color)) ?? mezclar(fondo, texto, partes[0] / 2);
+  return { alterna: tono([0.08, 0.12, 0.18, 0.25], 1.12), resaltada: tono([0.24, 0.3, 0.4, 0.5], 1.3) };
 }

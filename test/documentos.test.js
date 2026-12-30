@@ -41,7 +41,7 @@ test("la guía de secciones explica todos los bloques, campos y opciones", () =>
   const nombres = [
     ...["colores", "fuentes", "cabecera", "secciones", "pie", "titulos", "textos"],
     ...COLORES,
-    ...[ENCABEZADO, ENCABEZADO.aspecto.campos, PIE, SECCION, estiloDe("recuadro"), estiloDe("grafica"), ...Object.values(BLOQUES)].flatMap(Object.keys),
+    ...[ENCABEZADO, ENCABEZADO.aspecto.campos, PIE, SECCION, ...Object.keys(BLOQUES).map(estiloDe), ...Object.values(BLOQUES)].flatMap(Object.keys),
   ];
   const valores = [FUENTES, ALINEACIONES, IDIOMAS, PIEZAS].flatMap(Object.keys).concat(DISPOSICIONES, ESPACIOS);
   for (const tipo of Object.keys(BLOQUES)) assert.ok(guiaSecciones.includes(`### ${tipo}: `), `Falta "### ${tipo}: …"`);

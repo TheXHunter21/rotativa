@@ -1,6 +1,21 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bandaSobre, contraste, destacadoSobre, esColor, leerPaleta, marcadorSobre, resolverColor, signoSobre, textoSobre } from "../src/colores.js";
+import {
+  bandaSobre,
+  bordeSobre,
+  cajaSobre,
+  contraste,
+  DESTACADOS,
+  destacadoSobre,
+  esColor,
+  filasSobre,
+  iconoSobre,
+  leerPaleta,
+  marcadorSobre,
+  resolverColor,
+  signoSobre,
+  textoSobre,
+} from "../src/colores.js";
 
 const paleta = leerPaleta({ principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" });
 
@@ -85,5 +100,26 @@ test("los signos de una lista se distinguen sobre cualquier fondo, y conservan s
     assert.ok(contraste(signoSobre("bien", fondo, paleta), fondo) >= 4.5, fondo);
     assert.ok(contraste(signoSobre("mal", fondo, paleta), fondo) >= 4.5, fondo);
     assert.ok(contraste(signoSobre("estrella", fondo, paleta), fondo) >= 3, fondo);
+  }
+});
+
+test("los iconos de un destacado, los bordes, las cajas y las filas se distinguen sobre cualquier fondo", () => {
+  assert.equal(iconoSobre("aviso", DESTACADOS.aviso.fondo, paleta), DESTACADOS.aviso.icono);
+  assert.equal(cajaSobre("#ffffff", paleta), "#ffe9a8");
+  assert.equal(cajaSobre("#ffe9a8", paleta), "#1746c7");
+  assert.equal(bordeSobre("#ffffff", "#ffffff", "#1746c7", paleta), "#1746c7");
+  for (const r of ["00", "44", "88", "cc", "ff"]) for (const g of ["00", "44", "88", "cc", "ff"]) for (const b of ["00", "88", "ff"]) {
+    const fondo = `#${r}${g}${b}`;
+    for (const icono of [...Object.keys(DESTACADOS), "atomo", "__proto__"]) {
+      assert.ok(contraste(iconoSobre(icono, fondo, paleta), fondo) >= 3, `${icono} sobre ${fondo}`);
+    }
+    assert.ok(contraste(cajaSobre(fondo, paleta), fondo) >= 1.15, `caja sobre ${fondo}`);
+    assert.ok(contraste(bordeSobre(fondo, "#ffffff", "#1746c7", paleta), fondo) >= 3, `borde sobre ${fondo}`);
+    const texto = textoSobre(fondo, paleta);
+    const { alterna, resaltada } = filasSobre(fondo, texto, paleta);
+    for (const [fila, minimo] of [[alterna, 1.1], [resaltada, 1.25]]) {
+      assert.ok(contraste(fila, fondo) >= minimo, `fila ${fila} sobre ${fondo}`);
+      assert.ok(contraste(texto, fila) >= 4.5, `${texto} sobre la fila ${fila}, con ${fondo} detrás`);
+    }
   }
 });

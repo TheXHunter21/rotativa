@@ -1,3 +1,4 @@
+import { DESTACADOS } from "../src/colores.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -50,7 +51,9 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
     "letras", "total", "valores", "minimo", "parte", "hoja",
     "antes", "despues", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
     "interlineado", "largo", "relleno-banda",
-    "cifras", "color-variacion"];
+    "cifras", "color-variacion",
+    "color-borde", "grosor-borde", "color-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",
+    "fila-alterna", "fila-resaltada"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);
   for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);
@@ -72,4 +75,15 @@ test("papel.css da a toda la hoja los mismos valores que la hoja de la plantilla
   };
   assert.equal(reglas(leer("../src/papel.css"), "@page {"), reglas(estructura, "@page rt-secciones {"));
   assert.ok(!/@page\s*\{/.test(estructura), "rotativa.css no debe cambiar los márgenes de la página que la usa");
+});
+
+test("los destacados con color propio son los mismos en el tema y en la plantilla secciones, y se leen", () => {
+  const nombres = { bombilla: "idea", aviso: "aviso", informacion: "informacion", chincheta: "recordatorio" };
+  assert.deepEqual(Object.keys(nombres), Object.keys(DESTACADOS));
+  for (const [icono, nombre] of Object.entries(nombres)) {
+    assert.deepEqual([valores(`--rt-${nombre}`), valores(`--rt-${nombre}-icono`)], [[DESTACADOS[icono].fondo], [DESTACADOS[icono].icono]]);
+    for (const color of [...valores("--rt-tinta"), DESTACADOS[icono].icono]) {
+      assert.ok((luminancia(DESTACADOS[icono].fondo) + 0.05) / (luminancia(color) + 0.05) >= 4.5, `${color} en ${icono}`);
+    }
+  }
 });

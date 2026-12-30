@@ -19,7 +19,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 | `bloques` | lista de `{ id, tipo, zona, datos }` |
 
 - **Obligatorios:** `version`, `cabecera` y `bloques`. En los demás, el primer valor es el de por defecto.
-- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `palabra`, `filete`, `texto`, `lista`, `tabla`, `grafica`, `formula`, `codigo`, `referencias` o `cifra`. En `datos` van las opciones del componente con ese nombre.
+- **`tipo`:** `articulo`, `titular`, `foto`, `cita`, `breve`, `recuadro`, `destacado`, `plegable`, `definicion`, `palabra`, `filete`, `texto`, `lista`, `tabla`, `grafica`, `formula`, `codigo`, `referencias` o `cifra`. En `datos` van las opciones del componente con ese nombre.
 - **`zona`:** `principal`, `izquierda`, `derecha` o `inferior`. En la distribución `dos`, la izquierda y la derecha se juntan en una columna; en `una`, pasan debajo de la principal. El dato no cambia, así que al volver a `tres` cada bloque recupera su sitio.
 - **`id`:** aparece en el HTML como `data-rt-bloque`, para saber qué bloque se ha pulsado.
 - **Aspecto automático:** si un `articulo` no indica `nivel`, `columnas` o `capital`, la plantilla los elige según su zona.
@@ -84,19 +84,21 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fuente` | una de la lista de `fuentes` |
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
-| `fondo` | un color. Solo en `recuadro`, `codigo`, `titular` y `cita`. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
-| `colorIcono` | un color para el icono de un `filete`. Sin él, el de la línea |
+| `fondo` | un color. Solo en `recuadro`, `destacado`, `definicion`, `tabla`, `codigo`, `titular` y `cita`. En una `tabla` abarca su título y su nota. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
+| `colorIcono` | un color para el icono de un `filete` o de un `destacado`. Sin él, el de la línea o el que le toca a ese icono |
+| `colorBorde`, `grosor` | color y grosor, de 1 a 12 píxeles, de la línea de un `recuadro` o de una `definicion`. En las formas `cuaderno` y `doblada`, `colorBorde` es el de los renglones y el del pliegue |
+| `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` | [los ajustes de una `tabla`](#los-ajustes-de-una-tabla) |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
 | `colorVariacion` | un color para la variación de una `cifra` y su flecha. Sin él, el del texto |
-| `secreto` | cómo se ve un [texto secreto](#texto-con-marcas): `tapado` (por defecto), `difuminado` o `hueco`. Solo en `texto`, `lista` y `tabla` |
+| `secreto` | cómo se ve un [texto secreto](#texto-con-marcas): `tapado` (por defecto), `difuminado` o `hueco`. Solo en los bloques con marcas |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
-`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla`, la fórmula en `formula`, el código en `codigo` y el texto en `articulo`, `breve`, `recuadro`, `texto`, `lista` y `referencias`. `formula` no cambia de fuente, negrita ni cursiva, porque ahí significan otra cosa.
+`tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, el término en `definicion`, las celdas en `tabla`, la fórmula en `formula`, el código en `codigo` y el texto en `articulo`, `breve`, `recuadro`, `destacado`, `plegable`, `texto`, `lista` y `referencias`. `formula` no cambia de fuente, negrita ni cursiva, porque ahí significan otra cosa.
 
 Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
 
-Algunas fuentes nuevas tienen un solo grosor. Con ellas no se inventa la negrita: en `texto`, `lista` y `tabla`, lo que va entre `**` sale con un rotulador. La cursiva sí se inclina.
+Algunas fuentes nuevas tienen un solo grosor. Con ellas no se inventa la negrita: en los bloques con marcas, lo que va entre `**` sale con un rotulador. La cursiva sí se inclina.
 
 Una `cita` sale siempre en cursiva, salvo con `cursiva: false`.
 
@@ -111,7 +113,7 @@ La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, plegable, recuadro, rejilla, tabla, texto, titular } from "rotativa";
 
 filete({ forma: "adorno" });
 
@@ -134,6 +136,14 @@ cita({ texto: "Llegué a las nueve y ya no quedaba mesa", autor: "Una estudiante
 breve({ titulo: "Abre la biblioteca", texto: "Tendrá horario ampliado en época de exámenes.", fuente: "Ayuntamiento" });
 
 recuadro({ titulo: "Tal día como hoy", contenido: [{ titulo: "1844", texto: "Se estrena el «Don Juan Tenorio»." }] });
+
+recuadro({ titulo: "Idea clave", contenido: [{ texto: "Una pila devuelve lo último que entró." }], forma: "circular" });
+
+destacado({ icono: "aviso", texto: "**Cuidado.** La pila vacía lanza una excepción." });
+
+plegable({ contenido: [{ titulo: "¿Qué es una cola?", texto: "Una lista en la que sale primero lo que entró primero." }] });
+
+definicion({ termino: "Entropía", detalle: "nombre, Física", texto: "Medida del desorden de un sistema." });
 
 palabra({ palabra: "bonjour", idioma: "fr", pronunciacion: "bon-YUR", significado: "buenos días; hola" });
 
@@ -211,7 +221,14 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `fuente` | un nombre | |
 | `recuadro` | `titulo` * | texto | |
 | | `contenido` * | lista de `{ titulo, texto }`; ese `titulo` es opcional | |
-| | `marco` | `true` o `false` | `true` |
+| | `forma` | `doble`, `fino`, `redondeado`, `discontinuo`, `sombra`, `titulo`, `esquinas`, `cuaderno`, `doblada`, `circular`, `cinta` o `recortable`, explicado en [Formas de un recuadro](#formas-de-un-recuadro) | `doble` |
+| | `marco` | `false` quita la línea. La silueta de la forma y su color no cambian | `true` |
+| `destacado` | `texto` * | texto con [marcas](#texto-con-marcas) | |
+| | `icono` | uno de [los iconos](#los-iconos). `bombilla`, `aviso`, `informacion` y `chincheta` traen su fondo y su color; los demás usan el secundario | `informacion` |
+| `plegable` | `contenido` * | lista de `{ titulo, texto, abierto }`. `titulo` y `texto` son obligatorios, y `texto` admite [marcas](#texto-con-marcas) | |
+| | `contenido[].abierto` | `true` si sale ya abierto. Al imprimir se ven todos | `false` |
+| `definicion` | `termino` *, `texto` * | textos; el segundo, con [marcas](#texto-con-marcas) | |
+| | `detalle` | texto corto bajo el término | |
 | `palabra` | `palabra` *, `significado` * | textos | |
 | | `idioma` * | código: `ar`, `ca`, `de`, `el`, `en`, `es`, `eu`, `fr`, `gl`, `it`, `ja`, `ko`, `la`, `nl`, `pl`, `pt`, `qu`, `ro`, `ru`, `zh` | |
 | | `pronunciacion`, `ejemplo` | textos | |
@@ -232,7 +249,8 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `marca` | `check` o `equis`: con qué se marcan las `casillas` al pulsarlas. Sin `marca`, ni puntos con `marca` o `marcada`, son un dibujo para rellenar en papel | |
 | | `puntos[].marca` | `check` o `equis`: la de ese punto, en las formas `check`, `equis` y `casillas` | la de la lista |
 | | `puntos[].marcada` | `true` si esa casilla sale ya marcada | `false` |
-| `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). La primera es la cabecera. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
+| `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). Un `\n` empieza línea nueva dentro de la celda. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
+| | `cabeceras` | qué celdas son cabecera: `ambas`, `fila` (la primera fila), `columna` (la primera columna) o `ninguna`. Cambia también lo que dice un lector de pantalla | `ambas` |
 | | `titulo`, `nota` | textos | |
 | `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
 | | `forma` | `barras` o `linea` | `barras` |
@@ -257,7 +275,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 
 ### Texto con marcas
 
-Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
+Solo en el `texto` de los bloques `texto`, `destacado`, `plegable` y `definicion`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
 
 | Se escribe | Se ve |
 |---|---|
@@ -267,11 +285,34 @@ Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las
 | `` `código` `` | `código`. Dentro no hay más marcas |
 | `||secreto||` | un texto tapado, que se abre y se cierra al pulsarlo |
 
-En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
+En un `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
 
 Las barras dobles tapan solo si van pegadas al texto por dentro y no lo están a una letra por fuera: `a || b || c` y `a||b||c` no cambian. Para escribir algo como `if (x ||y|| z)`, ponlo entre acentos graves. Un secreto funciona con el ratón, el dedo y el teclado, y un lector de pantalla dice «Texto oculto» sin leer la respuesta hasta que se abre. En papel sale siempre un hueco vacío para escribir a mano: algo más ancho que la respuesta y de 25 mm como mínimo, salvo en una columna más estrecha. No sirve para guardar nada privado: la respuesta está en el HTML.
 
 En una casilla que se marca, si el punto lleva un secreto o un enlace, solo responde el cuadro. Así, pulsar el secreto no marca la casilla.
+
+### Formas de un recuadro
+
+- `titulo` pone el título en el borde; `esquinas` dibuja solo dos; `cuaderno` lleva renglones; `doblada`, una esquina doblada; `recortable`, unas tijeras.
+- `circular` y `cinta` son un círculo, para unas 20 palabras como mucho. El círculo crece con el texto, entre cuatro tamaños. Si el texto no cabe en el mayor, o el círculo no cabe en su columna, sale un recuadro redondeado: el texto nunca se corta. `avisos` lo dice.
+- `doblada` y `cinta` se ven por su color: sin `fondo`, usan el secundario.
+
+### Los ajustes de una tabla
+
+Van en el `estilo` de su bloque, en la plantilla `secciones`. Cada uno funciona por su cuenta y se pueden juntar.
+
+| Campo | Qué hace |
+|---|---|
+| `resaltarFila` | `true` resalta la fila al pasar el ratón, al tocarla o al llegar a ella con el tabulador. En papel no se ve |
+| `lineasFilas` | `false` quita las líneas entre las filas. La de la cabecera se queda, salvo con `colorCabecera` |
+| `lineasColumnas` | `true` pone líneas entre las columnas |
+| `borde` | `true` pone una línea alrededor |
+| `colorCabecera` | un color para la primera fila, si es cabecera |
+| `colorColumna` | un color para la primera columna, si es cabecera |
+| `filasAlternas` | `true` pone un fondo suave en una de cada dos filas |
+| `fondo` | un color para toda la caja |
+
+El color del texto sobre cada fondo se elige solo.
 
 ### Cantidades
 
@@ -346,11 +387,12 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 | `fichas` | Lista con el nombre, las distribuciones y las zonas de cada plantilla |
 | `ErrorRotativa` | Clase de los errores por datos mal escritos |
 
-**`avisos`** mira cinco cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"`, `"fuentes"` o `"pie"`:
+**`avisos`** mira seis cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"`, `"fuentes"` o `"pie"`:
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono` o un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono` o un `colorDatos` con menos de 3:1 y un `filete` o un `colorBorde` que casi no se ven, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
+| `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
@@ -372,7 +414,8 @@ for (const direccion of fuentesDe(edicion)) {
 La plantilla `secciones` se imprime en A4 vertical, con las columnas en su sitio, los fondos de color hasta el borde y el número de página. No hay que cambiar nada en el diálogo de impresión.
 
 - La letra baja al 80 % para que quepa lo mismo que en pantalla, pero nunca de 9 puntos. Los exponentes y subíndices de una fórmula sí son menores.
-- Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
+- Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros, los destacados, las definiciones ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
+- Un `plegable` sale siempre abierto.
 - El número de página y el color del papel en los márgenes de la hoja solo salen, por ahora, en Chrome y Edge.
 
 **En Firefox,** algunas hojas, a partir de la segunda, pierden los márgenes de la publicación: el contenido se estrecha y los fondos no llegan al borde. Se arregla cargando también `src/papel.css`, que da los mismos márgenes a toda la página:

@@ -3,7 +3,7 @@
 import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { ajustesDeTabla, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
 import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
@@ -57,9 +57,12 @@ function crearNumeracion() {
 /** Lado de un titular con línea en la plantilla secciones: el de la alineación del bloque. */
 const ladoDe = ({ estilo }) => (componentes.LADOS_TITULAR.includes(estilo?.alineacion) ? estilo.alineacion : "izquierda");
 
-/** Clase de un bloque que elige cómo se ven sus secretos. */
-const claseSecreto = ({ tipo, estilo }) =>
-  CON_MARCAS.includes(tipo) && SECRETOS.indexOf(estilo?.secreto) > 0 ? ` rt-bloque--${estilo.secreto}` : "";
+/** Clases de un bloque según su estilo: cómo se ven sus secretos y los ajustes de una tabla. */
+function clasesDeEstilo(bloque, variables) {
+  const { tipo, estilo } = bloque;
+  const conSecreto = CON_MARCAS.includes(tipo) && SECRETOS.indexOf(estilo?.secreto) > 0;
+  return [...(conSecreto ? [estilo.secreto] : []), ...ajustesDeTabla(bloque, variables)].map((nombre) => ` rt-bloque--${nombre}`).join("");
+}
 
 /**
  * @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición
@@ -82,7 +85,7 @@ function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = n
     return componentes[bloque.tipo](datos);
   });
   const id = marcar("data-rt-bloque", bloque.id);
-  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables?.papel ? " rt-bloque--fondo" : ""}${variables ? claseSecreto(bloque) : ""}`;
+  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables?.papel ? " rt-bloque--fondo" : ""}${variables ? clasesDeEstilo(bloque, variables) : ""}`;
   return `<div class="${clases}"${id}${escribirEstilo(variables ?? {})}>${html}</div>`;
 }
 
@@ -132,8 +135,11 @@ function dibujarSecciones(edicion) {
       fondo: (color) => escribirEstilo(variablesColor({ fondo: color }, paleta)),
       bloque: (bloque, aspecto, fondos) => {
         const detras = fondos.map((color) => resolverColor(color, paleta)).find(Boolean) ?? paleta.papel;
-        const lado = bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {};
-        return dibujarBloque(numerar, bloque, { ...aspecto, ...lado }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
+        const segunEstilo = {
+          ...(bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {}),
+          ...(bloque.tipo === "tabla" && bloque.estilo?.resaltarFila === true ? { resaltable: true } : {}),
+        };
+        return dibujarBloque(numerar, bloque, { ...aspecto, ...segunEstilo }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
       },
     }
   );

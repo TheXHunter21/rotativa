@@ -10,6 +10,7 @@ import {
   ALINEACIONES,
   ALTOS_LOGO,
   ANCHOS_FOTO,
+  CABECERAS_TABLA,
   CIERRES_LISTA,
   COLUMNAS_ARTICULO,
   COLUMNAS_TEXTO,
@@ -20,7 +21,9 @@ import {
   FORMAS_FILETE,
   FORMAS_GRAFICA,
   FORMAS_LISTA,
+  FORMAS_RECUADRO,
   FORMAS_TITULAR,
+  GROSORES_BORDE,
   GROSORES_FILETE,
   GROSORES_LINEA,
   IDIOMAS,
@@ -134,7 +137,26 @@ export const BLOQUES = {
   recuadro: {
     titulo: obligatorio(texto),
     contenido: obligatorio(objetos({ titulo: texto, texto: obligatorio(texto) })),
-    marco: booleano,
+    forma: con("circular y cinta son para unas 20 palabras como mucho: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
+    marco: con("false quita la línea, pero conserva la silueta de la forma", booleano),
+  },
+  destacado: {
+    icono: con("informacion si falta. bombilla, aviso, informacion y chincheta traen su propio color", opcion(ICONOS)),
+    texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+  },
+  plegable: {
+    contenido: obligatorio(
+      objetos({
+        titulo: con("Lo que se pulsa, por ejemplo una pregunta", obligatorio(texto)),
+        texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+        abierto: con("true si sale ya abierto. En papel lo están todos", booleano),
+      })
+    ),
+  },
+  definicion: {
+    termino: obligatorio(texto),
+    detalle: con("Por ejemplo: nombre, Física", texto),
+    texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
   },
   palabra: {
     palabra: obligatorio(texto),
@@ -171,11 +193,12 @@ export const BLOQUES = {
     marca: con("Solo con la forma casillas: permite pulsarlas y dice con qué se marcan", opcion(MARCAS_LISTA)),
   },
   tabla: {
-    filas: con("Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto", {
+    filas: con("Lista de filas; la primera es la cabecera, salvo que cabeceras diga otra cosa. Cada celda admite las mismas marcas que texto", {
       clase: "filas",
       maxColumnas: MAX_COLUMNAS_TABLA,
       obligatorio: true,
     }),
+    cabeceras: con("Qué celdas son cabecera: la primera fila, la primera columna, ambas o ninguna", opcion(CABECERAS_TABLA)),
     titulo: texto,
     nota: texto,
   },
@@ -242,7 +265,7 @@ export function camposDePieza(tipo, nivel) {
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
 
 /** Tipos de bloque que pueden llevar un color de fondo propio. */
-const CON_FONDO = ["recuadro", "codigo", "titular", "cita"];
+const CON_FONDO = ["recuadro", "codigo", "titular", "cita", "destacado", "definicion", "tabla"];
 
 /** Tipos en los que el fondo es solo el de su forma, no el de toda su caja. */
 const FONDO_DE_FORMA = {
@@ -254,13 +277,27 @@ const FONDO_DE_FORMA = {
 export const tieneFondo = (tipo) => CON_FONDO.includes(tipo) && !Object.hasOwn(FONDO_DE_FORMA, tipo);
 
 /** Tipos cuyos textos admiten marcas, como la negrita. */
-export const CON_MARCAS = ["texto", "lista", "tabla"];
+export const CON_MARCAS = ["texto", "lista", "tabla", "destacado", "plegable", "definicion"];
 
 /** Cómo se ve un texto secreto. La primera es la de por defecto. */
 export const SECRETOS = ["tapado", "difuminado", "hueco"];
 
 /** Tipos de bloque que llevan un icono con su propio color. */
-const CON_ICONO = ["filete"];
+const CON_ICONO = ["filete", "destacado"];
+
+/** Tipos de bloque con un borde del que se eligen el color y el grosor. */
+const CON_BORDE = ["recuadro", "definicion"];
+
+/** Los ajustes de una tabla. Cada uno va por su cuenta. */
+const DE_TABLA = {
+  resaltarFila: con("Resalta la fila al pasar el ratón, al tocarla o al llegar con el teclado", booleano),
+  lineasFilas: con("false quita las líneas entre las filas", booleano),
+  lineasColumnas: con("Líneas entre las columnas", booleano),
+  borde: con("Línea alrededor de la tabla", booleano),
+  colorCabecera: con("Fondo de la primera fila, si es cabecera", color),
+  colorColumna: con("Fondo de la primera columna, si es cabecera", color),
+  filasAlternas: con("Un fondo suave en una de cada dos filas", booleano),
+};
 
 const FUENTE = opcion(Object.keys(FUENTES));
 const ALINEACION = opcion(Object.keys(ALINEACIONES));
@@ -275,7 +312,11 @@ export function estiloDe(tipo) {
     ...(CON_FONDO.includes(tipo) || desconocido
       ? { fondo: !desconocido && Object.hasOwn(FONDO_DE_FORMA, tipo) ? con(FONDO_DE_FORMA[tipo], color) : color }
       : {}),
-    ...(CON_ICONO.includes(tipo) || desconocido ? { colorIcono: con("Si falta, el del bloque", color) } : {}),
+    ...(CON_ICONO.includes(tipo) || desconocido ? { colorIcono: con("Si falta, se elige según el icono y el fondo", color) } : {}),
+    ...(CON_BORDE.includes(tipo) || desconocido
+      ? { colorBorde: con("El de la línea del marco", color), grosor: con("El de la línea del marco", numero(GROSORES_BORDE)) }
+      : {}),
+    ...(tipo === "tabla" || desconocido ? DE_TABLA : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
     ...(tipo === "cifra" || desconocido ? { colorVariacion: con("El de la variación y su flecha. Si falta, el del texto", color) } : {}),
     ...(CON_MARCAS.includes(tipo) || desconocido ? { secreto: con("Cómo se ve lo que va entre barras dobles", opcion(SECRETOS)) } : {}),

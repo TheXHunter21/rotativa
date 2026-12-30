@@ -26,6 +26,7 @@ import {
 import { escribirTramos } from "./formulas.js";
 import { dibujarIcono, ICONOS } from "./iconos.js";
 import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos, sinMarcas } from "./marcas.js";
+import { CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga } from "./medidas.js";
 
 /** Las formas de la 0.1, que también se pueden escribir en "tipo". */
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
@@ -44,6 +45,11 @@ export const CIERRES_LISTA = ["punto", "parentesis"];
 export const MARCAS_LISTA = ["check", "equis"];
 export const FORMAS_CITA = ["normal", "comillas-grandes", "globo", "globo-borde", "lineas", "color"];
 export const FORMAS_CIFRA = ["normal", "decimales", "proporcion", "rango", "cambio"];
+/** Las dos últimas antes de recortable son círculos. */
+export const FORMAS_RECUADRO = [
+  "doble", "fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "cinta", "recortable",
+];
+export const CABECERAS_TABLA = ["ambas", "fila", "columna", "ninguna"];
 export const FORMAS_GRAFICA = ["barras", "linea"];
 export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
 export const LADOS_FOTO = ["izquierda", "derecha"];
@@ -55,6 +61,7 @@ export const MAX_COLUMNAS_TABLA = 20;
 export const TAMANOS = { min: 12, max: 120 };
 export const GROSORES_LINEA = { min: 0, max: 12 };
 export const GROSORES_FILETE = { min: 1, max: 12 };
+export const GROSORES_BORDE = { min: 1, max: 12 };
 export const ANCHOS_FOTO = { min: 20, max: 100 };
 export const ENCUADRE = { min: 0, max: 100 };
 export const ALTOS_LOGO = { min: 20, max: 160 };
@@ -75,15 +82,6 @@ export const IDIOMAS = {
 const ADORNO =
   '<svg class="rt-filete__adorno" viewBox="0 0 58 14">' +
   '<path d="M29 0l7 7-7 7-7-7zM11 3l4 4-4 4-4-4zM47 3l4 4-4 4-4-4z"/></svg>';
-
-/** Número mayor de una lista. Math.max(...lista) agota la pila con una lista enorme. */
-const mayor = (numeros) => numeros.reduce((maximo, numero) => Math.max(maximo, numero), 0);
-
-/** Texto que se ve de un HTML propio: sin etiquetas y con cada entidad como una sola letra. */
-const loQueSeVe = (html) => html.replace(/<[^>]*>/g, " ").replace(/&[a-z#0-9]+;/g, "x");
-
-/** Letras de la palabra más larga. Con ellas se decide la forma de tablas y gráficas, sin medir la pantalla. */
-const palabraMasLarga = (html) => mayor(loQueSeVe(html).split(/\s+/).map((palabra) => palabra.length));
 
 /** Caja que se desplaza en horizontal. Con tabindex también se puede mover con el teclado. */
 function escribirCaja(nombre, contenido, seDesplaza) {
@@ -112,12 +110,6 @@ function escribirLugarYFecha(funcion, lugar, fecha, original) {
 
 /** Lo que añade cada forma al ancho de la palabra más larga, en letras. */
 const LETRAS_DE_FORMA = { banda: 1.4, numerado: 0.7 };
-
-/** Ancho aproximado de un texto, en letras normales. Las mayúsculas, la m, los signos chinos o los emojis ocupan más. */
-function medirLetras(texto) {
-  const anchoDe = (letra) => (/[MW\u2e80-\uffff]/.test(letra) ? 1.9 : /[mw]/.test(letra) ? 1.5 : /\p{Lu}/u.test(letra) ? 1.35 : 1);
-  return [...texto].reduce((suma, letra) => suma + anchoDe(letra), 0);
-}
 
 /**
  * Medidas de un título, en letras: la de lo más largo que no se puede partir, para encoger la letra hasta que quepa,
@@ -548,37 +540,144 @@ export function breve(datos) {
   );
 }
 
+/** Formas de recuadro que son un círculo si el texto cabe. */
+const CIRCULARES = ["circular", "cinta"];
+
+/** Formas en las que el título va sin la línea corta de debajo. */
+const SIN_LINEA_CORTA = ["titulo", "cuaderno", ...CIRCULARES];
+
 /**
  * Grupo de textos cortos bajo un título: efemérides, breves o una nota.
+ *
+ * Un círculo es para pocas palabras. Si el texto no cabe, sale como redondeado; si lo que falta es ancho en la columna,
+ * lo decide el CSS.
  *
  * @param {object} datos
  * @param {string} datos.titulo
  * @param {{titulo?: string, texto: string}[]} datos.contenido
- * @param {boolean} [datos.marco=true]
+ * @param {string} [datos.forma="doble"] una de FORMAS_RECUADRO
+ * @param {boolean} [datos.marco=true] con false no se dibuja la línea, pero se conserva la silueta de la forma
  * @returns {string} HTML
  */
 export function recuadro(datos) {
   exigirObjeto("recuadro", datos);
   const titulo = exigirTexto("recuadro", "titulo", datos.titulo);
   const marco = leerBooleano("recuadro", "marco", datos.marco, true);
+  const forma = elegir("recuadro", "forma", datos.forma, FORMAS_RECUADRO, "doble");
   const partes = falta(datos.contenido) ? [] : datos.contenido;
   if (!Array.isArray(partes) || !partes.every(esObjeto)) {
     throw new ErrorRotativa('recuadro: contenido debe ser una lista, por ejemplo [{ titulo: "1844", texto: "…" }].');
   }
   if (partes.length === 0) throw new ErrorRotativa("recuadro: falta contenido, que es obligatorio.");
 
-  const contenido = partes
-    .map((parte, i) => {
-      const entrada = leerTexto("recuadro", `contenido[${i}].titulo`, parte.titulo);
-      const texto = exigirTexto("recuadro", `contenido[${i}].texto`, parte.texto);
+  const parrafos = partes.map((parte, i) => {
+    const entrada = leerTexto("recuadro", `contenido[${i}].titulo`, parte.titulo);
+    const texto = exigirTexto("recuadro", `contenido[${i}].texto`, parte.texto);
+    return { entrada, texto };
+  });
+  const cabeza = `<h3 class="rt-recuadro__titulo">${titulo}</h3>`;
+  const linea = SIN_LINEA_CORTA.includes(forma) ? "" : filete({ tipo: "corto" });
+  const contenido = parrafos
+    .map(({ entrada, texto }) => {
       const negrita = entrada ? `<b class="rt-recuadro__entrada">${terminar(entrada)}</b> ` : "";
       return `<p class="rt-recuadro__texto">${negrita}${texto}</p>`;
     })
     .join("");
+  if (forma === "doble") {
+    return `<section class="rt-recuadro${marco ? " rt-marco" : ""}">${cabeza}${linea}${contenido}</section>`;
+  }
 
+  const clases = `rt-recuadro rt-recuadro--forma rt-recuadro--${forma}${marco ? "" : " rt-recuadro--sin-marco"}`;
+  if (CIRCULARES.includes(forma)) {
+    const ancho = elegirCirculo(forma, titulo, parrafos.map(({ entrada, texto }) => `${entrada} ${texto}`.trim()));
+    const circulo = ancho === null ? "" : ` rt-recuadro--circulo-${CIRCULOS.indexOf(ancho) + 1}`;
+    return `<section class="${clases}${circulo}"><div class="rt-recuadro__disco">${cabeza}${contenido}</div></section>`;
+  }
+  // Un fieldset es lo único que corta su propia línea donde va el título, tenga detrás el color que tenga.
+  if (forma === "titulo") {
+    return `<fieldset class="${clases}"><legend class="rt-recuadro__leyenda">${cabeza}</legend>${contenido}</fieldset>`;
+  }
+  const tijeras = forma === "recortable" && marco ? dibujarIcono("tijeras") : "";
+  return `<section class="${clases}">${tijeras}${cabeza}${linea}${contenido}</section>`;
+}
+
+/** Párrafos con marcas, para las piezas que llevan un texto corrido dentro. Recibe el texto ya escapado. */
+const escribirParrafos = (texto, clase) =>
+  separarParrafos(texto).map((parrafo) => `<p class="${clase}">${aplicarMarcas(parrafo)}</p>`).join("");
+
+/** Lo que dice un lector de pantalla de un destacado cuyo icono tiene un significado claro. */
+const CLASES_DESTACADO = { bombilla: "Idea", aviso: "Aviso", informacion: "Información", chincheta: "Recordatorio" };
+
+/**
+ * Nota que resalta entre los párrafos: un icono y un texto sobre un color.
+ *
+ * @param {object} datos
+ * @param {string} datos.texto admite las mismas marcas que texto
+ * @param {string} [datos.icono="informacion"] uno de ICONOS. bombilla, aviso, informacion y chincheta traen su propio color
+ * @returns {string} HTML
+ */
+export function destacado(datos) {
+  exigirObjeto("destacado", datos);
+  const texto = exigirTexto("destacado", "texto", datos.texto);
+  const icono = elegir("destacado", "icono", datos.icono, ICONOS, "informacion");
+  const propio = Object.hasOwn(CLASES_DESTACADO, icono);
   return (
-    `<section class="rt-recuadro${marco ? " rt-marco" : ""}"><h3 class="rt-recuadro__titulo">${titulo}</h3>` +
-    `${filete({ tipo: "corto" })}${contenido}</section>`
+    `<div class="rt-destacado${propio ? ` rt-destacado--${icono}` : ""}" role="note"${propio ? ` aria-label="${CLASES_DESTACADO[icono]}"` : ""}>` +
+    `${dibujarIcono(icono)}<div class="rt-destacado__contenido">${escribirParrafos(texto, "rt-destacado__texto")}</div></div>`
+  );
+}
+
+const FLECHA_PLEGABLE =
+  '<svg class="rt-plegable__flecha" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true"><path d="M2.5 1v10L11 6z"/></svg>';
+
+/**
+ * Preguntas o apartados que se abren y se cierran al pulsar su título. En papel salen siempre abiertos.
+ *
+ * El texto va detrás de su <details>, no dentro: lo de dentro lo oculta el navegador, y en papel no todos dejan
+ * enseñarlo. Así lo oculta el CSS, que en papel no lo hace.
+ *
+ * @param {object} datos
+ * @param {{titulo: string, texto: string, abierto?: boolean}[]} datos.contenido texto admite las mismas marcas que texto
+ * @returns {string} HTML
+ */
+export function plegable(datos) {
+  exigirObjeto("plegable", datos);
+  const partes = falta(datos.contenido) ? [] : datos.contenido;
+  if (!Array.isArray(partes) || !partes.every(esObjeto)) {
+    throw new ErrorRotativa('plegable: contenido debe ser una lista, por ejemplo [{ titulo: "¿…?", texto: "…" }].');
+  }
+  if (partes.length === 0) throw new ErrorRotativa("plegable: falta contenido, que es obligatorio.");
+  const escritas = partes.map((parte, i) => {
+    const titulo = exigirTexto("plegable", `contenido[${i}].titulo`, parte.titulo);
+    const texto = exigirTexto("plegable", `contenido[${i}].texto`, parte.texto);
+    const abierto = leerBooleano("plegable", `contenido[${i}].abierto`, parte.abierto, false);
+    return (
+      `<div class="rt-plegable__parte"><details class="rt-plegable__llave"${abierto ? " open" : ""}>` +
+      `<summary class="rt-plegable__titulo">${FLECHA_PLEGABLE}<span>${titulo}</span></summary></details>` +
+      `<div class="rt-plegable__contenido">${escribirParrafos(texto, "rt-plegable__texto")}</div></div>`
+    );
+  });
+  return `<div class="rt-plegable">${escritas.join("")}</div>`;
+}
+
+/**
+ * Definición de un término.
+ *
+ * @param {object} datos
+ * @param {string} datos.termino
+ * @param {string} datos.texto admite las mismas marcas que texto
+ * @param {string} [datos.detalle] por ejemplo "nombre, Física"
+ * @returns {string} HTML
+ */
+export function definicion(datos) {
+  exigirObjeto("definicion", datos);
+  const termino = exigirTexto("definicion", "termino", datos.termino);
+  const texto = exigirTexto("definicion", "texto", datos.texto);
+  const detalle = leerTexto("definicion", "detalle", datos.detalle);
+  return (
+    `<dl class="rt-definicion"><dt class="rt-definicion__termino">${termino}</dt>` +
+    (detalle && `<dd class="rt-definicion__detalle">${detalle}</dd>`) +
+    `<dd class="rt-definicion__contenido">${escribirParrafos(texto, "rt-definicion__texto")}</dd></dl>`
   );
 }
 
@@ -898,13 +997,17 @@ const LETRAS_HUECO = 12;
 const LETRAS_MOVIL = 30;
 
 /**
- * Tabla. La primera fila es la cabecera y la primera celda de cada fila, su nombre.
+ * Tabla. Si no se dice otra cosa, la primera fila es la cabecera y la primera celda de cada fila, su nombre.
  * Si no cabe, se desplaza dentro de su caja. Las celdas admiten las mismas marcas que texto.
  *
  * @param {object} datos
  * @param {string[][]} datos.filas las filas cortas se completan con celdas vacías
  * @param {string} [datos.titulo]
  * @param {string} [datos.nota]
+ * @param {"ambas"|"fila"|"columna"|"ninguna"} [datos.cabeceras="ambas"] qué celdas son cabecera: las de la primera fila,
+ *   las de la primera columna, las dos o ninguna
+ * @param {boolean} [datos.resaltable=false] permite llegar a cada fila con el teclado o el dedo. En una edición no se
+ *   escribe: lo pone renderizar() si el estilo resalta las filas
  * @returns {string} HTML
  */
 export function tabla(datos) {
@@ -924,6 +1027,9 @@ export function tabla(datos) {
   if (!celdas.some((fila) => fila.some(Boolean))) throw new ErrorRotativa("tabla: falta filas, que es obligatorio.");
   const titulo = leerTexto("tabla", "titulo", datos.titulo);
   const nota = leerTexto("tabla", "nota", datos.nota);
+  const cabeceras = elegir("tabla", "cabeceras", datos.cabeceras, CABECERAS_TABLA, "ambas");
+  const resaltable = leerBooleano("tabla", "resaltable", datos.resaltable, false);
+  const [conFila, conColumna] = [["ambas", "fila"], ["ambas", "columna"]].map((cuales) => cuales.includes(cabeceras));
 
   // Letras que necesita cada columna para no partir palabras, con una y media más por su margen.
   // Al imprimir, el CSS reparte con ellas el ancho y ajusta la letra.
@@ -940,17 +1046,24 @@ export function tabla(datos) {
       ? `<th scope="${ambito}"${clase}${estilo}>${contenido}</th>`
       : `<td${clase}${estilo}>${contenido}</td>`;
   };
-  const [primera, ...cuerpo] = celdas;
-  const cabecera = primera.map((celda, j) => escribirCelda(celda, "col", escribirEstilo({ letras: letras[j] })));
-  const escritas = cuerpo.map((fila) => `<tr>${fila.map((celda, j) => escribirCelda(celda, j === 0 && "row")).join("")}</tr>`);
+  // Los anchos van en la primera fila, sea o no la cabecera.
+  const escribirFila = (fila, i) =>
+    fila
+      .map((celda, j) =>
+        escribirCelda(celda, i === 0 && conFila ? "col" : j === 0 && conColumna && "row", i === 0 ? escribirEstilo({ letras: letras[j] }) : "")
+      )
+      .join("");
+  const escritas = celdas.map(escribirFila);
+  const cabecera = conFila ? `<thead><tr>${escritas.shift()}</tr></thead>` : "";
+  const abrirFila = resaltable ? '<tr tabindex="0">' : "<tr>";
   return (
-    `<div class="rt-tabla"${escribirEstilo({ total })}>` +
+    `<div class="rt-tabla${conFila ? "" : " rt-tabla--sin-cabecera"}"${escribirEstilo({ total })}>` +
     escribirCaja(
       titulo || "Tabla",
       '<table class="rt-tabla__tabla">' +
         (titulo && `<caption class="rt-tabla__titulo"><span>${titulo}</span></caption>`) +
-        `<thead><tr>${cabecera.join("")}</tr></thead>` +
-        (escritas.length > 0 ? `<tbody>${escritas.join("")}</tbody>` : "") +
+        cabecera +
+        (escritas.length > 0 ? `<tbody>${escritas.map((fila) => `${abrirFila}${fila}</tr>`).join("")}</tbody>` : "") +
         "</table>",
       total > LETRAS_MOVIL
     ) +

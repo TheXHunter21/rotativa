@@ -12,6 +12,15 @@
   --rt-mal: #b42318;
   --rt-estrella: #b86e00;
   --rt-estrella-relleno: #ffc83d;
+  /* Destacados: el fondo y el icono de los cuatro que tienen su propio color */
+  --rt-idea: #fff3cf;
+  --rt-idea-icono: #8a5a00;
+  --rt-aviso: #fde7e3;
+  --rt-aviso-icono: #b42318;
+  --rt-informacion: #e8edfc;
+  --rt-informacion-icono: #1746c7;
+  --rt-recordatorio: #e2f3ee;
+  --rt-recordatorio-icono: #0b6b55;
 
   /* Fuentes: la primera es de Google Fonts; las demás, alternativas del sistema */
   --rt-peso-cabecera: 400;

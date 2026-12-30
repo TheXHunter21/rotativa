@@ -31,10 +31,10 @@ const RENGLONES = 28;
 const LETRAS = 105;
 
 /** Renglones que ocupan las piezas que no son texto. */
-const ALTOS = { foto: 14, grafica: 13, formula: 4 };
+const ALTOS = { foto: 14, grafica: 13, formula: 4, circulo: 6 };
 
 /** Campos que no se ven, o que ocupan lo mismo digan lo que digan. */
-const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca"];
+const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca", "cabeceras"];
 
 /** Renglones que ocupa un bloque en papel, a ojo, en una columna con esa parte del ancho. */
 function contarRenglones({ tipo, datos }, parte) {
@@ -42,12 +42,13 @@ function contarRenglones({ tipo, datos }, parte) {
   let total = Object.hasOwn(ALTOS, tipo) ? ALTOS[tipo] : 1;
   if (tipo === "tabla") total += 1.8 * lista(datos.filas).length;
   if (tipo === "codigo" && typeof datos.codigo === "string") total += datos.codigo.split("\n").length;
+  if (tipo === "recuadro" && ["circular", "cinta"].includes(datos.forma)) total += ALTOS.circulo;
   if (esObjeto(datos.foto)) total += ALTOS.foto;
   const contar = (valor) => {
     if (typeof valor === "string") total += Math.max(1, valor.length / (LETRAS * parte));
   };
   for (const [campo, valor] of Object.entries(datos)) {
-    if (campo === "forma" && ["titular", "filete", "cita", "cifra"].includes(tipo)) continue;
+    if (campo === "forma" && ["titular", "filete", "cita", "cifra", "recuadro"].includes(tipo)) continue;
     if (SIN_ALTO.includes(campo) || (tipo === "grafica" && campo === "datos")) continue;
     contar(valor);
     for (const elemento of lista(valor)) {

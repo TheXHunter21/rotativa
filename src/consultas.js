@@ -1,26 +1,31 @@
 // Preguntas sobre una edición que la página puede querer hacer: qué conviene revisar y qué fuentes necesita.
 // Ninguna lanza errores: lo que está mal escrito se ignora, porque de eso avisa validar().
 
-import { contraste, leerPaleta, resolverColor, textoSobre } from "./colores.js";
+import { CONTRASTE_DIBUJO, contraste, leerPaleta, resolverColor, textoSobre } from "./colores.js";
 import { enLimites, esObjeto, falta } from "./datos.js";
-import { fondoDeForma } from "./estilo.js";
-import { plantillaDe, tieneFondo } from "./formato.js";
+import { fondoDeForma, fondoPropio } from "./estilo.js";
+import { plantillaDe } from "./formato.js";
 import { buscarFuente, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
 import { CODIGO, esEnlaceAdmitido } from "./marcas.js";
+import { circuloDe } from "./medidas.js";
 
 const objetos = (valor) => (Array.isArray(valor) ? valor.filter(esObjeto) : []);
 const id = (valor) => (typeof valor === "string" || typeof valor === "number" ? valor : null);
 const vacio = (valor) => falta(valor) || (typeof valor === "string" && valor.trim() === "");
 
-/** Secciones de una edición, cada una con sus bloques y el fondo de cada uno. */
+/** Secciones de una edición, cada una con sus bloques, el fondo de cada uno y la columna en la que está. */
 function leerSecciones(edicion, paleta) {
   return objetos(edicion.secciones).map((seccion) => {
     const columnas = Array.isArray(seccion.contenido) ? seccion.contenido : [];
     const ultima = Math.max(0, (Array.isArray(seccion.columnas) ? seccion.columnas.length : columnas.length) - 1);
     const fondos = Array.isArray(seccion.fondosColumnas) ? seccion.fondosColumnas : [];
+    const conFondos = fondos.some((color) => resolverColor(color, paleta));
+    const esAncho = (columna) => Number.isFinite(columna) && columna > 0;
+    const valen = Array.isArray(seccion.columnas) && seccion.columnas.length > 0 && seccion.columnas.every(esAncho);
     const bloques = columnas.flatMap((columna, i) => {
       const fondo = resolverColor(fondos[Math.min(i, ultima)], paleta) ?? resolverColor(seccion.fondo, paleta) ?? paleta.papel;
-      return objetos(columna).map((bloque) => ({ bloque, fondo }));
+      const sitio = valen ? { columnas: seccion.columnas, i: Math.min(i, ultima), conFondos } : null;
+      return objetos(columna).map((bloque) => ({ bloque, fondo, sitio }));
     });
     return { seccion, bloques };
   });
@@ -36,9 +41,6 @@ const CONTRASTE_DATOS = 3;
 
 /** El de una línea suelta, que es un adorno y puede ser suave: solo se avisa si casi no se ve. */
 const CONTRASTE_FILETE = 1.5;
-
-/** El de un icono o un borde: no es texto, pero hay que reconocerlo. */
-const CONTRASTE_DIBUJO = 3;
 
 const conComa = (numero) => String(numero).replace(".", ",");
 
@@ -69,6 +71,11 @@ function avisoDeTexto({ color, tamano }, fondo, paleta) {
 const avisoDeIcono = (color, fondo, paleta) =>
   avisoDeColor("El icono se ve mal sobre su fondo", color, fondo, paleta, CONTRASTE_DIBUJO);
 
+function avisoDeBorde({ estilo, fondo, detras, paleta }) {
+  const avisos = [fondo, detras].map((color) => avisoDeColor("El borde casi no se ve", estilo.colorBorde, color, paleta, CONTRASTE_FILETE));
+  return [avisos.every(Boolean) && avisos[1]];
+}
+
 /** Lo que hay que mirar, además de la letra, en los tipos que tienen otros colores. Devuelven una lista de avisos. */
 const OTROS_COLORES = {
   titular({ datos, estilo, fondo, detras, paleta }) {
@@ -88,6 +95,10 @@ const OTROS_COLORES = {
     const fuera = ["globo", "globo-borde"].includes(datos.forma) && !vacio(datos.autor) && vacio(datos.imagen);
     return [fuera && avisoDeColor("El nombre, que va fuera del globo, se lee mal", estilo.color, fondo, paleta, CONTRASTE)];
   },
+  // Un borde es un adorno: basta con que se note por dentro o por fuera.
+  recuadro: avisoDeBorde,
+  definicion: avisoDeBorde,
+  destacado: ({ estilo, detras, paleta }) => [avisoDeIcono(estilo.colorIcono, detras, paleta)],
   filete: ({ datos, estilo, fondo, paleta }) => [datos.forma === "icono" && avisoDeIcono(estilo.colorIcono, fondo, paleta)],
   grafica: ({ estilo, fondo, paleta }) => [
     avisoDeColor("Las barras o la línea de la gráfica se ven mal sobre su fondo", estilo.colorDatos, fondo, paleta, CONTRASTE_DATOS, ["tienen", "necesitan"]),
@@ -98,14 +109,41 @@ const OTROS_COLORES = {
 };
 
 /** Bloques que se leen de corrido. En los demás, una letra de adorno puede quedar bien. */
-const CON_TEXTO_LARGO = ["articulo", "breve", "codigo", "lista", "recuadro", "referencias", "tabla", "texto"];
+const CON_TEXTO_LARGO = ["articulo", "breve", "codigo", "definicion", "destacado", "lista", "plegable", "recuadro", "referencias", "tabla", "texto"];
 
 function avisoDeFuente(nombre) {
   return buscarFuente(nombre)?.soloTitulos ? `La fuente ${nombre} es solo para títulos: en un texto largo cansa.` : null;
 }
 
+/** Medidas de la plantilla secciones en escritorio y en un folio A4, en píxeles: ancho y lo que encoge la letra. */
+const PAGINA = { ancho: 980, escala: 1 };
+const FOLIO = { ancho: 794, escala: 0.8 };
+const LADO = 44;
+const HUECO = 36;
+const LETRA = { recuadro: 16.5, minima: 12 };
+
+/** Ancho útil de una columna, en letras de ese tamaño. Con fondos por columna, cada una lleva su propio aire. */
+function anchoDeColumna({ columnas, i, conFondos }, { ancho, escala }, letra) {
+  const parte = columnas[i] / columnas.reduce((suma, columna) => suma + columna, 0);
+  const util = conFondos ? ancho * parte - 2 * LADO : (ancho - 2 * LADO - HUECO * (columnas.length - 1)) * parte;
+  return util / Math.max(letra * escala, LETRA.minima);
+}
+
+/** Un círculo que no cabe sale como un recuadro redondeado. sitio dice en qué columna está, o null si no se sabe. */
+function avisoDeCirculo({ tipo, datos, estilo }, sitio) {
+  if (tipo !== "recuadro" || !esObjeto(datos)) return null;
+  const circulo = circuloDe(datos);
+  if (circulo === undefined) return null;
+  if (circulo === null) return "El texto no cabe en un círculo y sale en un recuadro redondeado. Acórtalo: unas 20 palabras como mucho.";
+  const letra = enLimites(estilo?.tamano, { min: 1, max: Infinity }) ? estilo.tamano : LETRA.recuadro;
+  const cabeEn = (hoja) => sitio === null || anchoDeColumna(sitio, hoja, letra) >= circulo;
+  if (cabeEn(PAGINA) && cabeEn(FOLIO)) return null;
+  const donde = cabeEn(PAGINA) ? "En papel, el círculo" : "El círculo";
+  return `${donde} no cabe en su columna y sale como un recuadro redondeado. Acorta el texto o ponlo en una columna más ancha.`;
+}
+
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
-const SIN_HUECOS = ["codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
+const SIN_HUECOS = ["icono", "codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
 const MAX_HUECOS = 3;
 const EN_CODIGO = new RegExp(CODIGO.source, "gu");
 
@@ -149,7 +187,7 @@ function avisosDeImagen({ imagen, alternativo }, nombre) {
  * Lo que no es un error, pero conviene revisar antes de publicar una edición.
  *
  * @param {object} edicion
- * @returns {{id: string|number|null, tipo: "contraste"|"fuente"|"imagen"|"hueco"|"vacia", mensaje: string}[]} id es el del
+ * @returns {{id: string|number|null, tipo: "contraste"|"forma"|"fuente"|"imagen"|"hueco"|"vacia", mensaje: string}[]} id es el del
  *   bloque o la sección, o "cabecera", "fuentes" o "pie"
  */
 export function avisos(edicion) {
@@ -174,11 +212,11 @@ export function avisos(edicion) {
     avisar(nombre, "hueco", avisoDeHuecos(parte));
   };
 
-  const revisarBloque = (bloque, fondo) => {
+  const revisarBloque = (bloque, fondo, sitio) => {
     const datos = esObjeto(bloque.datos) ? bloque.datos : {};
     const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
     if (fondo) {
-      const propio = tieneFondo(bloque.tipo) ? resolverColor(estilo.fondo, paleta) : null;
+      const propio = fondoPropio(bloque, fondo, paleta);
       const detras = propio ?? fondoDeForma(bloque, fondo, paleta) ?? fondo;
       const esLinea = bloque.tipo === "filete" && datos.forma !== "texto";
       avisar(
@@ -192,6 +230,7 @@ export function avisos(edicion) {
       otros({ datos, estilo, fondo, detras, paleta }).forEach((mensaje) => avisar(bloque.id, "contraste", mensaje));
       avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
     }
+    avisar(bloque.id, "forma", avisoDeCirculo(bloque, sitio));
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));
     // La imagen de una cita es opcional: solo se pide su descripción si está puesta.
@@ -207,11 +246,11 @@ export function avisos(edicion) {
     avisar("fuentes", "fuente", avisoDeFuente(edicion.fuentes?.textos));
     for (const { seccion, bloques } of leerSecciones(edicion, paleta)) {
       if (bloques.length === 0) avisar(seccion.id, "vacia", "Esta sección no tiene ningún bloque.");
-      bloques.forEach(({ bloque, fondo }) => revisarBloque(bloque, fondo));
+      bloques.forEach(({ bloque, fondo, sitio }) => revisarBloque(bloque, fondo, sitio));
     }
     revisarParte("pie", edicion.pie, edicion.pie);
   } else {
-    objetos(edicion.bloques).forEach((bloque) => revisarBloque(bloque, null));
+    objetos(edicion.bloques).forEach((bloque) => revisarBloque(bloque, null, null));
   }
   return salida;
 }

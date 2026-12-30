@@ -266,3 +266,48 @@ test("colorVariacion solo cambia la variación de una cifra", () => {
   assert.match(variablesDe("cifra", { valor: 1, variacion: "+2" }, { colorVariacion: "#0b6b55" }, {}, {}), /--rt-color-variacion:#0b6b55/);
   assert.doesNotMatch(variablesDe("lista", { puntos: ["a"] }, { colorVariacion: "#0b6b55" }, {}, {}) ?? "", /variacion/);
 });
+
+test("un destacado toma el fondo y el color de su icono, salvo que el estilo diga otra cosa", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (icono, estilo) => variablesDe("destacado", { texto: "T", icono }, estilo, { colores }, {});
+  assert.match(con("aviso"), /--rt-color-icono:#b42318/);
+  assert.match(con("aviso"), /--rt-papel:#fde7e3/);
+  assert.match(con("atomo"), /--rt-color-icono:#1746c7.*--rt-papel:#ffe9a8|--rt-papel:#ffe9a8.*--rt-color-icono:#1746c7/);
+  assert.match(con("aviso", { fondo: "tinta", colorIcono: "secundario" }), /--rt-color-icono:#ffe9a8/);
+  assert.match(con("aviso", { fondo: "tinta" }), /--rt-papel:#10182b/);
+});
+
+test("el borde de un recuadro es el elegido o uno que se ve sobre lo que tiene detrás", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, seccion = {}) =>
+    variablesDe("recuadro", { titulo: "T", contenido: [{ texto: "T" }], forma }, estilo, { colores }, seccion) ?? "";
+  assert.match(con("redondeado"), /--rt-color-borde:#1746c7/);
+  assert.match(con("fino"), /--rt-color-borde:#10182b/);
+  assert.match(con("fino", null, { fondo: "tinta" }), /--rt-color-borde:#ffffff/);
+  assert.match(con("fino", { colorBorde: "secundario", grosor: 4 }), /--rt-color-borde:#ffe9a8;--rt-grosor-borde:4px/);
+  assert.match(con("doblada"), /--rt-papel:#ffe9a8/);
+  assert.doesNotMatch(con("doble"), /borde/);
+  assert.doesNotMatch(con("doble", { grosor: 99 }), /borde/);
+});
+
+test("los ajustes de una tabla son independientes, y uno mal escrito no hace nada", () => {
+  const tabla = (estilo, datos = {}) =>
+    renderizar(edicion([seccion({ contenido: [[{ id: "b", tipo: "tabla", datos: { filas: [["A", "B"], ["1", "2"]], ...datos }, estilo }]] })]));
+  const clases = (...datos) => tabla(...datos).match(/<div class="rt-bloque([^"]*)"/)[1].replaceAll("rt-bloque--", "").trim();
+  assert.equal(clases({}), "");
+  assert.equal(clases({ lineasFilas: false }), "sin-lineas");
+  assert.equal(clases({ lineasColumnas: true }), "columnas celdas");
+  assert.equal(clases({ borde: true }), "borde celdas");
+  assert.equal(clases({ colorCabecera: "principal" }), "cabecera celdas");
+  assert.equal(clases({ colorColumna: "principal" }), "columna celdas");
+  assert.equal(clases({ filasAlternas: true }), "alternas celdas");
+  assert.equal(clases({ resaltarFila: true }), "resaltar celdas");
+  assert.equal(clases({ fondo: "secundario" }), "fondo");
+  assert.equal(clases({ lineasFilas: true, borde: "sí", colorCabecera: "red", resaltarFila: 1 }), "");
+  // Un color de cabecera no se pone en una fila que no lo es.
+  assert.equal(clases({ colorCabecera: "principal", colorColumna: "principal" }, { cabeceras: "fila" }), "cabecera celdas");
+  assert.equal(clases({ colorCabecera: "principal", colorColumna: "principal" }, { cabeceras: "ninguna" }), "");
+  assert.match(tabla({ resaltarFila: true }), /<thead><tr><th.*<tbody><tr tabindex="0">/);
+  assert.doesNotMatch(tabla({}), /tabindex/);
+  assert.equal(tabla({ lineasFilas: true }), tabla({}));
+});

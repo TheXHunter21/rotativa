@@ -25,6 +25,7 @@ Cada archivo solo importa de los que tiene encima, para evitar dependencias circ
 | `src/fuentes.js` | Las fuentes que se pueden elegir y sus direcciones |
 | `src/iconos.js` | Los dibujos de los iconos, sin color propio |
 | `src/formulas.js` | Convierte las piezas de una fórmula en MathML |
+| `src/medidas.js` | Calcula cuánto ocupa un texto, sin mirar la pantalla |
 | `src/componentes.js` | Los componentes: funciones puras de objeto a HTML |
 | `src/formato.js` | **Única fuente** de los campos, tipos de bloque y opciones de la edición |
 | `src/estilo.js` | Convierte colores, fuentes y estilos en variables `--rt-…` |

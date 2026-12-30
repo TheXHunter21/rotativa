@@ -216,3 +216,34 @@ test("los corchetes de un código dentro de una frase no son un hueco", () => {
   assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]` y sigue" })]), []);
   assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]`, [tu nombre]" })]), ["b hueco"]);
 });
+
+test("avisa del icono de un destacado y del borde de un recuadro o de una definición", () => {
+  const destacado = (estilo, icono) => tipos([bloque("destacado", { texto: "T", icono }, estilo)]);
+  assert.deepEqual(destacado(), []);
+  assert.deepEqual(destacado({ fondo: "principal" }, "aviso"), []);
+  assert.deepEqual(destacado({ colorIcono: "secundario" }), ["b contraste"]);
+  assert.deepEqual(destacado({ colorIcono: "secundario", fondo: "tinta" }), []);
+  assert.deepEqual(destacado({ color: "secundario" }, "atomo"), ["b contraste"]);
+  const contenido = [{ texto: "T" }];
+  for (const [tipo, datos] of [["recuadro", { titulo: "T", contenido }], ["definicion", { termino: "T", texto: "T" }]]) {
+    const con = (estilo) => tipos([bloque(tipo, datos, estilo)]);
+    assert.deepEqual(con({ colorBorde: "secundario" }), ["b contraste"]);
+    assert.deepEqual(con({ colorBorde: "secundario", fondo: "tinta" }), []);
+    assert.deepEqual(con({ colorBorde: "principal" }), []);
+  }
+});
+
+test("avisa de un círculo que no cabe, por su texto o por su columna", () => {
+  const circulo = (texto, estilo, forma = "circular") => bloque("recuadro", { titulo: "Idea clave", contenido: [{ texto }], forma }, estilo);
+  const mensajes = (datos, seccion) => avisos(edicion([datos], seccion)).map(({ tipo, mensaje }) => [tipo, mensaje]);
+  const corto = "Una pila devuelve lo último que entró.";
+  const largo = "Una pila guarda datos y devuelve primero el último que entró. ".repeat(3);
+  const cuatro = { columnas: [3, 3, 3, 3] };
+  assert.deepEqual(mensajes(circulo(corto)), []);
+  assert.deepEqual(mensajes(circulo(largo, undefined, "redondeado")), []);
+  assert.match(String(mensajes(circulo(largo))), /^forma,El texto no cabe en un círculo/);
+  assert.match(String(mensajes(circulo(corto), cuatro)), /^forma,En papel, el círculo no cabe en su columna/);
+  assert.match(String(mensajes(circulo(corto, { tamano: 24 }), cuatro)), /^forma,El círculo no cabe en su columna/);
+  assert.match(String(mensajes(circulo(corto, undefined, "cinta"), cuatro)), /^forma,El círculo no cabe en su columna/);
+  assert.deepEqual(avisos({ version: 1, cabecera: { nombre: "N" }, bloques: [{ ...circulo(largo), zona: "principal" }] }).map(({ tipo }) => tipo), ["forma"]);
+});

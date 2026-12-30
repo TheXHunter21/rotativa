@@ -10,10 +10,13 @@
 - `cita` admite `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
 - `lista` admite seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
 - `cifra` admite `forma`, `segundo`, `entre`, `variacion` y `margen`.
+- `recuadro` admite `forma`, con once dibujos nuevos, y en su `estilo`, `colorBorde` y `grosor`. Un círculo en el que no cabe el texto sale como un recuadro redondeado.
+- Tres bloques nuevos: `destacado`, con cuatro iconos que traen su color; `plegable`, que se abre sin JavaScript y en papel sale siempre abierto; y `definicion`.
+- `tabla` admite `cabeceras` y, en su `estilo`, `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` y `fondo`.
 - Dos marcas nuevas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. **Un texto ya publicado que tuviera algo escrito así cambia.**
 - El `estilo` admite `secreto` y, en `cifra`, `colorVariacion`; el de `cita`, `fondo`.
 - El `estilo` de `titular` admite `fondo`, y el de `filete`, `colorIcono`.
-- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`, y los colores nuevos que se ven mal.
+- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`; los círculos que no caben, con el tipo `forma`; y los colores nuevos que se ven mal.
 - `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
 - En la cabecera en línea, los datos ocupan como mucho la mitad del ancho. Antes, con muchos autores, estrechaban el nombre.
 - Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras, las citas y las marcas nuevas.

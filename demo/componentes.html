@@ -40,8 +40,17 @@
   <h2>breve: con fuente y sin fuente</h2>
   <div id="breve" class="pareja"></div>
 
-  <h2>recuadro: con marco y sin marco</h2>
+  <h2>recuadro: con marco, sin marco y sus demás formas</h2>
   <div id="recuadro" class="pareja"></div>
+
+  <h2>destacado: los cuatro iconos con su color</h2>
+  <div id="destacado" class="pareja"></div>
+
+  <h2>plegable</h2>
+  <div id="plegable"></div>
+
+  <h2>definicion</h2>
+  <div id="definicion" class="pareja"></div>
 
   <h2>palabra: completa y con lo mínimo</h2>
   <div id="palabra" class="pareja"></div>
@@ -58,7 +67,7 @@
   <h2>cifra</h2>
   <div id="cifra" class="pareja"></div>
 
-  <h2>tabla</h2>
+  <h2>tabla: con las dos cabeceras y solo con la de la columna</h2>
   <div id="tabla"></div>
 
   <h2>grafica: barras, barras tumbadas y línea</h2>
@@ -80,7 +89,7 @@
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, palabra, pie, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, palabra, pie, plegable, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
   const mostrar = (id, ejemplos) => {
     document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
@@ -192,6 +201,7 @@
     }),
   ]);
 
+  const formas = ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "cinta", "recortable"];
   mostrar("recuadro", [true, false].map((marco) =>
     recuadro({
       titulo: "Tal día como hoy",
@@ -201,7 +211,31 @@
         { titulo: "1899", texto: "Nace en Oak Park el escritor Ernest Hemingway." },
       ],
     })
-  ));
+  ).concat(formas.map((forma) =>
+    recuadro({ titulo: "Fechas clave", forma, contenido: [{ texto: "El 12 de enero empieza el horario nocturno." }] })
+  )));
+
+  mostrar("destacado", [
+    destacado({ icono: "bombilla", texto: "**Truco.** Comprueba las unidades antes de sustituir los números." }),
+    destacado({ icono: "aviso", texto: "**Cuidado.** La pila vacía lanza una excepción." }),
+    destacado({ icono: "informacion", texto: "**Nota.** Los datos son del curso pasado." }),
+    destacado({ icono: "chincheta", texto: "**Recuerda.** Se entrega el viernes a las 23:59." }),
+    destacado({ icono: "atomo", texto: "Con otro icono, el color es el de los fondos del tema." }),
+  ]);
+
+  mostrar("plegable", [
+    plegable({
+      contenido: [
+        { titulo: "¿Qué es una cola?", texto: "Una lista en la que sale primero lo que entró primero.", abierto: true },
+        { titulo: "¿Y una pila?", texto: "Una lista en la que sale primero lo **último** que entró. En Java se usa `push()`." },
+      ],
+    }),
+  ]);
+
+  mostrar("definicion", [
+    definicion({ termino: "Entropía", detalle: "nombre, Física", texto: "Medida del desorden de un sistema." }),
+    definicion({ termino: "Pila", texto: "Lista en la que sale primero lo último que entró." }),
+  ]);
 
   mostrar("palabra", [
     palabra({
@@ -277,6 +311,7 @@
       ],
       nota: "Las filas cortas se completan con celdas vacías.",
     }),
+    tabla({ cabeceras: "columna", filas: [["Lunes", "Pilas\ny colas"], ["Martes", "Árboles"]] }),
   ]);
 
   mostrar("grafica", [

@@ -3,8 +3,20 @@
 // Cada fondo redefine las variables de color del tema, así que los componentes se adaptan sin saberlo.
 // Todo es tolerante: un valor mal escrito se ignora. De avisar se encarga validar().
 
-import { bandaSobre, destacadoSobre, marcadorSobre, resolverColor, signoSobre, textoSobre } from "./colores.js";
-import { ALINEACIONES, TAMANOS } from "./componentes.js";
+import {
+  bandaSobre,
+  bordeSobre,
+  cajaSobre,
+  DESTACADOS,
+  destacadoSobre,
+  filasSobre,
+  iconoSobre,
+  marcadorSobre,
+  resolverColor,
+  signoSobre,
+  textoSobre,
+} from "./colores.js";
+import { ALINEACIONES, GROSORES_BORDE, TAMANOS } from "./componentes.js";
 import { enLimites, esObjeto } from "./datos.js";
 import { CON_MARCAS, estiloDe, tieneFondo } from "./formato.js";
 import { buscarFuente, familiaDeTexto, leerFuentes } from "./fuentes.js";
@@ -79,7 +91,7 @@ export function variablesCabecera(aspecto, paleta) {
 }
 
 /** Campos con letra grande, donde una palabra larga podría no caber en su columna. */
-const GRANDES = { titular: "titulo", articulo: "titulo", grafica: "titulo", palabra: "palabra", cifra: "valor", cita: "texto" };
+const GRANDES = { titular: "titulo", articulo: "titulo", grafica: "titulo", palabra: "palabra", cifra: "valor", cita: "texto", definicion: "termino" };
 
 /** Letras de la palabra más larga del texto grande de un bloque, para ajustarla al imprimir. */
 function letrasDe({ tipo, datos }) {
@@ -107,6 +119,71 @@ export function fondoDeForma({ tipo, datos, estilo }, fondo, paleta) {
   return resolverColor(estilo?.fondo, paleta) ?? elegir(fondo, paleta, resolverColor(estilo?.color, paleta));
 }
 
+/** Formas de recuadro que son una mancha de color: sin un fondo no se verían. */
+const RECUADROS_LLENOS = ["doblada", "cinta"];
+
+/** Color de toda la caja de un bloque: el que elige o, si su pieza necesita uno, el que le toca. Si no, null. */
+export function fondoPropio({ tipo, datos, estilo }, fondo, paleta) {
+  if (!tieneFondo(tipo)) return null;
+  const elegido = resolverColor(estilo?.fondo, paleta);
+  if (elegido) return elegido;
+  if (tipo === "recuadro" && RECUADROS_LLENOS.includes(datos?.forma)) return cajaSobre(fondo, paleta);
+  if (tipo === "destacado") return buscarEn(DESTACADOS, iconoDe(datos))?.fondo ?? cajaSobre(fondo, paleta);
+  return null;
+}
+
+const iconoDe = (datos) => datos?.icono || "informacion";
+
+/** Variables del borde de un recuadro o de una definición. El doble de siempre no las necesita. */
+function variablesBorde({ tipo, datos, estilo }, dentro, fuera, paleta) {
+  if (!["recuadro", "definicion"].includes(tipo)) return {};
+  const forma = tipo === "recuadro" ? datos?.forma || "doble" : "";
+  const elegido = resolverColor(estilo.colorBorde, paleta);
+  const preferido = ["redondeado", "circular"].includes(forma) ? paleta.principal : paleta.tinta;
+  // Estas tres sacan su línea de los colores del bloque: solo cambian si se pide.
+  const automatico = ["doble", "cuaderno", "doblada"].includes(forma) ? null : bordeSobre(dentro, fuera, preferido, paleta);
+  const color = elegido ?? automatico;
+  return {
+    ...(color ? { "color-borde": color } : {}),
+    ...(enLimites(estilo.grosor, GROSORES_BORDE) ? { "grosor-borde": `${estilo.grosor}px` } : {}),
+    ...(forma === "sombra" ? { "color-sombra": bordeSobre(dentro, fuera, paleta.principal, paleta) } : {}),
+  };
+}
+
+/** Qué celdas de una tabla son cabecera, por si se les pone un color. */
+const conCabecera = (datos, cual) => ["ambas", cual].includes(datos?.cabeceras || "ambas");
+
+/** Variables de los colores de una tabla. */
+function variablesTabla({ datos, estilo }, dentro, paleta) {
+  const variables = {};
+  const pintarZona = (zona, valor) => {
+    const color = resolverColor(valor, paleta);
+    if (color) Object.assign(variables, { [`${zona}-fondo`]: color, [`${zona}-tinta`]: textoSobre(color, paleta) });
+  };
+  if (conCabecera(datos, "fila")) pintarZona("cabecera", estilo.colorCabecera);
+  if (conCabecera(datos, "columna")) pintarZona("columna", estilo.colorColumna);
+  const filas = filasSobre(dentro, resolverColor(estilo.color, paleta) ?? textoSobre(dentro, paleta), paleta);
+  if (estilo.filasAlternas === true) variables["fila-alterna"] = filas.alterna;
+  if (estilo.resaltarFila === true) variables["fila-resaltada"] = filas.resaltada;
+  return variables;
+}
+
+/** Clases de una tabla según sus ajustes, sin el prefijo rt-bloque--. */
+export function ajustesDeTabla({ tipo, datos, estilo }, variables) {
+  if (tipo !== "tabla" || !esObjeto(estilo)) return [];
+  const ajustes = [
+    estilo.lineasColumnas === true && "columnas",
+    estilo.borde === true && "borde",
+    variables["cabecera-fondo"] && "cabecera",
+    variables["columna-fondo"] && "columna",
+    variables["fila-alterna"] && "alternas",
+    variables["fila-resaltada"] && "resaltar",
+  ].filter(Boolean);
+  // Con un color o una línea al lado, el texto de cada celda necesita aire por los dos lados.
+  if (ajustes.length > 0) ajustes.push("celdas");
+  return estilo.lineasFilas === false ? [...ajustes, "sin-lineas"] : ajustes;
+}
+
 /** Los colores de los signos que dibuja una lista. */
 function signosDe({ forma, marca, puntos }) {
   if (forma === "estrellas") return ["estrella"];
@@ -127,7 +204,9 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   }
   const { tipo, datos } = bloque;
   const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
-  const variables = {};
+  const dentro = fondoPropio(bloque, fondo, paleta) ?? fondo;
+  const variables = variablesBorde({ tipo, datos, estilo }, dentro, fondo, paleta);
+  if (tipo === "tabla") Object.assign(variables, variablesTabla({ datos, estilo }, dentro, paleta));
   const detras = fondoDeForma({ tipo, datos, estilo }, fondo, paleta);
   if (detras) {
     variables["forma-fondo"] = detras;
@@ -139,8 +218,8 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   }
   const fuente = buscarFuente(estilo.fuente) ?? leerFuentes(fuentes).textos;
   if (CON_MARCAS.includes(tipo) && fuente.unGrosor) {
-    const texto = resolverColor(estilo.color, paleta) ?? textoSobre(fondo, paleta);
-    variables.rotulador = marcadorSobre(fondo, texto, paleta);
+    const texto = resolverColor(estilo.color, paleta) ?? textoSobre(dentro, paleta);
+    variables.rotulador = marcadorSobre(dentro, texto, paleta);
   }
   if (tipo === "lista" && esObjeto(datos)) {
     for (const signo of signosDe(datos)) variables[signo] = signoSobre(signo, fondo, paleta);
@@ -148,6 +227,7 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   if (tipo === "filete") Object.assign(variables, buscarEn(LINEAS, estilo.alineacion));
   const colorIcono = Object.hasOwn(estiloDe(tipo), "colorIcono") ? resolverColor(estilo.colorIcono, paleta) : null;
   if (colorIcono) variables["color-icono"] = colorIcono;
+  else if (tipo === "destacado") variables["color-icono"] = iconoSobre(iconoDe(datos), dentro, paleta);
   const colorVariacion = tipo === "cifra" ? resolverColor(estilo.colorVariacion, paleta) : null;
   if (colorVariacion) variables["color-variacion"] = colorVariacion;
   return variables;
@@ -163,18 +243,16 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
  */
 export function variablesBloque(bloque, fondo, paleta, fuentes) {
   return {
-    ...variablesEstilo(bloque, paleta, fuentes),
+    ...variablesEstilo(bloque, fondo, paleta, fuentes),
     ...variablesContenido(bloque, fondo, paleta, fuentes),
     ...letrasDe(bloque),
   };
 }
 
-function variablesEstilo({ tipo, estilo }, paleta, fuentes) {
-  if (!esObjeto(estilo)) return {};
-  const variables = variablesColor(
-    { color: estilo.color, fondo: tieneFondo(tipo) ? estilo.fondo : null },
-    paleta
-  );
+function variablesEstilo(bloque, detras, paleta, fuentes) {
+  const { tipo } = bloque;
+  const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
+  const variables = variablesColor({ color: estilo.color, fondo: fondoPropio(bloque, detras, paleta) }, paleta);
   const colorDatos = Object.hasOwn(estiloDe(tipo), "colorDatos") ? resolverColor(estilo.colorDatos, paleta) : null;
   if (colorDatos) variables["color-datos"] = colorDatos;
   const fuente = buscarFuente(estilo.fuente);

@@ -11,7 +11,7 @@ Esta guía es solo para la portada de periódico (plantilla `clasica`). Para una
 3. Si falta un texto obligatorio, escribe `[Por completar: …]` diciendo qué falta. Si falta algo opcional, no pongas ese campo.
 4. No inventes direcciones de imágenes: deja `"imagen": ""` y describe en `alternativo` qué imagen convendría.
 5. Escribe los textos en español correcto, con todas sus tildes, eñes y signos de apertura (`¿`, `¡`), aunque los apuntes no los lleven. Sin HTML ni Markdown. Hay una sola excepción, que se explica en la regla 6.
-6. Las marcas `**negrita**`, `*cursiva*`, `[texto](https://…)`, `` `código` `` y `||secreto||` funcionan **solo en tres sitios**: el campo `texto` del bloque `texto`, los `puntos` del bloque `lista` y las celdas (`filas`) del bloque `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `codigo`, `referencias`, pies y notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario. `` `código` `` señala un nombre de programación dentro de una frase. `||secreto||` tapa una respuesta hasta que se pulsa, para repasar; en papel sale un hueco para escribirla.
+6. Las marcas `**negrita**`, `*cursiva*`, `[texto](https://…)`, `` `código` `` y `||secreto||` funcionan **solo en seis sitios**: el `texto` de los bloques `texto`, `destacado`, `plegable` y `definicion`, los `puntos` de `lista` y las celdas (`filas`) de `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `codigo`, `referencias`, pies y notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario. `` `código` `` señala un nombre de programación dentro de una frase. `||secreto||` tapa una respuesta hasta que se pulsa, para repasar; en papel sale un hueco para escribirla.
 7. Usa solo los campos y las opciones de esta guía, copiados exactamente: por ejemplo, el campo es `titulo`, pero en su texto se escribe «título». Los números y `true` o `false` van sin comillas.
 8. Pon entre comillas dobles rectas (`"`) todos los textos. Para citar dentro de un texto, usa « ».
 9. Si el usuario te pega una lista de errores, corrige solo eso y devuelve el JSON completo.
@@ -92,7 +92,27 @@ En cada zona, los bloques salen en el orden de la lista. En `"inferior"` no se a
 |---|---|---|
 | `titulo` * | texto | 2 a 5 palabras |
 | `contenido` * | lista de `{ "titulo": "1844", "texto": "…" }`; `titulo` es opcional | 1 a 5 elementos de 8 a 25 palabras |
-| `marco` | `true` (por defecto) o `false` | |
+| `forma` | `"doble"` (por defecto), `"fino"`, `"redondeado"`, `"discontinuo"`, `"sombra"`, `"titulo"` (el título, en el borde), `"esquinas"`, `"cuaderno"`, `"doblada"` (una esquina), `"recortable"` (con tijeras), `"circular"` o `"cinta"`. Las dos últimas son un círculo: solo para textos de hasta 12 palabras en una columna de 4 o más | |
+| `marco` | `true` (por defecto) o `false`, sin línea | |
+
+### destacado: un truco, un aviso o una nota
+
+| Campo | Valor | Longitud |
+|---|---|---|
+| `texto` * | admite las marcas de la regla 6. Empieza por una palabra en negrita: `"**Cuidado.** …"` | 8 a 30 palabras |
+| `icono` | `"bombilla"` (truco), `"aviso"` (peligro o error), `"informacion"` (por defecto), `"chincheta"` (recordatorio) u otro de los de `filete` | |
+
+### plegable: preguntas que se abren
+
+`contenido` *: lista de 2 a 6 `{ "titulo": "¿Qué es una cola?", "texto": "…" }`. Se pulsa el `titulo` y aparece el `texto`, que admite las marcas de la regla 6. Con `"abierto": true`, sale ya abierto. En papel se ven todos.
+
+### definicion: un término y su significado
+
+| Campo | Valor | Longitud |
+|---|---|---|
+| `termino` * | texto | 1 a 4 palabras |
+| `texto` * | qué significa. Admite las marcas de la regla 6 | 8 a 35 palabras |
+| `detalle` | por ejemplo `"nombre, Física"` | hasta 4 palabras |
 
 ### palabra: palabra del día
 
@@ -177,7 +197,8 @@ Un punto también puede ser un objeto: `{ "texto": "Copiar", "marca": "equis" }`
 
 | Campo | Valor | Longitud |
 |---|---|---|
-| `filas` * | lista de filas, y cada fila una lista de textos. La primera es la cabecera; la primera celda de cada fila, su nombre. Las celdas admiten las marcas de la regla 6 | 2 a 6 columnas, 3 a 12 filas; celdas de hasta 6 palabras |
+| `filas` * | lista de filas, y cada fila una lista de textos. La primera es la cabecera; la primera celda de cada fila, su nombre. Las celdas admiten las marcas de la regla 6 y saltos de línea (`\n`) | 2 a 6 columnas, 3 a 12 filas; celdas de hasta 6 palabras |
+| `cabeceras` | `"ambas"` (por defecto), `"fila"` (solo la primera fila), `"columna"` (solo la primera columna) o `"ninguna"` | |
 | `titulo`, `nota` | textos; en `nota`, la fuente o una aclaración | hasta 10 y 25 palabras |
 
 ```json
