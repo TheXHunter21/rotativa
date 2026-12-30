@@ -175,8 +175,8 @@ test("con una fuente sin negrita, la página no deja que el navegador la invente
 
 test("una fuente ancha dice cuánto ocupa, para que el título quepa en el papel", () => {
   assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "press-start" }), /--rt-ancho-letra:1.02/);
-  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { fuente: "bebas" }), /ancho-letra/);
-  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "bebas" }, { fuentes: { titulos: "press-start" } }), /--rt-ancho-letra:0.62/);
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { fuente: "lexend" }), /ancho-letra/);
+  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "lexend" }, { fuentes: { titulos: "press-start" } }), /--rt-ancho-letra:0.62/);
 });
 
 test("la banda y el rotulador toman su color del fondo que tienen detrás", () => {
@@ -191,14 +191,37 @@ test("la banda y el rotulador toman su color del fondo que tienen detrás", () =
   assert.doesNotMatch(con("normal", { fondo: "tinta" }), /forma-fondo|--rt-papel/);
 });
 
-test("la alineación decide a qué lados va la línea de un titular o de un filete", () => {
-  for (const [tipo, datos] of [["titular", { titulo: "T", forma: "linea" }], ["filete", { forma: "texto", texto: "T" }]]) {
-    const con = (alineacion) => variablesDe(tipo, datos, { alineacion });
-    assert.match(con("izquierda"), /--rt-antes:0;--rt-despues:1/, tipo);
-    assert.match(con("centro"), /--rt-antes:1;--rt-despues:1/, tipo);
-    assert.match(con("derecha"), /--rt-antes:1;--rt-despues:0/, tipo);
+test("la alineación decide a qué lados va la línea de un filete", () => {
+  const con = (alineacion) => variablesDe("filete", { forma: "texto", texto: "T" }, { alineacion });
+  assert.match(con("izquierda"), /--rt-antes:0;--rt-despues:1/);
+  assert.match(con("centro"), /--rt-antes:1;--rt-despues:1/);
+  assert.match(con("derecha"), /--rt-antes:1;--rt-despues:0/);
+});
+
+test("la alineación decide el lado de la línea de un titular, sea cual sea su nivel", () => {
+  const con = (alineacion, nivel) => {
+    const bloque = { id: "a", tipo: "titular", datos: { titulo: "T", forma: "linea", nivel }, estilo: { alineacion } };
+    return /rt-titular--linea rt-titular--(\w+)"/.exec(renderizar(edicion([seccion({ contenido: [[bloque]] })])))[1];
+  };
+  for (const nivel of [1, 2, 3]) {
+    for (const lado of ["izquierda", "centro", "derecha"]) assert.equal(con(lado, nivel), lado);
+    for (const otra of [undefined, "justificado", 5]) assert.equal(con(otra, nivel), "izquierda");
   }
-  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { alineacion: "centro" }), /antes/);
+});
+
+test("cada fuente nueva tiene su interlineado, y las de antes usan el de cada componente", () => {
+  const nuevas = Object.keys(FUENTES).slice(11);
+  assert.equal(nuevas.length, 15);
+  for (const [nombre, { interlineado }] of Object.entries(FUENTES)) {
+    if (!nuevas.includes(nombre)) assert.equal(interlineado, undefined, nombre);
+    else assert.ok(interlineado >= 1.1 && interlineado <= 1.4, nombre);
+  }
+  const titular = (fuente, titulos) => variablesDe("titular", { titulo: "T" }, { fuente }, titulos ? { fuentes: { titulos } } : {});
+  assert.match(titular("lexend"), /--rt-interlineado:1.24/);
+  assert.doesNotMatch(titular("bodoni"), /interlineado/);
+  // Un bloque con una fuente antigua no hereda el interlineado de la nueva de la página.
+  assert.match(titular("bodoni", "lexend"), /--rt-interlineado:0/);
+  assert.match(renderizar(edicion([], { fuentes: { titulos: "lexend" } })), /--rt-interlineado:1.24/);
 });
 
 test("colorIcono solo cambia el icono de un filete", () => {

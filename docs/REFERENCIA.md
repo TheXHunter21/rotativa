@@ -181,6 +181,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `antetitulo` | texto corto encima del título | |
 | | `subtitulos` | lista de textos | |
 | | `forma` | `normal`, `marcador`, `banda`, `linea` o `numerado`, explicado en [Titulares numerados](#titulares-numerados) | `normal` |
+| | `lado` | `izquierda`, `centro` o `derecha`: dónde va el texto en la forma `linea`. Solo al usar la función suelta: en una edición lo decide la `alineacion` | `centro` en el nivel 1; si no, `izquierda` |
 | | `numero` | el que se escribe en la forma `numerado`. Solo al usar la función suelta: en una edición lo pone `renderizar` | |
 | | `nivel` | `1` (grande y centrado), `2` o `3`. Generan `h2`, `h3` y `h4` | `1` |
 | `foto` | `alternativo` | descripción de la imagen, para quien no puede verla. Sin ella, la imagen lleva `alt=""` y `avisos` lo señala | |
@@ -298,6 +299,8 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 ### Lo que no cabe a lo ancho
 
+- En un `titular` con `forma`, la letra encoge hasta que cabe la palabra más larga, con 12 píxeles como mínimo (9 puntos al imprimir). Solo se parte la palabra que ni así cabe. Sin `forma`, solo encoge al imprimir.
+- En la forma `linea`, la línea sigue a la última palabra. Si no queda sitio, va debajo. Con el texto en el centro o a la derecha y varios renglones, va siempre debajo.
 - Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
 - Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza sin cambiar de letra. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir.
 - Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.

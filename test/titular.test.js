@@ -55,12 +55,13 @@ test("titular pone el antetítulo encima, con cualquier forma", () => {
 });
 
 test("titular envuelve el texto en las formas que lo decoran", () => {
-  for (const forma of ["marcador", "banda", "linea"]) {
-    assert.equal(
-      titular({ titulo: "T", forma }),
-      `<div class="rt-titular rt-titular--1 rt-titular--${forma}"><h2 class="rt-titular__titulo"><span class="rt-titular__texto">T</span></h2></div>`
-    );
-  }
+  assert.equal(
+    titular({ titulo: "sol", forma: "marcador" }),
+    '<div class="rt-titular rt-titular--1 rt-titular--forma rt-titular--marcador" style="--rt-letras:3">' +
+      '<h2 class="rt-titular__titulo"><span class="rt-titular__texto">sol</span></h2></div>'
+  );
+  // En la banda, las letras van en su propia caja, encima de todos los fondos.
+  assert.match(titular({ titulo: "sol", forma: "banda" }), /__texto"><span class="rt-titular__letras">sol<\/span><\/span>/);
   assert.equal(titular({ titulo: "T", forma: "normal" }), titular({ titulo: "T" }));
   assert.throws(() => titular({ titulo: "T", forma: "gorda" }), /forma "gorda" no existe/);
 });
@@ -71,4 +72,29 @@ test("titular numerado lleva el número como texto dentro del título", () => {
   assert.equal(texto(titular({ titulo: "Método", forma: "numerado" })), "Método");
   assert.equal(titular({ titulo: "Método", numero: "2.1" }), titular({ titulo: "Método" }));
   assert.doesNotMatch(titular({ titulo: "T", antetitulo: "<b>", forma: "numerado", numero: "<b>" }), /<b>/);
+});
+
+test("un titular con forma dice cuánto ocupa su palabra más larga, y uno normal no", () => {
+  const letras = (datos) => Number(/--rt-letras:([\d.]+)/.exec(titular(datos))[1]);
+  assert.equal(letras({ titulo: "la biblioteca abre", forma: "marcador" }), 10);
+  assert.equal(letras({ titulo: "el tren-hotel", forma: "marcador" }), 5);
+  assert.equal(letras({ titulo: "a & b", forma: "marcador" }), 1);
+  assert.ok(letras({ titulo: "BIBLIOTECA", forma: "marcador" }) > 13);
+  assert.ok(letras({ titulo: "sol", forma: "banda" }) > 3);
+  assert.ok(letras({ titulo: "sol", forma: "numerado", numero: "1.2.1" }) > 8);
+  assert.doesNotMatch(titular({ titulo: "la biblioteca abre" }), /style/);
+});
+
+test("la línea de un titular va al lado que toca", () => {
+  const con = (datos) => /rt-titular--linea rt-titular--(\w+)"/.exec(titular({ titulo: "Al sol", forma: "linea", ...datos }))[1];
+  assert.equal(con({}), "centro");
+  assert.equal(con({ nivel: 2 }), "izquierda");
+  assert.equal(con({ lado: "derecha" }), "derecha");
+  assert.match(titular({ titulo: "al sol", forma: "linea" }), /--rt-letras:3;--rt-largo:6/);
+  assert.throws(() => titular({ titulo: "T", forma: "linea", lado: "arriba" }), /lado "arriba" no existe/);
+});
+
+test("entre el número y el título hay un espacio de verdad", () => {
+  const html = titular({ titulo: "Introducción", forma: "numerado", numero: "1" });
+  assert.match(html, /<span class="rt-titular__numero">1<\/span> <span class="rt-titular__texto">Introducción</);
 });

@@ -34,6 +34,8 @@ export const FORMAS_FILETE = [
 ];
 export const LINEAS_FILETE = ["sencilla", "doble", "puntos", "suave"];
 export const FORMAS_TITULAR = ["normal", "marcador", "banda", "numerado", "linea"];
+/** Dónde queda el texto de un titular con la forma linea. La línea ocupa el resto. */
+export const LADOS_TITULAR = ["izquierda", "centro", "derecha"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
 export const COLUMNAS_TEXTO = [1, 2, 3];
@@ -104,23 +106,49 @@ function escribirLugarYFecha(funcion, lugar, fecha, original) {
   return lugar ? `${lugar}, ${cuando}` : cuando;
 }
 
+/** Lo que añade cada forma al ancho de la palabra más larga, en letras. */
+const LETRAS_DE_FORMA = { banda: 1.4, numerado: 0.7 };
+
+/** Ancho aproximado de un texto, en letras normales. Las mayúsculas, la m, los signos chinos o los emojis ocupan más. */
+function medirLetras(texto) {
+  const anchoDe = (letra) => (/[MW\u2e80-\uffff]/.test(letra) ? 1.9 : /[mw]/.test(letra) ? 1.5 : /\p{Lu}/u.test(letra) ? 1.35 : 1);
+  return [...texto].reduce((suma, letra) => suma + anchoDe(letra), 0);
+}
+
+/**
+ * Medidas de un título, en letras: la de lo más largo que no se puede partir, para encoger la letra hasta que quepa,
+ * y la del título entero, para saber si puede ir en un renglón entre dos líneas.
+ */
+function medirTitulo(titulo, forma, numero, lado) {
+  const texto = loQueSeVe(titulo);
+  const palabra = mayor(texto.split(/\s+|(?<=-)/).map(medirLetras));
+  return {
+    letras: Number((palabra + numero.length + (LETRAS_DE_FORMA[forma] ?? 0)).toFixed(1)),
+    ...(forma === "linea" && lado !== "izquierda" ? { largo: Number(medirLetras(texto).toFixed(1)) } : {}),
+  };
+}
+
 /** Título y subtítulos, común a titular y articulo. Recibe los textos ya escapados. */
-function escribirTitular(titulo, subtitulos, nivel, { antetitulo = "", forma = "normal", numero = "" } = {}) {
+function escribirTitular(titulo, subtitulos, nivel, { antetitulo = "", forma = "normal", numero = "", lado } = {}) {
   if (!titulo && subtitulos.length === 0) return "";
   const etiqueta = `h${nivel + 1}`;
   const partes = subtitulos.map((texto) => `<p class="rt-titular__subtitulo">${texto}</p>`);
   if (titulo) {
     // El número es texto de verdad: lo reciben un lector de pantalla y quien copie el título.
     const delante = numero && `<span class="rt-titular__numero">${numero}</span> `;
-    const dentro = forma === "normal" ? titulo : `${delante}<span class="rt-titular__texto">${titulo}</span>`;
+    const letras = forma === "banda" ? `<span class="rt-titular__letras">${titulo}</span>` : titulo;
+    const dentro = forma === "normal" ? titulo : `${delante}<span class="rt-titular__texto">${letras}</span>`;
     partes.unshift(
       (antetitulo && `<div class="rt-titular__antetitulo">${antetitulo}</div>`) +
         `<${etiqueta} class="rt-titular__titulo">${dentro}</${etiqueta}>`
     );
   }
   const separador = nivel === 1 ? filete({ tipo: "corto" }) : "";
-  const clase = forma === "normal" ? "" : ` rt-titular--${forma}`;
-  return `<div class="rt-titular rt-titular--${nivel}${clase}">${partes.join(separador)}</div>`;
+  const clases = [`rt-titular--${nivel}`];
+  if (forma !== "normal") clases.push("rt-titular--forma", `rt-titular--${forma}`);
+  if (forma === "linea") clases.push(`rt-titular--${lado}`);
+  const estilo = forma === "normal" ? "" : escribirEstilo(medirTitulo(titulo, forma, numero, lado));
+  return `<div class="rt-titular ${clases.join(" ")}"${estilo}>${partes.join(separador)}</div>`;
 }
 
 /** Tramos de una onda o de un zigzag: bastan para una línea de 1500 píxeles. */
@@ -341,7 +369,8 @@ export function titular(datos) {
   const antetitulo = leerTexto("titular", "antetitulo", datos.antetitulo);
   const forma = elegir("titular", "forma", datos.forma, FORMAS_TITULAR, "normal");
   const numero = forma === "numerado" ? leerTexto("titular", "numero", datos.numero) : "";
-  return escribirTitular(titulo, subtitulos, nivel, { antetitulo, forma, numero });
+  const lado = elegir("titular", "lado", datos.lado, LADOS_TITULAR, nivel === 1 ? "centro" : "izquierda");
+  return escribirTitular(titulo, subtitulos, nivel, { antetitulo, forma, numero, lado });
 }
 
 /** Tamaño, recorte y posición de una foto: devuelve sus clases y su atributo style, vacíos si no hay nada. */

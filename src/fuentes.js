@@ -11,8 +11,11 @@ const google = (familia) => `https://fonts.googleapis.com/css2?family=${familia}
  * Las de adorno llevan además:
  * - soloTitulos: cansan en un párrafo. Usarlas ahí no es un error, pero avisos() lo señala.
  * - unGrosor: no tienen negrita, y la página no deja que el navegador la invente.
- * - ancho: lo que ocupa una letra, en partes de su tamaño, si es más de lo normal. Sirve para que un título quepa
- *   en el papel.
+ * - ancho: lo que ocupa una letra, en partes de su tamaño, si se aparta de lo normal. Sirve para que una palabra
+ *   larga quepa en su columna.
+ * - interlineado: la separación mínima de sus renglones, en partes de su tamaño. Es el alto de una Ñ más lo que
+ *   baja una g, para que no choquen. Las primeras once no lo llevan: usan el de cada componente.
+ * - banda: el relleno por arriba y por abajo de la forma banda, si con el normal quedan rendijas entre líneas.
  *
  * Las quince añadidas en la 0.4, desde jetbrains-mono, tienen licencia libre OFL.
  */
@@ -76,27 +79,33 @@ export const FUENTES = {
   "jetbrains-mono": {
     familia: '"JetBrains Mono", ui-monospace, Consolas, monospace',
     peso: 700,
+    interlineado: 1.22,
     direccion: google("JetBrains+Mono:ital,wght@0,400..700;1,400..700"),
   },
   "space-mono": {
     familia: '"Space Mono", ui-monospace, Consolas, monospace',
     peso: 700,
+    interlineado: 1.22,
     direccion: google("Space+Mono:ital,wght@0,400;0,700;1,400;1,700"),
   },
   lexend: {
     familia: "Lexend, Verdana, sans-serif",
     peso: 700,
+    interlineado: 1.24,
     direccion: google("Lexend:wght@400..700"),
   },
   "patrick-hand": {
     familia: '"Patrick Hand", "Segoe Print", "Comic Sans MS", cursive',
     peso: 400,
+    interlineado: 1.25,
+    ancho: 0.52,
     unGrosor: true,
     direccion: google("Patrick+Hand"),
   },
   "bungee-shade": {
     familia: '"Bungee Shade", Impact, sans-serif',
     peso: 400,
+    interlineado: 1.28,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.86,
@@ -105,6 +114,7 @@ export const FUENTES = {
   "bungee-inline": {
     familia: '"Bungee Inline", Impact, sans-serif',
     peso: 400,
+    interlineado: 1.14,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.76,
@@ -113,6 +123,7 @@ export const FUENTES = {
   rampart: {
     familia: '"Rampart One", Impact, sans-serif',
     peso: 400,
+    interlineado: 1.35,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.7,
@@ -121,6 +132,8 @@ export const FUENTES = {
   "press-start": {
     familia: '"Press Start 2P", ui-monospace, Consolas, monospace',
     peso: 400,
+    interlineado: 1.25,
+    banda: 0.13,
     unGrosor: true,
     soloTitulos: true,
     ancho: 1.02,
@@ -129,6 +142,7 @@ export const FUENTES = {
   "cutive-mono": {
     familia: '"Cutive Mono", "Courier New", monospace',
     peso: 400,
+    interlineado: 1.12,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Cutive+Mono"),
@@ -136,12 +150,15 @@ export const FUENTES = {
   "cabin-sketch": {
     familia: '"Cabin Sketch", "Comic Sans MS", sans-serif',
     peso: 700,
+    interlineado: 1.22,
     soloTitulos: true,
     direccion: google("Cabin+Sketch:wght@400;700"),
   },
   bebas: {
     familia: '"Bebas Neue", Impact, "Arial Narrow", sans-serif',
     peso: 400,
+    interlineado: 1.1,
+    ancho: 0.48,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Bebas+Neue"),
@@ -149,6 +166,7 @@ export const FUENTES = {
   "dm-serif": {
     familia: '"DM Serif Display", Georgia, serif',
     peso: 400,
+    interlineado: 1.2,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("DM+Serif+Display:ital@0;1"),
@@ -156,6 +174,9 @@ export const FUENTES = {
   bangers: {
     familia: "Bangers, Impact, sans-serif",
     peso: 400,
+    interlineado: 1.32,
+    banda: 0.14,
+    ancho: 0.52,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Bangers"),
@@ -163,12 +184,14 @@ export const FUENTES = {
   stardos: {
     familia: '"Stardos Stencil", Georgia, serif',
     peso: 700,
+    interlineado: 1.24,
     soloTitulos: true,
     direccion: google("Stardos+Stencil:wght@400;700"),
   },
   righteous: {
     familia: 'Righteous, "Trebuchet MS", sans-serif',
     peso: 400,
+    interlineado: 1.22,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Righteous"),

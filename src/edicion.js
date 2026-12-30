@@ -54,6 +54,9 @@ function crearNumeracion() {
   };
 }
 
+/** Lado de un titular con línea en la plantilla secciones: el de la alineación del bloque. */
+const ladoDe = ({ estilo }) => (componentes.LADOS_TITULAR.includes(estilo?.alineacion) ? estilo.alineacion : "izquierda");
+
 /** @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición */
 function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = {}) {
   const html = intentar(() => {
@@ -122,7 +125,8 @@ function dibujarSecciones(edicion) {
       fondo: (color) => escribirEstilo(variablesColor({ fondo: color }, paleta)),
       bloque: (bloque, aspecto, fondos) => {
         const detras = fondos.map((color) => resolverColor(color, paleta)).find(Boolean) ?? paleta.papel;
-        return dibujarBloque(numerar, bloque, aspecto, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
+        const lado = bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {};
+        return dibujarBloque(numerar, bloque, { ...aspecto, ...lado }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
       },
     }
   );

@@ -87,7 +87,7 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 ## Añadir una fuente
 
 1. Añádela a `FUENTES` en `src/fuentes.js`. Debe estar en Google Fonts y tener tildes, eñes y signos de apertura.
-2. Indica si es solo para títulos (`soloTitulos`), si no tiene negrita (`unGrosor`) y, si sus letras son muy anchas, cuánto ocupan (`ancho`).
+2. Indica si es solo para títulos (`soloTitulos`), si no tiene negrita (`unGrosor`) y, si sus letras son muy anchas, cuánto ocupan (`ancho`). Mide también su `interlineado`: el alto de una Ñ más lo que baja una g.
 3. `npm run esquema`, `GUIA-IA-SECCIONES.md` (con su uso recomendado), `docs/REFERENCIA.md` y `CHANGELOG.md`.
 
 ## Añadir una publicación de ejemplo

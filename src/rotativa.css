@@ -332,7 +332,7 @@
   --rt-base: var(--rt-tamano, 30);
   margin: 0;
   color: inherit;
-  font: var(--rt-peso-cabecera) calc(var(--rt-base) * var(--rt-unidad)) / 1.05 var(--rt-fuente-cabecera);
+  font: var(--rt-peso-cabecera) calc(var(--rt-base) * var(--rt-unidad)) / max(1.05, var(--rt-interlineado, 0)) var(--rt-fuente-cabecera);
 }
 
 .rt-encabezado__lema,
@@ -444,33 +444,55 @@
   background: linear-gradient(var(--rt-rotulador), var(--rt-rotulador)) 0 88% / 100% 38% no-repeat;
 }
 
+/* Con una forma, una palabra que no cabe encoge la letra antes de partirse. Solo se parte la que no cabe ni con la
+   letra mínima. --rt-letras es el ancho de la palabra más larga. */
+.rt-titular--forma {
+  container-type: inline-size;
+  width: 100%;
+}
+
+.rt-titular.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-2);
+  --rt-letra-minima: calc(12 * var(--rt-unidad));
+  font-size: clamp(min(var(--rt-letra-minima), var(--rt-elegido)), 100cqi / (var(--rt-letras) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
+}
+
+.rt-titular--1.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-1);
+}
+
+.rt-titular--3.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-3);
+}
+
 /* Lo justo para que la banda de cada línea toque la siguiente. */
 .rt-titular--banda .rt-titular__titulo {
   line-height: 1.1;
 }
 
 .rt-titular--banda .rt-titular__texto {
-  padding: 0.06em 0.3em;
+  padding: calc(var(--rt-relleno-banda, 0.06) * 1em) 0.3em;
   color: var(--rt-forma-tinta, var(--rt-papel));
   background: var(--rt-forma-fondo, var(--rt-acento));
 }
 
-.rt-titular--numerado .rt-titular__titulo,
-.rt-titular--linea .rt-titular__titulo {
-  display: flex;
-  justify-content: var(--rt-alineacion, flex-start);
+/* Las letras, por encima de todas las bandas: si no, la de cada línea taparía lo que baja la g de la anterior. */
+.rt-titular__letras {
+  position: relative;
 }
 
 .rt-titular--numerado .rt-titular__titulo {
+  display: flex;
   gap: 0.35em;
+  justify-content: var(--rt-alineacion, flex-start);
 }
 
-.rt-titular--linea .rt-titular__titulo {
-  align-items: center;
+/* El de nivel 1 va centrado. */
+.rt-titular--1.rt-titular--numerado .rt-titular__titulo {
+  justify-content: center;
 }
 
-.rt-titular--numerado .rt-titular__texto,
-.rt-titular--linea .rt-titular__texto {
+.rt-titular--numerado .rt-titular__texto {
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -480,34 +502,82 @@
   color: var(--rt-acento);
 }
 
-.rt-titular--linea {
-  --rt-lado-antes: var(--rt-antes, 0);
-  --rt-lado-despues: var(--rt-despues, 1);
+/* La línea va en el mismo renglón que la última palabra y sigue hasta el borde, que la corta. Reserva 2.5em: si no
+   hay tanto sitio, baja entera al renglón siguiente. */
+.rt-titular--linea .rt-titular__titulo {
+  position: relative;
+  overflow: hidden;
+  overflow: clip visible;
+  text-wrap: wrap;
 }
 
-/* El de nivel 1 va centrado: su línea sale por los dos lados. */
-.rt-titular--1 .rt-titular__titulo {
-  justify-content: center;
-}
-
-.rt-titular--1.rt-titular--linea {
-  --rt-lado-antes: 1;
-}
-
-.rt-titular--linea .rt-titular__titulo::before,
-.rt-titular--linea .rt-titular__titulo::after {
+.rt-titular--izquierda .rt-titular__titulo::after {
   content: "";
-  flex: var(--rt-lado-antes) 1 0;
-  min-width: calc(var(--rt-lado-antes) * 1.2em);
-  margin-right: calc(var(--rt-lado-antes) * 0.5em);
-  border-top: calc(var(--rt-lado-antes) * 3px) solid currentColor;
+  display: inline-block;
+  width: 100%;
+  margin-right: calc(2.5em - 100%);
+  vertical-align: 0.27em;
+  border-top: 3px solid;
 }
 
-.rt-titular--linea .rt-titular__titulo::after {
-  flex-grow: var(--rt-lado-despues);
-  min-width: calc(var(--rt-lado-despues) * 1.2em);
-  margin: 0 0 0 calc(var(--rt-lado-despues) * 0.5em);
-  border-top-width: calc(var(--rt-lado-despues) * 3px);
+/* Un espacio ancho: al final de un renglón desaparece, y un margen no. */
+.rt-titular--izquierda .rt-titular__texto::after {
+  content: " ";
+  word-spacing: 0.25em;
+}
+
+/* En el centro hay una línea a cada lado, y a la derecha, solo delante. Si el título ocupa varios renglones, se
+   cambian por una debajo. El alto de cada línea sale de comparar el del título con el de un renglón, y así una de
+   las dos opciones siempre mide cero. */
+.rt-titular--centro {
+  --rt-reserva: 5em;
+  text-align: center;
+}
+
+.rt-titular--derecha {
+  --rt-reserva: 2.5em;
+  text-align: right;
+}
+
+/* Sitio para la línea de debajo: la rejilla de la portada corta lo que sobresale de una columna. */
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo {
+  --rt-sitio: 0.3em;
+  padding-bottom: var(--rt-sitio);
+}
+
+/* El sitio de las líneas se reserva solo si el título puede caber en un renglón. --rt-largo es lo que ocupa entero,
+   en letras, y 0.8 corrige que esa cuenta va por lo alto. */
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__texto {
+  --rt-ancho: calc(var(--rt-ancho-letra, 0.62) * 1em);
+  display: inline-block;
+  position: relative;
+  max-width: min(100%, max(100% - var(--rt-reserva), var(--rt-letras) * var(--rt-ancho), (var(--rt-largo) * 0.8 * var(--rt-ancho) - 100%) * 999));
+  text-wrap: balance;
+}
+
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__texto::before,
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo::after,
+.rt-titular--centro .rt-titular__texto::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: calc(100% + 0.5em);
+  width: 100cqi;
+  height: clamp(0px, (1.7em - 100%) * 999, 3px);
+  background: currentColor;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-titular--centro .rt-titular__texto::after {
+  right: auto;
+  left: calc(100% + 0.5em);
+}
+
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo::after {
+  top: calc(100% + 0.2em - var(--rt-sitio));
+  right: 0;
+  height: clamp(0px, (100% - 1.7em) * 999, 3px);
 }
 
 /* foto
@@ -653,7 +723,7 @@
 .rt-breve__titulo {
   margin: 0;
   color: inherit;
-  font: 700 var(--rt-tamano-breve) / 1.12 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-breve) / max(1.12, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   text-wrap: balance;
 }
 
@@ -682,7 +752,7 @@
 .rt-recuadro__titulo {
   margin: 0;
   color: inherit;
-  font: 700 var(--rt-tamano-recuadro) / 1.1 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-recuadro) / max(1.1, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   text-align: center;
   text-wrap: balance;
 }
@@ -724,7 +794,7 @@
 .rt-palabra__termino {
   margin: var(--rt-espacio-xs) 0;
   color: inherit;
-  font: italic 400 var(--rt-tamano-palabra) / 1.1 var(--rt-fuente-titular);
+  font: italic 400 var(--rt-tamano-palabra) / max(1.1, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
 }
 
 .rt-palabra__idioma {
@@ -1031,7 +1101,7 @@
 .rt-grafica__titulo {
   margin: 0 0 var(--rt-espacio-m);
   color: inherit;
-  font: 700 var(--rt-tamano-recuadro) / 1.15 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-recuadro) / max(1.15, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   overflow-wrap: anywhere;
 }
 
@@ -1609,12 +1679,17 @@
   text-align: inherit;
 }
 
-.rt-secciones .rt-titular--1.rt-titular--linea {
-  --rt-lado-antes: var(--rt-antes, 0);
+.rt-secciones .rt-titular--1.rt-titular--numerado .rt-titular__titulo {
+  justify-content: var(--rt-alineacion, flex-start);
 }
 
-.rt-secciones .rt-titular--1 .rt-titular__titulo {
-  justify-content: var(--rt-alineacion, flex-start);
+/* Entre bloques siempre hay hueco para la línea de debajo. */
+.rt-secciones .rt-titular--forma .rt-titular__titulo {
+  --rt-sitio: 0em;
+}
+
+.rt-secciones .rt-titular.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
 
 .rt-secciones .rt-titular--2 {
@@ -1633,7 +1708,7 @@
 .rt-secciones .rt-titular__titulo {
   font-weight: var(--rt-peso, var(--rt-peso-titular));
   font-style: var(--rt-inclinacion, normal);
-  line-height: 1.06;
+  line-height: max(1.06, var(--rt-interlineado, 0));
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
@@ -1757,7 +1832,7 @@
   --rt-base: var(--rt-tamano, 26);
   font-weight: var(--rt-peso, var(--rt-peso-titular));
   font-style: var(--rt-inclinacion, normal);
-  line-height: 1.16;
+  line-height: max(1.16, var(--rt-interlineado, 0));
   overflow-wrap: anywhere;
 }
 
@@ -2070,6 +2145,11 @@
   .rt-secciones :is(.rt-titular__titulo, .rt-palabra__termino, .rt-cifra__valor, .rt-cita__texto, .rt-grafica__titulo) {
     --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
     font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
+  }
+
+  .rt-secciones .rt-titular.rt-titular--forma .rt-titular__titulo {
+    --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
+    --rt-letra-minima: max(9pt, 0.3 * var(--rt-elegido));
   }
 
   .rt-secciones .rt-palabra {

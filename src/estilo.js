@@ -49,13 +49,14 @@ export function variablesPagina(fuentes, paleta) {
     "fuente-datos": familiaDeTexto(textos),
     ...(titulos.unGrosor || textos.unGrosor ? { sintesis: "none" } : {}),
     ...(titulos.ancho ? { "ancho-letra": titulos.ancho } : {}),
+    ...(titulos.interlineado ? { interlineado: titulos.interlineado } : {}),
   };
 }
 
 /** Lo que ocupa una letra normal, en partes de su tamaño. */
 const ANCHO_LETRA = 0.62;
 
-/** Variables de la fuente propia de un bloque. Las dos últimas solo hacen falta si cambian las de la página. */
+/** Variables de la fuente propia de un bloque. Las tres últimas solo hacen falta si cambian las de la página. */
 function variablesFuente(fuente, { titulos, textos }) {
   return {
     "fuente-titular": fuente.familia,
@@ -64,6 +65,7 @@ function variablesFuente(fuente, { titulos, textos }) {
     "fuente-datos": familiaDeTexto(fuente),
     ...(fuente.unGrosor || titulos.unGrosor || textos.unGrosor ? { sintesis: fuente.unGrosor ? "none" : "auto" } : {}),
     ...(fuente.ancho || titulos.ancho ? { "ancho-letra": fuente.ancho ?? ANCHO_LETRA } : {}),
+    ...(fuente.interlineado || titulos.interlineado ? { interlineado: fuente.interlineado ?? 0 } : {}),
   };
 }
 
@@ -75,22 +77,19 @@ export function variablesCabecera(aspecto, paleta) {
     ...variablesColor(aspecto, paleta),
     ...(fuente ? { "fuente-cabecera": fuente.familia, "peso-cabecera": fuente.peso } : {}),
     ...(fuente?.unGrosor ? { sintesis: "none" } : {}),
+    ...(fuente ? { interlineado: fuente.interlineado ?? 0 } : {}),
   };
 }
 
 /** Campos con letra grande, donde una palabra larga podría no caber en su columna. */
 const GRANDES = { titular: "titulo", articulo: "titulo", grafica: "titulo", palabra: "palabra", cifra: "valor", cita: "texto" };
 
-/** Letras que ocupa lo que acompaña a un título en algunas de sus formas. */
-const LETRAS_DE_FORMA = { banda: 1, numerado: 4, linea: 3 };
-
 /** Letras de la palabra más larga del texto grande de un bloque, para ajustarla al imprimir. */
 function letrasDe({ tipo, datos }) {
   const texto = esObjeto(datos) ? datos[buscarEn(GRANDES, tipo)] : null;
   if (typeof texto !== "string") return {};
   const letras = texto.split(/\s+/).reduce((maximo, palabra) => Math.max(maximo, palabra.length), 0);
-  if (letras === 0) return {};
-  return { letras: letras + ((tipo === "titular" && buscarEn(LETRAS_DE_FORMA, datos.forma)) || 0) };
+  return letras === 0 ? {} : { letras };
 }
 
 /** Color de la banda o del rotulador de un titular, o null si su forma no lleva. */
@@ -105,7 +104,7 @@ export function fondoDeForma({ tipo, datos, estilo }, fondo, paleta) {
 /** Tipos cuyos textos admiten marcas, como la negrita. */
 const CON_MARCAS = ["texto", "lista", "tabla"];
 
-/** A qué lados de un texto van sus líneas: 1 si hay y 0 si no. Con el texto a un lado, solo queda la del otro. */
+/** A qué lados del texto de un filete van sus líneas: 1 si hay y 0 si no. Con el texto a un lado, solo queda la otra. */
 const LINEAS = { izquierda: { antes: 0, despues: 1 }, centro: { antes: 1, despues: 1 }, derecha: { antes: 1, despues: 0 } };
 
 /** Variables que dependen de lo que lleva el bloque y del color que tiene detrás. */
@@ -116,16 +115,18 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   const detras = fondoDeForma({ tipo, datos, estilo }, fondo, paleta);
   if (detras) {
     variables["forma-fondo"] = detras;
-    if (datos.forma === "banda") variables["forma-tinta"] = resolverColor(estilo.color, paleta) ?? textoSobre(detras, paleta);
+    if (datos.forma === "banda") {
+      variables["forma-tinta"] = resolverColor(estilo.color, paleta) ?? textoSobre(detras, paleta);
+      const { banda } = buscarFuente(estilo.fuente) ?? leerFuentes(fuentes).titulos;
+      if (banda) variables["relleno-banda"] = banda;
+    }
   }
   const fuente = buscarFuente(estilo.fuente) ?? leerFuentes(fuentes).textos;
   if (CON_MARCAS.includes(tipo) && fuente.unGrosor) {
     const texto = resolverColor(estilo.color, paleta) ?? textoSobre(fondo, paleta);
     variables.rotulador = marcadorSobre(fondo, texto, paleta);
   }
-  if (tipo === "filete" || (tipo === "titular" && datos?.forma === "linea")) {
-    Object.assign(variables, buscarEn(LINEAS, estilo.alineacion));
-  }
+  if (tipo === "filete") Object.assign(variables, buscarEn(LINEAS, estilo.alineacion));
   const colorIcono = Object.hasOwn(estiloDe(tipo), "colorIcono") ? resolverColor(estilo.colorIcono, paleta) : null;
   if (colorIcono) variables["color-icono"] = colorIcono;
   return variables;
