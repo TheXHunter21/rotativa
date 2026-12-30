@@ -167,3 +167,30 @@ test("en un filete se miran por separado la línea, el texto y el icono", () => 
   assert.deepEqual(filete({ forma: "texto", texto: "T" }, { color: "#bbbbbb" }), ["El texto"]);
   assert.deepEqual(filete({ forma: "onda" }, { color: "#bbbbbb" }), []);
 });
+
+test("la forma de una cita pone un fondo, y el color se compara con él", () => {
+  const con = (forma, estilo) => tipos([bloque("cita", { texto: "T", forma }, estilo)]);
+  assert.deepEqual(con("color", { color: "#ffffff" }), []);
+  assert.deepEqual(con("normal", { color: "#ffffff" }), ["b contraste"]);
+  assert.deepEqual(con("globo", { color: "tinta", fondo: "tinta" }), ["b contraste"]);
+  assert.deepEqual(con("lineas", { color: "tinta", fondo: "tinta" }), []);
+});
+
+test("la imagen de una cita es opcional, pero si está necesita descripción", () => {
+  const con = (datos) => tipos([bloque("cita", { texto: "T", forma: "globo", ...datos })]);
+  assert.deepEqual(con({}), []);
+  assert.deepEqual(con({ imagen: "" }), []);
+  assert.deepEqual(con({ imagen: "img/a.svg" }), ["b imagen"]);
+  assert.deepEqual(con({ imagen: "img/a.svg", alternativo: "Retrato" }), []);
+});
+
+test("avisa del color de la variación de una cifra", () => {
+  const con = (colorVariacion) => tipos([bloque("cifra", { valor: 1, variacion: "+2" }, { colorVariacion })]);
+  assert.deepEqual(con("secundario"), ["b contraste"]);
+  assert.deepEqual(con("principal"), []);
+});
+
+test("los corchetes de un código dentro de una frase no son un hueco", () => {
+  assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]` y sigue" })]), []);
+  assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]`, [tu nombre]" })]), ["b hueco"]);
+});

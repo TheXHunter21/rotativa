@@ -3284,15 +3284,10 @@
                 "enum": [
                   "articulo",
                   "foto",
-                  "cita",
                   "breve",
                   "palabra",
-                  "texto",
-                  "lista",
-                  "tabla",
                   "formula",
-                  "referencias",
-                  "cifra"
+                  "referencias"
                 ]
               }
             }
@@ -3399,6 +3394,7 @@
               "tipo": {
                 "enum": [
                   "titular",
+                  "cita",
                   "recuadro",
                   "codigo"
                 ]
@@ -3620,6 +3616,124 @@
             "properties": {
               "tipo": {
                 "enum": [
+                  "texto",
+                  "lista",
+                  "tabla"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "secreto": {
+                        "description": "Cómo se ve lo que va entre barras dobles",
+                        "enum": [
+                          "tapado",
+                          "difuminado",
+                          "hueco",
+                          "",
+                          null
+                        ]
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
                   "grafica"
                 ]
               }
@@ -3687,6 +3801,116 @@
                       },
                       "colorDatos": {
                         "description": "Solo para las barras o la línea, no para los textos",
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "cifra"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "colorVariacion": {
+                        "description": "El de la variación y su flecha. Si falta, el del texto",
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
@@ -3984,9 +4208,40 @@
               "additionalProperties": false,
               "properties": {
                 "texto": {
+                  "description": "Sin comillas: se ponen solas",
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "autor": {
+                  "$ref": "#/$defs/textoOpcional"
+                },
+                "forma": {
+                  "description": "globo y globo-borde admiten la imagen de quien habla",
+                  "enum": [
+                    "normal",
+                    "comillas-grandes",
+                    "globo",
+                    "globo-borde",
+                    "lineas",
+                    "color",
+                    "",
+                    null
+                  ]
+                },
+                "comillas": {
+                  "description": "false las quita",
+                  "enum": [
+                    true,
+                    false,
+                    "",
+                    null
+                  ]
+                },
+                "imagen": {
+                  "description": "La de quien habla. Solo en los globos",
+                  "$ref": "#/$defs/imagen"
+                },
+                "alternativo": {
+                  "description": "Qué se ve en la imagen",
                   "$ref": "#/$defs/textoOpcional"
                 },
                 "despuesDe": {
@@ -4184,9 +4439,40 @@
       "additionalProperties": false,
       "properties": {
         "texto": {
+          "description": "Sin comillas: se ponen solas",
           "$ref": "#/$defs/textoObligatorio"
         },
         "autor": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "forma": {
+          "description": "globo y globo-borde admiten la imagen de quien habla",
+          "enum": [
+            "normal",
+            "comillas-grandes",
+            "globo",
+            "globo-borde",
+            "lineas",
+            "color",
+            "",
+            null
+          ]
+        },
+        "comillas": {
+          "description": "false las quita",
+          "enum": [
+            true,
+            false,
+            "",
+            null
+          ]
+        },
+        "imagen": {
+          "description": "La de quien habla. Solo en los globos",
+          "$ref": "#/$defs/imagen"
+        },
+        "alternativo": {
+          "description": "Qué se ve en la imagen",
           "$ref": "#/$defs/textoOpcional"
         }
       }
@@ -4407,7 +4693,7 @@
       "additionalProperties": false,
       "properties": {
         "texto": {
-          "description": "Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos",
+          "description": "Admite **negrita**, *cursiva*, [enlaces](https://…), `código` y ||secreto||. Una línea en blanco separa párrafos",
           "$ref": "#/$defs/textoObligatorio"
         },
         "columnas": {
@@ -4438,14 +4724,112 @@
       "additionalProperties": false,
       "properties": {
         "puntos": {
-          "description": "Admite las mismas marcas que texto",
-          "$ref": "#/$defs/textosObligatorios"
+          "description": "Textos, con las mismas marcas que texto, u objetos",
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/textoOpcional"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "texto"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "texto": {
+                    "$ref": "#/$defs/textoObligatorio"
+                  },
+                  "marca": {
+                    "description": "La de este punto, con las formas check, equis y casillas",
+                    "enum": [
+                      "check",
+                      "equis",
+                      "",
+                      null
+                    ]
+                  },
+                  "marcada": {
+                    "description": "Solo con la forma casillas: true si sale ya marcada",
+                    "enum": [
+                      true,
+                      false,
+                      "",
+                      null
+                    ]
+                  }
+                }
+              }
+            ]
+          },
+          "contains": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/textoObligatorio"
+              },
+              {
+                "type": "object",
+                "required": [
+                  "texto"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "texto": {
+                    "$ref": "#/$defs/textoObligatorio"
+                  },
+                  "marca": {
+                    "description": "La de este punto, con las formas check, equis y casillas",
+                    "enum": [
+                      "check",
+                      "equis",
+                      "",
+                      null
+                    ]
+                  },
+                  "marcada": {
+                    "description": "Solo con la forma casillas: true si sale ya marcada",
+                    "enum": [
+                      true,
+                      false,
+                      "",
+                      null
+                    ]
+                  }
+                }
+              }
+            ]
+          }
         },
         "forma": {
           "enum": [
             "puntos",
             "numeros",
             "casillas",
+            "romanos",
+            "letras",
+            "circulos",
+            "check",
+            "equis",
+            "estrellas",
+            "",
+            null
+          ]
+        },
+        "cierre": {
+          "description": "Lo que va tras el número o la letra. No se usa en circulos",
+          "enum": [
+            "punto",
+            "parentesis",
+            "",
+            null
+          ]
+        },
+        "marca": {
+          "description": "Solo con la forma casillas: permite pulsarlas y dice con qué se marcan",
+          "enum": [
+            "check",
+            "equis",
             "",
             null
           ]
@@ -4629,6 +5013,33 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "texto": {
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "forma": {
+          "enum": [
+            "normal",
+            "decimales",
+            "proporcion",
+            "rango",
+            "cambio",
+            "",
+            null
+          ]
+        },
+        "segundo": {
+          "description": "El otro número. Solo con las formas proporcion, rango y cambio",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "entre": {
+          "description": "Lo que va entre los dos números. Si falta, de cada en proporcion y a en rango",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "variacion": {
+          "description": "Cuánto cambia, con su signo: +12 %. Sale con una flecha",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "margen": {
+          "description": "Margen de error, sin el signo ±: 0,02 s",
           "$ref": "#/$defs/textoOpcional"
         }
       }

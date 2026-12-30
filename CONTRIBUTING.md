@@ -21,7 +21,7 @@ Cada archivo solo importa de los que tiene encima, para evitar dependencias circ
 |---|---|
 | `src/datos.js` | Lee, comprueba y escapa valores. `ErrorRotativa` |
 | `src/colores.js` | Comprueba los colores, los calcula y mide su contraste |
-| `src/marcas.js` | `**negrita**`, `*cursiva*`, enlaces y párrafos |
+| `src/marcas.js` | `**negrita**`, `*cursiva*`, enlaces, código, texto secreto y párrafos |
 | `src/fuentes.js` | Las fuentes que se pueden elegir y sus direcciones |
 | `src/iconos.js` | Los dibujos de los iconos, sin color propio |
 | `src/formulas.js` | Convierte las piezas de una fórmula en MathML |
@@ -108,7 +108,7 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 
 - `npm run esquema` actualiza el esquema y `npm test` pasa entero. Las pruebas avisan si falta algún paso.
 - La demo se ve bien a 1280, 900 y 390 px: todas las publicaciones, la portada clásica en sus tres distribuciones y los componentes sueltos. Las publicaciones, también en PDF.
-- El HTML de las ediciones de la 0.1, la 0.2 y la 0.3 no cambia: `test/compatibilidad.test.js` lo comprueba con los archivos de `test/fijos`, que no se actualizan.
+- El HTML de las ediciones de la 0.1, la 0.2 y la 0.3 no cambia: `test/compatibilidad.test.js` lo comprueba con los archivos de `test/fijos`, que no se actualizan. La única excepción son las citas, que cambiaron en la 0.4 y se comparan enteras con `citas-0.4.json`.
 - En la portada clásica, el orden de lectura en móvil es noticia principal, derecha, izquierda e inferior.
 - El cambio está anotado en `CHANGELOG.md`.
 

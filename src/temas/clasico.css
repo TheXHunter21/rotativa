@@ -7,6 +7,11 @@
   --rt-tinta-suave: #45433d;
   --rt-hilo: #a9a69d;
   --rt-acento: #1d3d6b;
+  /* Lo que está bien, lo que está mal y las estrellas, con su relleno */
+  --rt-bien: #0b6b55;
+  --rt-mal: #b42318;
+  --rt-estrella: #b86e00;
+  --rt-estrella-relleno: #ffc83d;
 
   /* Fuentes: la primera es de Google Fonts; las demás, alternativas del sistema */
   --rt-peso-cabecera: 400;

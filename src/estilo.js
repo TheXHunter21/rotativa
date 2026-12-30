@@ -3,10 +3,10 @@
 // Cada fondo redefine las variables de color del tema, así que los componentes se adaptan sin saberlo.
 // Todo es tolerante: un valor mal escrito se ignora. De avisar se encarga validar().
 
-import { bandaSobre, destacadoSobre, marcadorSobre, resolverColor, textoSobre } from "./colores.js";
+import { bandaSobre, destacadoSobre, marcadorSobre, resolverColor, signoSobre, textoSobre } from "./colores.js";
 import { ALINEACIONES, TAMANOS } from "./componentes.js";
 import { enLimites, esObjeto } from "./datos.js";
-import { estiloDe } from "./formato.js";
+import { CON_MARCAS, estiloDe, tieneFondo } from "./formato.js";
 import { buscarFuente, familiaDeTexto, leerFuentes } from "./fuentes.js";
 
 /** Valor de una tabla para una clave que viene de la edición, y por tanto puede ser cualquier cosa. */
@@ -32,9 +32,6 @@ export function variablesColor({ fondo, color }, paleta) {
     ...(codigoColor ? pintar(codigoColor) : {}),
   };
 }
-
-/** Indica si el fondo que elige un bloque es el de toda su caja. El de un titular es solo el de su banda o su rotulador. */
-export const tieneFondo = (tipo) => tipo !== "titular" && Object.hasOwn(estiloDe(tipo), "fondo");
 
 /** Variables de toda la página. */
 export function variablesPagina(fuentes, paleta) {
@@ -86,37 +83,56 @@ const GRANDES = { titular: "titulo", articulo: "titulo", grafica: "titulo", pala
 
 /** Letras de la palabra más larga del texto grande de un bloque, para ajustarla al imprimir. */
 function letrasDe({ tipo, datos }) {
-  const texto = esObjeto(datos) ? datos[buscarEn(GRANDES, tipo)] : null;
-  if (typeof texto !== "string") return {};
-  const letras = texto.split(/\s+/).reduce((maximo, palabra) => Math.max(maximo, palabra.length), 0);
-  return letras === 0 ? {} : { letras };
+  if (!esObjeto(datos)) return {};
+  const textos = [datos[buscarEn(GRANDES, tipo)], tipo === "cifra" ? datos.segundo : null].filter((texto) => typeof texto === "string");
+  const letras = textos.join(" ").split(/\s+/).reduce((maximo, palabra) => Math.max(maximo, palabra.length), 0);
+  // Una comilla puede ir pegada a la palabra más larga.
+  return letras === 0 ? {} : { letras: tipo === "cita" ? letras + 1 : letras };
 }
 
-/** Color de la banda o del rotulador de un titular, o null si su forma no lleva. */
+/** Formas que llevan un color detrás del texto, y cómo se elige si no lo dice el estilo. */
+const FONDOS_DE_FORMA = {
+  titular: { banda: bandaSobre, marcador: rotularSobre },
+  cita: { color: bandaSobre, globo: rotularSobre, "globo-borde": (fondo) => fondo },
+};
+
+function rotularSobre(fondo, paleta, color) {
+  return marcadorSobre(fondo, color ?? textoSobre(fondo, paleta), paleta);
+}
+
+/** Color que la forma de un titular o de una cita pone detrás de su texto, o null si no lleva. */
 export function fondoDeForma({ tipo, datos, estilo }, fondo, paleta) {
-  if (tipo !== "titular" || !["marcador", "banda"].includes(datos?.forma)) return null;
-  const elegido = resolverColor(estilo?.fondo, paleta);
-  if (elegido) return elegido;
-  if (datos.forma === "banda") return bandaSobre(fondo, paleta);
-  return marcadorSobre(fondo, resolverColor(estilo?.color, paleta) ?? textoSobre(fondo, paleta), paleta);
+  const elegir = buscarEn(buscarEn(FONDOS_DE_FORMA, tipo) ?? {}, datos?.forma);
+  if (!elegir) return null;
+  return resolverColor(estilo?.fondo, paleta) ?? elegir(fondo, paleta, resolverColor(estilo?.color, paleta));
 }
 
-/** Tipos cuyos textos admiten marcas, como la negrita. */
-const CON_MARCAS = ["texto", "lista", "tabla"];
+/** Los colores de los signos que dibuja una lista. */
+function signosDe({ forma, marca, puntos }) {
+  if (forma === "estrellas") return ["estrella"];
+  if (!["check", "equis", "casillas"].includes(forma)) return [];
+  const usadas = [forma, marca, ...(Array.isArray(puntos) ? puntos.map((punto) => punto?.marca) : [])];
+  // Una casilla marcada con un check es del color de la edición.
+  return [forma !== "casillas" && usadas.includes("check") && "bien", usadas.includes("equis") && "mal"].filter(Boolean);
+}
 
 /** A qué lados del texto de un filete van sus líneas: 1 si hay y 0 si no. Con el texto a un lado, solo queda la otra. */
 const LINEAS = { izquierda: { antes: 0, despues: 1 }, centro: { antes: 1, despues: 1 }, derecha: { antes: 1, despues: 0 } };
 
 /** Variables que dependen de lo que lleva el bloque y del color que tiene detrás. */
 function variablesContenido(bloque, fondo, paleta, fuentes) {
+  // La cita de un artículo no tiene estilo propio.
+  if (bloque.tipo === "articulo" && esObjeto(bloque.datos?.cita)) {
+    return variablesContenido({ tipo: "cita", datos: bloque.datos.cita }, fondo, paleta, fuentes);
+  }
   const { tipo, datos } = bloque;
   const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
   const variables = {};
   const detras = fondoDeForma({ tipo, datos, estilo }, fondo, paleta);
   if (detras) {
     variables["forma-fondo"] = detras;
+    if (datos.forma !== "marcador") variables["forma-tinta"] = resolverColor(estilo.color, paleta) ?? textoSobre(detras, paleta);
     if (datos.forma === "banda") {
-      variables["forma-tinta"] = resolverColor(estilo.color, paleta) ?? textoSobre(detras, paleta);
       const { banda } = buscarFuente(estilo.fuente) ?? leerFuentes(fuentes).titulos;
       if (banda) variables["relleno-banda"] = banda;
     }
@@ -126,9 +142,14 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
     const texto = resolverColor(estilo.color, paleta) ?? textoSobre(fondo, paleta);
     variables.rotulador = marcadorSobre(fondo, texto, paleta);
   }
+  if (tipo === "lista" && esObjeto(datos)) {
+    for (const signo of signosDe(datos)) variables[signo] = signoSobre(signo, fondo, paleta);
+  }
   if (tipo === "filete") Object.assign(variables, buscarEn(LINEAS, estilo.alineacion));
   const colorIcono = Object.hasOwn(estiloDe(tipo), "colorIcono") ? resolverColor(estilo.colorIcono, paleta) : null;
   if (colorIcono) variables["color-icono"] = colorIcono;
+  const colorVariacion = tipo === "cifra" ? resolverColor(estilo.colorVariacion, paleta) : null;
+  if (colorVariacion) variables["color-variacion"] = colorVariacion;
   return variables;
 }
 

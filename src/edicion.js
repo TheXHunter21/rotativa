@@ -4,7 +4,7 @@ import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
 import { variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
-import { ESTILOS, plantillaDe, TEMAS, TIPOS_BLOQUE } from "./formato.js";
+import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
 
@@ -57,8 +57,15 @@ function crearNumeracion() {
 /** Lado de un titular con línea en la plantilla secciones: el de la alineación del bloque. */
 const ladoDe = ({ estilo }) => (componentes.LADOS_TITULAR.includes(estilo?.alineacion) ? estilo.alineacion : "izquierda");
 
-/** @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición */
-function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = {}) {
+/** Clase de un bloque que elige cómo se ven sus secretos. */
+const claseSecreto = ({ tipo, estilo }) =>
+  CON_MARCAS.includes(tipo) && SECRETOS.indexOf(estilo?.secreto) > 0 ? ` rt-bloque--${estilo.secreto}` : "";
+
+/**
+ * @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición
+ * @param {object|null} [variables] las del estilo del bloque, o null en una plantilla que no lo admite
+ */
+function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = null) {
   const html = intentar(() => {
     if (falta(bloque.tipo)) throw new ErrorRotativa("A este bloque le falta el tipo.");
     if (!TIPOS_BLOQUE.includes(bloque.tipo)) {
@@ -75,8 +82,8 @@ function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = {
     return componentes[bloque.tipo](datos);
   });
   const id = marcar("data-rt-bloque", bloque.id);
-  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables.papel ? " rt-bloque--fondo" : ""}`;
-  return `<div class="${clases}"${id}${escribirEstilo(variables)}>${html}</div>`;
+  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables?.papel ? " rt-bloque--fondo" : ""}${variables ? claseSecreto(bloque) : ""}`;
+  return `<div class="${clases}"${id}${escribirEstilo(variables ?? {})}>${html}</div>`;
 }
 
 function dibujarClasica(edicion) {

@@ -28,3 +28,8 @@ test("texto escapa el HTML malicioso, también dentro de las marcas", () => {
   const html = texto({ texto: `${malo} **${malo}** [${malo}](https://a.es/${malo}) [x](javascript:alert(1))` });
   assert.doesNotMatch(html, /<script|href="javascript/);
 });
+
+test("la letra capital no destapa un secreto", () => {
+  assert.doesNotMatch(texto({ texto: "||Lima|| es la capital", capital: true }), /--capital/);
+  assert.doesNotMatch(texto({ texto: "**||Lima||** es la capital", capital: true }), /--capital/);
+});

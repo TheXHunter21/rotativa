@@ -1,0 +1,23 @@
+{
+  "0.1-tres": [
+    "<figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Es un pequeño paso para un hombre, pero un gran salto para la humanidad»</blockquote><figcaption class=\"rt-cita__autor\">Neil Armstrong</figcaption></figure>",
+    "<div class=\"rt-bloque\" data-rt-bloque=\"aldrin-cita\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Magnífica desolación»</blockquote><figcaption class=\"rt-cita__autor\">Buzz Aldrin, al pisar la Luna</figcaption></figure>"
+  ],
+  "0.1-dos": [
+    "<figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Es un pequeño paso para un hombre, pero un gran salto para la humanidad»</blockquote><figcaption class=\"rt-cita__autor\">Neil Armstrong</figcaption></figure>",
+    "<div class=\"rt-bloque\" data-rt-bloque=\"aldrin-cita\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Magnífica desolación»</blockquote><figcaption class=\"rt-cita__autor\">Buzz Aldrin, al pisar la Luna</figcaption></figure>"
+  ],
+  "0.1-una": [
+    "<figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Es un pequeño paso para un hombre, pero un gran salto para la humanidad»</blockquote><figcaption class=\"rt-cita__autor\">Neil Armstrong</figcaption></figure>",
+    "<div class=\"rt-bloque\" data-rt-bloque=\"aldrin-cita\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Magnífica desolación»</blockquote><figcaption class=\"rt-cita__autor\">Buzz Aldrin, al pisar la Luna</figcaption></figure>"
+  ],
+  "0.2": [
+    "<div class=\"rt-bloque\" data-rt-bloque=\"b16\" style=\"--rt-inclinacion:italic;--rt-letras:6\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Una frase»</blockquote><figcaption class=\"rt-cita__autor\">Ana Ruiz</figcaption></figure>",
+    "<figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Una cita»</blockquote></figure>"
+  ],
+  "0.3": [
+    "<div class=\"rt-bloque\" data-rt-bloque=\"b16\" style=\"--rt-inclinacion:italic;--rt-letras:6\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Una frase»</blockquote><figcaption class=\"rt-cita__autor\">Ana Ruiz</figcaption></figure>",
+    "<figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Una cita»</blockquote></figure>",
+    "<div class=\"rt-bloque\" data-rt-bloque=\"n15\" style=\"--rt-alineacion:center;--rt-letras:6\"><figure class=\"rt-cita\"><blockquote class=\"rt-cita__texto\">«Una frase»</blockquote><figcaption class=\"rt-cita__autor\">Ana Ruiz</figcaption></figure>"
+  ]
+}

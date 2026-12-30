@@ -228,3 +228,41 @@ test("colorIcono solo cambia el icono de un filete", () => {
   assert.match(variablesDe("filete", { forma: "icono" }, { colorIcono: "#aa2211" }), /--rt-color-icono:#aa2211/);
   assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { colorIcono: "#aa2211" }), /color-icono/);
 });
+
+test("la forma de una cita toma su color del fondo que tiene detrás, también dentro de un artículo", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, fondo) => variablesDe("cita", { texto: "T", forma }, estilo, { colores }, { fondo });
+  assert.match(con("color"), /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+  assert.match(con("color", null, "principal"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo-borde", null, "secundario"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo", { fondo: "tinta" }), /--rt-forma-fondo:#10182b;--rt-forma-tinta:#ffffff/);
+  assert.doesNotMatch(con("lineas", { fondo: "tinta" }), /forma-fondo|--rt-papel/);
+  const deArticulo = variablesDe("articulo", { parrafos: ["P"], cita: { texto: "T", forma: "color" } }, null, { colores }, {});
+  assert.match(deArticulo, /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+});
+
+test("los colores de los signos solo se escriben en las listas que los usan", () => {
+  const con = (datos) => variablesDe("lista", { puntos: ["a"], ...datos }, null, {}, {}) ?? "";
+  assert.match(con({ forma: "check" }), /--rt-bien:#[0-9a-f]{6}$/);
+  assert.match(con({ forma: "check", puntos: ["a", { texto: "b", marca: "equis" }] }), /--rt-bien:#\w{6};--rt-mal:#\w{6}$/);
+  assert.match(con({ forma: "casillas", marca: "equis" }), /--rt-mal/);
+  assert.match(con({ forma: "estrellas" }), /--rt-estrella/);
+  assert.doesNotMatch(con({ forma: "romanos" }), /--rt-(bien|mal|estrella)/);
+  assert.doesNotMatch(con({ marca: "check" }), /--rt-(bien|mal|estrella)/);
+});
+
+test("secreto elige cómo se ve lo tapado, solo donde hay marcas", () => {
+  const clases = (tipo, datos, secreto) =>
+    renderizar(edicion([seccion({ contenido: [[{ id: "b", tipo, datos, estilo: { secreto } }]] })])).match(/<div class="(rt-bloque[^"]*)"/)[1];
+  assert.equal(clases("texto", { texto: "||a||" }, "hueco"), "rt-bloque rt-bloque--hueco");
+  assert.equal(clases("lista", { puntos: ["||a||"] }, "difuminado"), "rt-bloque rt-bloque--difuminado");
+  assert.equal(clases("tabla", { filas: [["||a||"]] }, "tapado"), "rt-bloque");
+  assert.equal(clases("texto", { texto: "a" }, "borroso"), "rt-bloque");
+  assert.equal(clases("titular", { titulo: "a" }, "hueco"), "rt-bloque");
+});
+
+test("colorVariacion solo cambia la variación de una cifra", () => {
+  assert.match(variablesDe("cifra", { valor: 1, variacion: "+2" }, { colorVariacion: "#0b6b55" }, {}, {}), /--rt-color-variacion:#0b6b55/);
+  assert.doesNotMatch(variablesDe("lista", { puntos: ["a"] }, { colorVariacion: "#0b6b55" }, {}, {}) ?? "", /variacion/);
+});

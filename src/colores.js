@@ -94,3 +94,16 @@ export function bandaSobre(fondo, paleta) {
 export function destacadoSobre(fondo, paleta) {
   return seLee(paleta.principal, fondo) ? paleta.principal : textoSobre(fondo, paleta);
 }
+
+/** Colores de lo que está bien, de lo que está mal y de las estrellas. Son los mismos que en el tema. */
+const SIGNOS = { bien: "#0b6b55", mal: "#b42318", estrella: "#b86e00" };
+
+/** Lo que tiene que contrastar cada uno. Una estrella es solo un adorno. */
+const CONTRASTE_SIGNOS = { bien: CONTRASTE_MINIMO, mal: CONTRASTE_MINIMO, estrella: 3 };
+
+/** Color de un signo, más cercano al del texto si hace falta para que se distinga sobre un fondo. */
+export function signoSobre(signo, fondo, paleta) {
+  const texto = textoSobre(fondo, paleta);
+  const tonos = [0, 0.15, 0.3, 0.45, 0.6, 0.75].map((parte) => mezclar(SIGNOS[signo], texto, parte));
+  return tonos.find((color) => contraste(color, fondo) >= CONTRASTE_SIGNOS[signo]) ?? texto;
+}

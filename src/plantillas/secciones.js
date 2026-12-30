@@ -34,7 +34,7 @@ const LETRAS = 105;
 const ALTOS = { foto: 14, grafica: 13, formula: 4 };
 
 /** Campos que no se ven, o que ocupan lo mismo digan lo que digan. */
-const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono"];
+const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca"];
 
 /** Renglones que ocupa un bloque en papel, a ojo, en una columna con esa parte del ancho. */
 function contarRenglones({ tipo, datos }, parte) {
@@ -47,7 +47,7 @@ function contarRenglones({ tipo, datos }, parte) {
     if (typeof valor === "string") total += Math.max(1, valor.length / (LETRAS * parte));
   };
   for (const [campo, valor] of Object.entries(datos)) {
-    if (campo === "forma" && ["titular", "filete"].includes(tipo)) continue;
+    if (campo === "forma" && ["titular", "filete", "cita", "cifra"].includes(tipo)) continue;
     if (SIN_ALTO.includes(campo) || (tipo === "grafica" && campo === "datos")) continue;
     contar(valor);
     for (const elemento of lista(valor)) {

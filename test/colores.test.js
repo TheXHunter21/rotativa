@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { bandaSobre, contraste, destacadoSobre, esColor, leerPaleta, marcadorSobre, resolverColor, textoSobre } from "../src/colores.js";
+import { bandaSobre, contraste, destacadoSobre, esColor, leerPaleta, marcadorSobre, resolverColor, signoSobre, textoSobre } from "../src/colores.js";
 
 const paleta = leerPaleta({ principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" });
 
@@ -75,5 +75,15 @@ test("el rotulador y la banda automáticos dejan leer el texto sobre cualquier f
       assert.ok(contraste(banda, fondo) >= 1.5, `banda ${banda} sobre ${fondo}`);
       assert.ok(contraste(textoSobre(banda, colores), banda) >= 4.5);
     }
+  }
+});
+
+test("los signos de una lista se distinguen sobre cualquier fondo, y conservan su color si pueden", () => {
+  assert.equal(signoSobre("bien", "#ffffff", paleta), "#0b6b55");
+  for (const r of ["00", "44", "88", "cc", "ff"]) for (const g of ["00", "44", "88", "cc", "ff"]) for (const b of ["00", "88", "ff"]) {
+    const fondo = `#${r}${g}${b}`;
+    assert.ok(contraste(signoSobre("bien", fondo, paleta), fondo) >= 4.5, fondo);
+    assert.ok(contraste(signoSobre("mal", fondo, paleta), fondo) >= 4.5, fondo);
+    assert.ok(contraste(signoSobre("estrella", fondo, paleta), fondo) >= 3, fondo);
   }
 });

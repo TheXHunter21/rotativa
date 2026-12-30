@@ -84,9 +84,11 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fuente` | una de la lista de `fuentes` |
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
-| `fondo` | un color. Solo en `recuadro`, `codigo` y `titular`. En un `titular` es el de la banda o el del rotulador, y sin una de esas dos formas no se ve |
+| `fondo` | un color. Solo en `recuadro`, `codigo`, `titular` y `cita`. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
 | `colorIcono` | un color para el icono de un `filete`. Sin él, el de la línea |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
+| `colorVariacion` | un color para la variación de una `cifra` y su flecha. Sin él, el del texto |
+| `secreto` | cómo se ve un [texto secreto](#texto-con-marcas): `tapado` (por defecto), `difuminado` o `hueco`. Solo en `texto`, `lista` y `tabla` |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -95,6 +97,8 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
 
 Algunas fuentes nuevas tienen un solo grosor. Con ellas no se inventa la negrita: en `texto`, `lista` y `tabla`, lo que va entre `**` sale con un rotulador. La cursiva sí se inclina.
+
+Una `cita` sale siempre en cursiva, salvo con `cursiva: false`.
 
 En un `filete` con texto o icono, y en un `titular` con la forma `linea`, la `alineacion` decide a qué lado va la línea.
 
@@ -125,6 +129,8 @@ foto({ imagen: "fotos/puente.jpg", alternativo: "Un río crecido bajo un puente"
 
 cita({ texto: "Magnífica desolación", autor: "Buzz Aldrin" });
 
+cita({ texto: "Llegué a las nueve y ya no quedaba mesa", autor: "Una estudiante", forma: "globo", imagen: "fotos/retrato.jpg", alternativo: "Retrato" });
+
 breve({ titulo: "Abre la biblioteca", texto: "Tendrá horario ampliado en época de exámenes.", fuente: "Ayuntamiento" });
 
 recuadro({ titulo: "Tal día como hoy", contenido: [{ titulo: "1844", texto: "Se estrena el «Don Juan Tenorio»." }] });
@@ -137,6 +143,8 @@ texto({ texto: "Un párrafo con **negrita** y [un enlace](https://ejemplo.es).\n
 
 lista({ puntos: ["Cuelga la tuerca", "Suéltala **sin empujar**"], forma: "numeros" });
 
+lista({ forma: "casillas", marca: "check", puntos: [{ texto: "Leer el tema", marcada: true }, "Hacer el esquema"] });
+
 tabla({ titulo: "Gases del aire", filas: [["Gas", "Porcentaje"], ["Nitrógeno", "**78 %**"], ["Oxígeno", "21 %"]] });
 
 grafica({ titulo: "Llueve el doble en mayo", datos: [{ nombre: "Abril", valor: "12,5" }, { nombre: "Mayo", valor: "25" }] });
@@ -148,6 +156,8 @@ codigo({ lenguaje: "Java", codigo: "int suma = a + b;" });
 referencias({ titulo: "Bibliografía", lista: [{ autor: "Galilei, G.", anio: 1638, titulo: "Discorsi" }] });
 
 cifra({ valor: "2,01 s", texto: "tarda un péndulo de un metro" });
+
+cifra({ valor: 9, segundo: 10, forma: "proporcion", texto: "estudiantes repasan la noche anterior" });
 
 montar("#noticias", rejilla({ columnas: [2, 1], contenido: [breve({ titulo: "Uno", texto: "…" }), breve({ titulo: "Dos", texto: "…" })] }));
 ```
@@ -194,6 +204,9 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `posicion` | `izquierda`, `centro` o `derecha`: sitio en la columna de una foto con `ancho`. No actúa si va `rodeada` | `centro` |
 | `cita` | `texto` * | texto | |
 | | `autor` | texto | |
+| | `forma` | `normal`, `comillas-grandes`, `globo`, `globo-borde`, `lineas` o `color` | `normal` |
+| | `comillas` | `false` no las añade. Con `true`, se ponen « » si el texto no trae ya sus comillas | `true` |
+| | `imagen`, `alternativo` | la de quien habla, como en `foto`. Solo en los dos globos. Es opcional: sin ella, el nombre va debajo | |
 | `breve` | `titulo` *, `texto` * | textos | |
 | | `fuente` | un nombre | |
 | `recuadro` | `titulo` * | texto | |
@@ -213,8 +226,12 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `texto` | `texto` * | texto con [marcas](#texto-con-marcas) | |
 | | `columnas` | `1`, `2` o `3`. En móvil siempre es una | `1` |
 | | `capital` | `true` o `false` | `false` |
-| `lista` | `puntos` * | lista de textos con [marcas](#texto-con-marcas) | |
-| | `forma` | `puntos`, `numeros` o `casillas` | `puntos` |
+| `lista` | `puntos` * | lista de textos con [marcas](#texto-con-marcas), o de objetos `{ texto, marca, marcada }` | |
+| | `forma` | `puntos`, `numeros`, `romanos`, `letras`, `circulos`, `check`, `equis`, `estrellas` o `casillas` | `puntos` |
+| | `cierre` | `punto` o `parentesis`: lo que va tras el número o la letra. No se usa en `circulos` | `parentesis` en `letras`; si no, `punto` |
+| | `marca` | `check` o `equis`: con qué se marcan las `casillas` al pulsarlas. Sin `marca`, ni puntos con `marca` o `marcada`, son un dibujo para rellenar en papel | |
+| | `puntos[].marca` | `check` o `equis`: la de ese punto, en las formas `check`, `equis` y `casillas` | la de la lista |
+| | `puntos[].marcada` | `true` si esa casilla sale ya marcada | `false` |
 | `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). La primera es la cabecera. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
 | | `titulo`, `nota` | textos | |
 | `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
@@ -229,6 +246,11 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `titulo` | texto | |
 | `cifra` | `valor` * | texto, tal como debe verse | |
 | | `texto` | texto | |
+| | `forma` | `normal`, `decimales` (los decimales y la unidad, pequeños), `proporcion`, `rango` o `cambio` | `normal` |
+| | `segundo` | el otro número, en las tres últimas formas. Sin él, sale solo `valor` | |
+| | `entre` | lo que va entre los dos números | `de cada` en `proporcion`, `a` en `rango` y una flecha en `cambio` |
+| | `variacion` | cuánto cambia, por ejemplo `+12 %`. Va delante de `texto`, con una flecha según su signo | |
+| | `margen` | margen de error, por ejemplo `0,02 s`. El signo ± lo pone la librería | |
 | `rejilla` | `contenido` * | lista de HTML de otros componentes. **No se escapa** | |
 | | `columnas` | número de columnas o proporciones, como `[2, 5, 2]` | una por pieza |
 | | `hilos` | `true` o `false` | `true` |
@@ -242,8 +264,14 @@ Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las
 | `**negrita**` | **negrita** |
 | `*cursiva*` | *cursiva* |
 | `[texto](https://ejemplo.es)` | un enlace. Solo `http://`, `https://` y `mailto:` |
+| `` `código` `` | `código`. Dentro no hay más marcas |
+| `||secreto||` | un texto tapado, que se abre y se cierra al pulsarlo |
 
 En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
+
+Las barras dobles tapan solo si van pegadas al texto por dentro y no lo están a una letra por fuera: `a || b || c` y `a||b||c` no cambian. Para escribir algo como `if (x ||y|| z)`, ponlo entre acentos graves. Un secreto funciona con el ratón, el dedo y el teclado, y un lector de pantalla dice «Texto oculto» sin leer la respuesta hasta que se abre. En papel sale siempre un hueco vacío. No sirve para guardar nada privado: la respuesta está en el HTML.
+
+En una casilla que se marca, si el punto lleva un secreto o un enlace, solo responde el cuadro. Así, pulsar el secreto no marca la casilla.
 
 ### Cantidades
 
@@ -322,9 +350,9 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1 |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1 |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
-| `imagen` | una imagen o un logotipo sin poner o sin descripción |
+| `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
 | `vacia` | una sección sin bloques |
 

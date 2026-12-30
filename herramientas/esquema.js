@@ -28,8 +28,14 @@ const opcional = (opciones) => ({ enum: [...opciones, ...VACIOS] });
 /** Regla de JSON Schema de cada clase de campo. Deben ser las mismas clases que en validar.js. */
 const CLASES = {
   texto: (campo) => ref(campo.obligatorio ? "textoObligatorio" : "textoOpcional"),
-  textos: (campo) =>
-    campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("textoOpcional") }),
+  textos: (campo) => {
+    if (campo.campos) {
+      const regla = reglaObjeto(campo.campos);
+      const lista = { type: "array", items: { anyOf: [ref("textoOpcional"), regla] } };
+      return campo.obligatorio ? { ...lista, contains: { anyOf: [ref("textoObligatorio"), regla] } } : oVacio(lista);
+    }
+    return campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("textoOpcional") });
+  },
   booleano: (campo) => (campo.obligatorio ? { type: "boolean" } : opcional([true, false])),
   entero: (campo) => {
     const regla = { type: "integer", minimum: 1 };

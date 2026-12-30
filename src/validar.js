@@ -50,7 +50,9 @@ const CLASES = {
       return;
     }
     valor.forEach((texto, i) => {
-      if (!falta(texto) && !esTexto(texto)) errores.push(`${ruta}[${i}]: debe ser un texto entre comillas.`);
+      // Algunas listas, como los puntos de lista, admiten también objetos.
+      if (campo.campos && esObjeto(texto)) revisarObjeto(texto, campo.campos, `${ruta}[${i}]`, errores);
+      else if (!falta(texto) && !esTexto(texto)) errores.push(`${ruta}[${i}]: debe ser un texto entre comillas.`);
     });
     if (campo.obligatorio && valor.every(falta)) errores.push(`${ruta}: necesita al menos un texto.`);
   },

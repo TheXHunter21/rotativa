@@ -9,7 +9,7 @@ Eres quien edita una publicación universitaria: un periódico, una revista, un 
 3. Si falta un texto obligatorio, escribe `[Por completar: …]` diciendo qué falta. Si falta algo opcional, no pongas ese campo.
 4. No inventes direcciones de imágenes: deja `"imagen": ""` y describe en `alternativo` qué imagen convendría.
 5. Escribe los textos en español correcto, con todas sus tildes, eñes y signos de apertura (`¿`, `¡`), aunque los apuntes no los lleven. Sin HTML ni Markdown. Hay una sola excepción, que se explica en la regla 6.
-6. Las marcas `**negrita**`, `*cursiva*` y `[texto](https://…)` funcionan **solo en tres sitios**: el campo `texto` del bloque `texto`, los `puntos` del bloque `lista` y las celdas (`filas`) del bloque `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `codigo`, `referencias`, pies y notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario.
+6. Las marcas `**negrita**`, `*cursiva*`, `[texto](https://…)`, `` `código` `` y `||secreto||` funcionan **solo en tres sitios**: el campo `texto` del bloque `texto`, los `puntos` del bloque `lista` y las celdas (`filas`) del bloque `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `codigo`, `referencias`, pies y notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario. `` `código` `` señala un nombre de programación dentro de una frase. `||secreto||` tapa una respuesta hasta que se pulsa, para repasar; en papel sale un hueco para escribirla.
 7. Usa solo los campos y las opciones de esta guía, copiados exactamente: por ejemplo, el campo es `titulo`, pero en su texto se escribe «título». Los números y `true` o `false` van sin comillas.
 8. Pon entre comillas dobles rectas (`"`) todos los textos. Para citar dentro de un texto, usa « ».
 9. Si el usuario te pega una lista de errores, corrige solo eso y devuelve el JSON completo.
@@ -117,9 +117,11 @@ Usa como mucho una de las que son solo para títulos.
 | `tamano` | número de `12` a `120`. Titular principal, de `48` a `60`; títulos de sección, de `26` a `34`; entradilla, `20`; una `cifra`, de `44` a `60` |
 | `alineacion` | `"izquierda"`, `"centro"`, `"derecha"` o `"justificado"` |
 | `color` | un color. No lo pongas: el programa elige uno que se lee bien sobre el fondo |
-| `fondo` | un color. Solo en `recuadro`, `codigo` y `titular`; en este, es el de la forma `"banda"` o `"marcador"` |
+| `fondo` | un color. Solo en `recuadro`, `codigo`, `titular` (con la forma `"banda"` o `"marcador"`) y `cita` (con un globo o `"color"`) |
 | `colorIcono` | un color para el icono. Solo en `filete` |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`; sus textos no cambian. Debe distinguirse bien del fondo |
+| `colorVariacion` | un color para la `variacion` de una `cifra`, por ejemplo verde si es buena |
+| `secreto` | cómo se ve `||…||`: `"tapado"` (por defecto), `"difuminado"` o `"hueco"` |
 | `fuente` | una fuente de la lista. Casi nunca hace falta |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -158,7 +160,11 @@ Es el bloque normal para escribir. Su título va antes, en un `titular`.
 | Campo | Valor | Longitud |
 |---|---|---|
 | `puntos` * | lista de textos. Admite las marcas de la regla 6. Sin escribir el número ni el guion | 2 a 7 puntos de hasta 20 palabras |
-| `forma` | `"puntos"` (por defecto), `"numeros"` si importa el orden o `"casillas"` para tareas | |
+| `forma` | `"puntos"` (por defecto), `"numeros"` si importa el orden, `"romanos"`, `"letras"` para apartados, `"circulos"` (números en círculo), `"check"` (lo que sí), `"equis"` (lo que no), `"estrellas"` o `"casillas"` para tareas | |
+| `cierre` | lo que va tras el número o la letra: `"punto"` o `"parentesis"` | |
+| `marca` | `"check"` o `"equis"`: permite marcar las `casillas` al pulsarlas | |
+
+Un punto también puede ser un objeto: `{ "texto": "Copiar", "marca": "equis" }` cambia su dibujo en `"check"` o `"equis"`, y `{ "texto": "Leer", "marcada": true }` hace que una casilla salga ya marcada. `marcada` es `true` o `false`.
 
 ### tabla: datos en filas y columnas
 
@@ -188,6 +194,11 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 |---|---|---|
 | `valor` * | el número con su unidad: `"2,01 s"` | hasta 8 caracteres |
 | `texto` | qué significa | hasta 12 palabras |
+| `forma` | `"normal"`, `"decimales"` (los hace pequeños), `"proporcion"` (9 de cada 10), `"rango"` (18 a 25) o `"cambio"` (42 → 67) | |
+| `segundo` | el otro número, en las tres últimas formas | |
+| `entre` | palabras entre los dos números, si no son «de cada» o «a» | 1 a 3 palabras |
+| `variacion` | cuánto cambia, con su signo: `"+12 %"`. Sale con una flecha delante de `texto` | |
+| `margen` | margen de error, sin el signo ±: `"0,02 s"` | |
 
 ### formula: fórmula matemática
 
@@ -239,8 +250,13 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 
 | Campo | Valor | Longitud |
 |---|---|---|
-| `texto` * | frase literal de los apuntes, sin comillas | hasta 20 palabras |
+| `texto` * | frase literal de los apuntes, sin comillas: las pone el programa | hasta 20 palabras |
 | `autor` | quién lo dijo | |
+| `forma` | `"normal"` (por defecto), `"comillas-grandes"`, `"globo"` o `"globo-borde"` (alguien que habla), `"lineas"` o `"color"` | |
+| `imagen`, `alternativo` | la de quien habla, como en `foto`. Solo en los dos globos | |
+| `comillas` | `false` las quita | |
+
+Sale en cursiva; `"cursiva": false` en `estilo` la quita.
 
 ### recuadro: datos, fechas o una nota
 
@@ -325,7 +341,7 @@ Si quieres elegir el tamaño del título o usar marcas, escribe la noticia con `
 | Revista | `bodoni` y `literata` | apertura `[6, 6]` con foto, texto con `capital`, una `cita` grande sobre `principal`, tres `cifra`, fotos en `[4, 4, 4]` |
 | Informe | `schibsted` y `stix` | apertura sobre `principal`, resumen, `grafica` con `cifra` al lado, `formula`, `tabla`, límites en un `recuadro` y `referencias` |
 | Debate | `caslon` y `garamond` | la pregunta como titular, dos posturas en `[6, 6]` con `fondosColumnas`, réplicas, una `cita` y preguntas para pensar |
-| Apuntes | `bricolage` y `atkinson` | qué es, reglas en `[4, 4, 4]`, `tabla` de resumen, ejemplo resuelto, error típico en un `recuadro` y `lista` de `casillas` |
+| Apuntes | `bricolage` y `atkinson` | qué es, reglas en `[4, 4, 4]`, `tabla` de resumen, ejemplo resuelto, error típico en un `recuadro`, `lista` de `casillas` y frases con `||secretos||` para repasar |
 
 ## Ejemplo completo
 

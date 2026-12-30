@@ -166,6 +166,13 @@
       autor: "Neil Armstrong",
     }),
     cita({ texto: "La Tierra cabía detrás de un pulgar" }),
+    ...["comillas-grandes", "lineas", "color"].map((forma) =>
+      cita({ forma, texto: "Estudiar de noche no debería ser un privilegio", autor: "Delegación de estudiantes" })
+    ),
+    ...["globo", "globo-borde"].map((forma) =>
+      cita({ forma, texto: "Llegué a las nueve y ya no quedaba una mesa libre", autor: "Una estudiante de 2.º", imagen: "img/retrato.svg", alternativo: "Retrato dibujado" })
+    ),
+    cita({ forma: "globo", texto: "Volveré mañana, pero antes", autor: "Sin imagen" }),
   ]);
 
   mostrar("breve", [
@@ -232,15 +239,30 @@
       columnas: 2,
       capital: true,
     }),
+    texto({ texto: "La capital de Australia es ||Canberra||, no Sídney. En Java, `push()` añade un elemento a una pila." }),
   ]);
 
-  mostrar("lista", ["puntos", "numeros", "casillas"].map((forma) =>
-    lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
-  ));
+  mostrar("lista", [
+    ...["puntos", "numeros", "casillas"].map((forma) =>
+      lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
+    ),
+    ...["romanos", "letras", "circulos", "estrellas"].map((forma) =>
+      lista({ forma, puntos: ["Leer el tema", "Hacer el esquema", "Repasar en grupo"] })
+    ),
+    lista({ forma: "check", puntos: ["Citar cada fuente", { texto: "Copiar sin citar", marca: "equis" }] }),
+    lista({ forma: "casillas", marca: "check", puntos: [{ texto: "Leer el tema", marcada: true }, "Repasar ||las derivadas||"] }),
+    lista({ forma: "casillas", marca: "equis", puntos: [{ texto: "Dejarlo para el final", marcada: true }, "Olvidar las unidades"] }),
+  ]);
 
   mostrar("cifra", [
     cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
     cifra({ valor: "27,3" }),
+    cifra({ valor: "9,81 m/s²", forma: "decimales", texto: "aceleración de la gravedad" }),
+    cifra({ valor: 9, segundo: 10, forma: "proporcion", texto: "estudiantes repasan la noche anterior" }),
+    cifra({ valor: 1240, variacion: "+12 %", texto: "más que el curso pasado" }),
+    cifra({ valor: 42, segundo: 67, forma: "cambio", texto: "aprobados antes y después del taller" }),
+    cifra({ valor: 18, segundo: 25, forma: "rango", texto: "años tienen la mayoría" }),
+    cifra({ valor: "2,01", margen: "0,02 s", texto: "periodo medido en el laboratorio" }),
   ]);
 
   mostrar("tabla", [

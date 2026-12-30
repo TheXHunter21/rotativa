@@ -3,10 +3,10 @@
 
 import { contraste, leerPaleta, resolverColor } from "./colores.js";
 import { enLimites, esObjeto, falta } from "./datos.js";
-import { fondoDeForma, tieneFondo } from "./estilo.js";
-import { plantillaDe } from "./formato.js";
+import { fondoDeForma } from "./estilo.js";
+import { plantillaDe, tieneFondo } from "./formato.js";
 import { buscarFuente, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
-import { esEnlaceAdmitido } from "./marcas.js";
+import { CODIGO, esEnlaceAdmitido } from "./marcas.js";
 
 const objetos = (valor) => (Array.isArray(valor) ? valor.filter(esObjeto) : []);
 const id = (valor) => (typeof valor === "string" || typeof valor === "number" ? valor : null);
@@ -68,6 +68,11 @@ function avisoDeDatos({ colorDatos }, fondo, paleta) {
   return medida && `Las barras o la línea de la gráfica se ven mal sobre su fondo: tienen ${medida} y necesitan ${conComa(CONTRASTE_DATOS)}:1.`;
 }
 
+function avisoDeVariacion({ colorVariacion }, fondo, paleta) {
+  const medida = medirContraste(colorVariacion, fondo, paleta, CONTRASTE);
+  return medida && `La variación se lee mal sobre su fondo: tiene ${medida} y necesita ${conComa(CONTRASTE)}:1.`;
+}
+
 /** Bloques que se leen de corrido. En los demás, una letra de adorno puede quedar bien. */
 const CON_TEXTO_LARGO = ["articulo", "breve", "codigo", "lista", "recuadro", "referencias", "tabla", "texto"];
 
@@ -78,6 +83,7 @@ function avisoDeFuente(nombre) {
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
 const SIN_HUECOS = ["codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
 const MAX_HUECOS = 3;
+const EN_CODIGO = new RegExp(CODIGO.source, "gu");
 
 /** Textos entre corchetes que parecen por completar, como [tu nombre]. Un enlace [texto](https://…) no cuenta. */
 function buscarHuecos(datos) {
@@ -87,7 +93,8 @@ function buscarHuecos(datos) {
   while (pendientes.length > 0) {
     const valor = pendientes.pop();
     if (typeof valor === "string") {
-      for (const [hueco, texto, direccion] of valor.matchAll(/\[([^[\]\n]+)\](?:\(([^()\s]*))?/g)) {
+      // Lo que va entre acentos graves es código, y ahí a[i] es normal.
+      for (const [hueco, texto, direccion] of valor.replace(EN_CODIGO, " ").matchAll(/\[([^[\]\n]+)\](?:\(([^()\s]*))?/g)) {
         if (/\p{L}/u.test(texto) && !(direccion && esEnlaceAdmitido(direccion))) huecos.add(hueco.slice(0, texto.length + 2));
       }
     } else if (Array.isArray(valor)) {
@@ -153,9 +160,15 @@ export function avisos(edicion) {
       if (bloque.tipo === "filete") avisar(bloque.id, "contraste", avisoDeFilete({ color: estilo.colorIcono }, fondo, paleta));
       avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
       if (bloque.tipo === "grafica") avisar(bloque.id, "contraste", avisoDeDatos(estilo, fondo, paleta));
+      if (bloque.tipo === "cifra") avisar(bloque.id, "contraste", avisoDeVariacion(estilo, fondo, paleta));
     }
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));
+    // La imagen de una cita es opcional: solo se pide su descripción si está puesta.
+    const conImagen = bloque.tipo === "cita" ? datos : bloque.tipo === "articulo" && esObjeto(datos.cita) ? datos.cita : {};
+    if (["globo", "globo-borde"].includes(conImagen.forma) && !vacio(conImagen.imagen)) {
+      avisosDeImagen(conImagen, "La imagen de la cita").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));
+    }
     avisar(bloque.id, "hueco", avisoDeHuecos(datos));
   };
 

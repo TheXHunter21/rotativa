@@ -30,13 +30,27 @@ test("todas las combinaciones de texto y papel tienen un contraste de al menos 4
   }
 });
 
+test("los signos se distinguen sobre todos los papeles", () => {
+  const contraste = (uno, otro) => {
+    const [clara, oscura] = [luminancia(uno), luminancia(otro)].sort((a, b) => b - a);
+    return (clara + 0.05) / (oscura + 0.05);
+  };
+  for (const papel of [...valores("--rt-papel"), ...valores("--rt-papel-fondo")]) {
+    for (const [signo, minimo] of [["bien", 4.5], ["mal", 4.5], ["estrella", 3]]) {
+      const [color] = valores(`--rt-${signo}`);
+      assert.ok(contraste(color, papel) >= minimo, `${signo} sobre ${papel}: ${contraste(color, papel).toFixed(2)}`);
+    }
+  }
+});
+
 test("la hoja de estructura solo usa variables definidas y clases que empiezan por rt-", () => {
   // Estas las escriben los componentes y renderizar() en cada caso, con un valor de reserva en la hoja si pueden faltar.
   const escritas = ["columnas", "tamano", "linea", "alineacion", "guiones", "peso", "inclinacion", "peso-titular",
     "ancho", "recorte", "encuadre", "grosor", "color-datos",
     "letras", "total", "valores", "minimo", "parte", "hoja",
     "antes", "despues", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
-    "interlineado", "largo", "relleno-banda"];
+    "interlineado", "largo", "relleno-banda",
+    "cifras", "color-variacion"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);
   for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);

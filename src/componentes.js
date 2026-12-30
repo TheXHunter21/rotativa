@@ -25,7 +25,7 @@ import {
 } from "./datos.js";
 import { escribirTramos } from "./formulas.js";
 import { dibujarIcono, ICONOS } from "./iconos.js";
-import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos } from "./marcas.js";
+import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos, sinMarcas } from "./marcas.js";
 
 /** Las formas de la 0.1, que también se pueden escribir en "tipo". */
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
@@ -39,7 +39,11 @@ export const LADOS_TITULAR = ["izquierda", "centro", "derecha"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
 export const COLUMNAS_TEXTO = [1, 2, 3];
-export const FORMAS_LISTA = ["puntos", "numeros", "casillas"];
+export const FORMAS_LISTA = ["puntos", "numeros", "casillas", "romanos", "letras", "circulos", "check", "equis", "estrellas"];
+export const CIERRES_LISTA = ["punto", "parentesis"];
+export const MARCAS_LISTA = ["check", "equis"];
+export const FORMAS_CITA = ["normal", "comillas-grandes", "globo", "globo-borde", "lineas", "color"];
+export const FORMAS_CIFRA = ["normal", "decimales", "proporcion", "rango", "cambio"];
 export const FORMAS_GRAFICA = ["barras", "linea"];
 export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
 export const LADOS_FOTO = ["izquierda", "derecha"];
@@ -436,21 +440,88 @@ export function foto(datos) {
   );
 }
 
+/** Comillas que abren, con la que cierra cada una. */
+const COMILLAS = { "«": "»", "“": "”", "„": "“", "‘": "’", "‹": "›", '"': '"', "'": "'" };
+
+/** Si la primera comilla de un texto cierra justo al final, y no antes: «Sí» y «no» empieza y acaba con comillas sueltas. */
+function abarcanTodo(texto) {
+  const [abre, cierra] = [texto[0], COMILLAS[texto[0]]];
+  if (!cierra || texto.length < 2 || texto.at(-1) !== cierra) return false;
+  const resto = texto.slice(1, -1);
+  if (abre === cierra) {
+    // Con comillas rectas, la siguiente abre otra cita si lleva un espacio delante, y cierra la primera si no.
+    const otra = resto.indexOf(abre);
+    return otra === -1 || /\s/.test(resto[otra - 1] ?? " ");
+  }
+  let abiertas = 1;
+  for (const letra of resto) {
+    if (letra === cierra) abiertas--;
+    else if (letra === abre) abiertas++;
+    if (abiertas === 0) return false;
+  }
+  return true;
+}
+
+/** Separa las comillas que un texto ya escapado trae alrededor. Detrás puede quedar un punto: «Hola». */
+function separarComillas(texto) {
+  const llano = texto.replaceAll("&quot;", '"').replaceAll("&#39;", "'");
+  const final = llano.match(/[.,;:…]*$/)[0];
+  const citado = llano.slice(0, llano.length - final.length);
+  if (!abarcanTodo(citado)) return null;
+  const escaparComillas = (parte) => parte.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
+  return escaparComillas(citado.slice(1, -1).trim() + final);
+}
+
+/** Rodea un texto ya escapado con las comillas que le falten. */
+function ponerComillas(texto) {
+  const abierta = /^[«“]/.test(texto) && !texto.includes(COMILLAS[texto[0]]);
+  const cerrada = /[»”]$/.test(texto) && !texto.includes(texto.at(-1) === "»" ? "«" : "“");
+  return `${abierta ? "" : "«"}${texto}${cerrada ? "" : abierta ? COMILLAS[texto[0]] : "»"}`;
+}
+
+/** Unas comillas grandes. Son un dibujo para que se vean igual con cualquier fuente. */
+const COMILLAS_GRANDES =
+  '<svg class="rt-cita__comillas" viewBox="0 0 40 30" fill="currentColor" aria-hidden="true">' +
+  '<path d="M16 1C7 4 1 11 1 20a8 8 0 1 0 8-8q-.8 0-1.5.2C8.5 8.5 12 5.5 17 3.5zM38 1C29 4 23 11 23 20a8 8 0 1 0 8-8q-.8 0-1.5.2C30.5 8.5 34 5.5 39 3.5z"/></svg>';
+
 /**
- * Frase destacada. No añade comillas: si las quieres, escríbelas en el texto.
+ * Cita destacada. Las comillas las pone la librería, salvo que el texto ya las traiga; la cursiva, el CSS.
  *
  * @param {object} datos
  * @param {string} datos.texto
  * @param {string} [datos.autor]
+ * @param {string} [datos.forma="normal"] una de FORMAS_CITA
+ * @param {boolean} [datos.comillas=true] con false no se añaden, tampoco las grandes
+ * @param {string} [datos.imagen] la de quien habla, solo en los globos
+ * @param {string} [datos.alternativo] qué se ve en la imagen
  * @returns {string} HTML
  */
 export function cita(datos) {
   exigirObjeto("cita", datos);
   const texto = exigirTexto("cita", "texto", datos.texto);
   const autor = leerTexto("cita", "autor", datos.autor);
+  const forma = elegir("cita", "forma", datos.forma, FORMAS_CITA, "normal");
+  const conComillas = leerBooleano("cita", "comillas", datos.comillas, true);
+  const imagen = leerImagen("cita", "imagen", datos.imagen);
+  const alternativo = leerTexto("cita", "alternativo", datos.alternativo);
 
+  const dentro = conComillas ? separarComillas(texto) : null;
+  const grandes = conComillas && forma === "comillas-grandes";
+  const escrito = grandes ? dentro ?? texto : conComillas && dentro === null ? ponerComillas(texto) : texto;
+  const frase = `<blockquote class="rt-cita__texto">${escrito}</blockquote>`;
+  const clases = `rt-cita${forma === "normal" ? "" : ` rt-cita--${forma}`}`;
+
+  if (forma === "globo" || forma === "globo-borde") {
+    return (
+      `<figure class="${clases}"><div class="rt-cita__escena${imagen ? " rt-cita__escena--imagen" : ""}">` +
+      (imagen && `<img class="rt-cita__imagen" src="${imagen}" alt="${alternativo}">`) +
+      `<div class="rt-cita__globo">${frase}${autor && imagen ? `<p class="rt-cita__autor">${autor}</p>` : ""}</div></div>` +
+      (autor && !imagen ? `<figcaption class="rt-cita__autor">${autor}</figcaption>` : "") +
+      "</figure>"
+    );
+  }
   return (
-    `<figure class="rt-cita"><blockquote class="rt-cita__texto">${texto}</blockquote>` +
+    `<figure class="${clases}">${grandes ? COMILLAS_GRANDES : ""}${frase}` +
     (autor ? `<figcaption class="rt-cita__autor">${autor}</figcaption>` : "") +
     "</figure>"
   );
@@ -607,30 +678,175 @@ export function texto(datos) {
   const columnas = elegir("texto", "columnas", datos.columnas, COLUMNAS_TEXTO, 1);
   const capital = leerBooleano("texto", "capital", datos.capital, false);
   const contenido = parrafos.map((parrafo, i) => {
-    const clase = capital && i === 0 ? " rt-texto__parrafo--capital" : "";
-    return `<p class="rt-texto__parrafo${clase}">${aplicarMarcas(parrafo)}</p>`;
+    const html = aplicarMarcas(parrafo);
+    // Una letra capital dentro de un secreto dejaría ver que está ahí y no se podría tapar.
+    const clase = capital && i === 0 && !/^(<(strong|em)>)*<label/.test(html) ? " rt-texto__parrafo--capital" : "";
+    return `<p class="rt-texto__parrafo${clase}">${html}</p>`;
   });
   return `<div class="rt-texto rt-texto--${columnas}">${contenido.join("")}</div>`;
 }
 
+/** Los puntos de una lista, con sus marcas ya aplicadas. Cada uno es un texto o un objeto con texto, marca y marcada. */
+function leerPuntos(valor) {
+  if (falta(valor)) return [];
+  if (!Array.isArray(valor)) {
+    throw new ErrorRotativa('lista: puntos debe ser una lista de textos, por ejemplo ["…", "…"].');
+  }
+  return valor
+    .map((punto, i) => {
+      const { texto, marca, marcada } = esObjeto(punto) ? punto : { texto: punto };
+      const campo = esObjeto(punto) ? `puntos[${i}].texto` : `puntos[${i}]`;
+      return {
+        html: aplicarMarcas(leerTexto("lista", campo, texto)),
+        marca: elegir("lista", `puntos[${i}].marca`, marca, MARCAS_LISTA),
+        marcada: leerBooleano("lista", `puntos[${i}].marcada`, marcada),
+      };
+    })
+    .filter(({ html }) => html);
+}
+
+const ROMANOS = [
+  [1000, "M"], [900, "CM"], [500, "D"], [400, "CD"], [100, "C"], [90, "XC"], [50, "L"], [40, "XL"],
+  [10, "X"], [9, "IX"], [5, "V"], [4, "IV"], [1, "I"],
+];
+
+function enRomanos(numero) {
+  let [resto, letras] = [numero, ""];
+  for (const [valor, romano] of ROMANOS) {
+    for (; resto >= valor; resto -= valor) letras += romano;
+  }
+  return letras;
+}
+
+/** Ancho de lo que va delante de cada punto, en cifras. El CSS le reserva ese sitio para que los textos queden alineados. */
+function medirNumeros(forma, cuantos) {
+  if (forma === "letras") return cuantos > 26 ? 3.2 : 1.6;
+  if (forma !== "romanos") return String(cuantos).length;
+  // Por encima de 3999 no hay números romanos y el navegador escribe los normales.
+  const anchos = { I: 0.7, V: 1.3, X: 1.3, L: 1.15, C: 1.25, D: 1.4, M: 1.7 };
+  const medir = (letras) => [...letras].reduce((suma, letra) => suma + anchos[letra], 0);
+  return mayor(Array.from({ length: Math.min(cuantos, 3999) }, (_, i) => medir(enRomanos(i + 1))));
+}
+
+/** Formas que numera el CSS, y con qué cierran si no se dice. */
+const CIERRES = { romanos: "punto", letras: "parentesis", circulos: "" };
+
+/** Lo que dice un lector de pantalla de cada marca. */
+const SIGNIFICADOS = { check: "Sí", equis: "No" };
+
 /**
- * Lista de puntos, numerada o de casillas para marcar a mano. Admite las mismas marcas que texto.
+ * Una casilla que se marca. La etiqueta abarca el punto entero para que sea fácil acertar, salvo que lleve dentro un
+ * secreto o un enlace: entonces pulsarlos no debe marcarla, y solo responde el cuadro.
+ */
+function escribirCasilla({ html, marca, marcada }, marcaLista) {
+  const clase = `rt-casilla__cuadro rt-casilla__cuadro--${marca ?? marcaLista ?? "check"}`;
+  const cuadro = `<input class="${clase}" type="checkbox"${marcada ? " checked" : ""}`;
+  const texto = `<span class="rt-casilla__texto">${html}</span>`;
+  return /<(label|a) /.test(html)
+    ? `<div class="rt-casilla"><label class="rt-casilla__zona">${cuadro} aria-label="${sinMarcas(html)}"></label>${texto}</div>`
+    : `<label class="rt-casilla">${cuadro}>${texto}</label>`;
+}
+
+/**
+ * Lista. Los puntos admiten las mismas marcas que texto.
  *
  * @param {object} datos
- * @param {string[]} datos.puntos
- * @param {"puntos"|"numeros"|"casillas"} [datos.forma="puntos"]
+ * @param {(string|{texto: string, marca?: "check"|"equis", marcada?: boolean})[]} datos.puntos marca cambia la de ese
+ *   punto en las formas check, equis y casillas; marcada dice qué casillas salen ya marcadas
+ * @param {string} [datos.forma="puntos"] una de FORMAS_LISTA
+ * @param {"punto"|"parentesis"} [datos.cierre] lo que va tras el número o la letra. En círculos no se usa
+ * @param {"check"|"equis"} [datos.marca] en casillas, con qué se marcan. Sin marca, son un dibujo para el papel
  * @returns {string} HTML
  */
 export function lista(datos) {
   exigirObjeto("lista", datos);
-  const puntos = leerLista("lista", "puntos", datos.puntos);
+  const puntos = leerPuntos(datos.puntos);
   if (puntos.length === 0) throw new ErrorRotativa("lista: falta puntos, que es obligatorio.");
   const forma = elegir("lista", "forma", datos.forma, FORMAS_LISTA, "puntos");
-  const etiqueta = forma === "numeros" ? "ol" : "ul";
-  const contenido = puntos.map((punto) => `<li class="rt-lista__punto">${aplicarMarcas(punto)}</li>`).join("");
+  const cierre = elegir("lista", "cierre", datos.cierre, CIERRES_LISTA);
+  const marca = elegir("lista", "marca", datos.marca, MARCAS_LISTA);
+
+  const numerada = forma === "numeros" || Object.hasOwn(CIERRES, forma);
+  // Los números con punto son los del navegador, como en la 0.2.
+  const contada = Object.hasOwn(CIERRES, forma) || (forma === "numeros" && cierre === "parentesis");
+  const seMarcan = forma === "casillas" && (marca || puntos.some((punto) => punto.marca || punto.marcada !== undefined));
+  const conDibujo = ["check", "equis", "estrellas"].includes(forma);
+
+  const contenido = puntos.map((punto) => {
+    if (seMarcan) return `<li class="rt-lista__punto">${escribirCasilla(punto, marca)}</li>`;
+    if (!conDibujo) return `<li class="rt-lista__punto">${punto.html}</li>`;
+    const cual = forma === "estrellas" ? "estrella" : punto.marca ?? forma;
+    const nombre = forma === "estrellas" ? "" : ` role="img" aria-label="${SIGNIFICADOS[cual]}"`;
+    return `<li class="rt-lista__punto"><span class="rt-lista__marca rt-lista__marca--${cual}"${nombre}>${dibujarIcono(cual)}</span>${punto.html}</li>`;
+  });
+
+  const clases = ["rt-lista", `rt-lista--${forma}`];
+  if (contada) clases.push("rt-lista--contada");
+  const final = contada && forma !== "circulos" ? cierre ?? CIERRES[forma] : "";
+  if (final) clases.push(`rt-lista--${final}`);
+  if (conDibujo) clases.push("rt-lista--dibujos");
+  if (seMarcan) clases.push("rt-lista--pulsable");
+  const cifras = contada ? escribirEstilo({ cifras: Number(medirNumeros(forma, puntos.length).toFixed(2)) }) : "";
+  const etiqueta = numerada ? "ol" : "ul";
   // Con role, Safari sigue anunciando la lista aunque el CSS le quite los puntos.
-  return `<${etiqueta} class="rt-lista rt-lista--${forma}" role="list">${contenido}</${etiqueta}>`;
+  return `<${etiqueta} class="${clases.join(" ")}" role="list"${cifras}>${contenido.join("")}</${etiqueta}>`;
 }
+
+/** Un número escrito: lo que lleva delante, sus cifras y lo que va detrás. Lo que va delante puede ser un signo o una moneda. */
+const NUMERO = /^((?:&[#\w]+;|[^\d&])*)(\d+(?:[.,\u00a0\u2009\u202f ]\d+)*)([^]*)$/;
+
+/** Escribe un valor con los decimales y la unidad en pequeño. Un punto que separa miles no es decimal: 1.240 no cambia. */
+function separarDecimales(valor) {
+  const partes = valor.match(NUMERO);
+  if (!partes) return valor;
+  const [, antes, numero, despues] = partes;
+  const coma = numero.lastIndexOf(",");
+  const punto = /^[1-9]\d{0,2}(\.\d{3})+$/.test(numero) ? -1 : numero.lastIndexOf(".");
+  const corte = Math.max(coma, punto);
+  const [entero, decimales] = corte === -1 ? [numero, ""] : [numero.slice(0, corte), numero.slice(corte)];
+  const unidad = despues.trim();
+  return (
+    `${antes}${entero}` +
+    (decimales && `<span class="rt-cifra__decimales">${decimales}</span>`) +
+    (unidad && `${/^\s/.test(despues) ? " " : ""}<span class="rt-cifra__menor">${unidad}</span>`)
+  );
+}
+
+/** Una flecha. Dice con palabras lo que significa, para quien no la ve. */
+const escribirFlecha = (clase, nombre, trazo) =>
+  `<svg class="rt-cifra__flecha rt-cifra__flecha--${clase}" viewBox="0 0 24 24" role="img" aria-label="${nombre}">${trazo}</svg>`;
+
+const FLECHAS = {
+  sube: escribirFlecha("sube", "Sube", '<path fill="currentColor" d="M12 4L22 20H2z"/>'),
+  baja: escribirFlecha("baja", "Baja", '<path fill="currentColor" d="M12 20L2 4h20z"/>'),
+  pasa: escribirFlecha("pasa", "pasa a", '<path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M2 12h19M14.5 5.5L21 12l-6.5 6.5"/>'),
+};
+
+/** Una variación, como "+12 %": una flecha según su signo y el número. Un cero no sube ni baja. */
+function escribirVariacion(variacion) {
+  const [, signo, numero] = variacion.match(/^([+\-−–]?)\s*([^]*)$/);
+  const nula = !/[1-9]/.test(numero.replace(/&[#\w]+;/g, ""));
+  const flecha = nula ? "" : `${signo === "" || signo === "+" ? FLECHAS.sube : FLECHAS.baja} `;
+  return `<span class="rt-cifra__variacion">${flecha}${numero}</span>`;
+}
+
+/** Lo que ocupa en su renglón un valor con partes pequeñas, en letras grandes. Con ello el CSS encoge la letra hasta que quepa. */
+function medirCifra(html) {
+  const ESCALAS = { decimales: 0.55, menor: 0.4 };
+  let largo = 0;
+  const grande = html
+    .replace(/<svg.*?<\/svg>/g, () => ((largo += 1.3), ""))
+    .replace(/<span class="rt-cifra__(decimales|menor)">(.*?)<\/span>/g, (_, parte, texto) => {
+      largo += ESCALAS[parte] * medirLetras(loQueSeVe(texto));
+      return "";
+    });
+  const letras = loQueSeVe(grande).replace(/\s+/g, " ").trim();
+  // Un espacio ocupa la mitad que una letra, y un signo % casi el doble.
+  return Number((largo + medirLetras(letras) - 0.5 * letras.split(" ").length + 0.8 * letras.split("%").length).toFixed(1));
+}
+
+/** Palabras entre los dos números de una cifra, si no se dicen otras. */
+const ENTRE = { proporcion: "de cada", rango: "a" };
 
 /**
  * Un dato grande con su explicación.
@@ -638,15 +854,36 @@ export function lista(datos) {
  * @param {object} datos
  * @param {string} datos.valor tal como debe verse, por ejemplo "2,01 s"
  * @param {string} [datos.texto]
+ * @param {string} [datos.forma="normal"] una de FORMAS_CIFRA
+ * @param {string} [datos.segundo] el otro número, en las formas proporcion, rango y cambio
+ * @param {string} [datos.entre] lo que va entre los dos: "de cada" en proporcion y "a" en rango si falta
+ * @param {string} [datos.variacion] cuánto cambia, con su signo, por ejemplo "+12 %". Va delante de texto, con una flecha
+ * @param {string} [datos.margen] el margen de error, por ejemplo "0,02 s". El signo ± lo pone la librería
  * @returns {string} HTML
  */
 export function cifra(datos) {
   exigirObjeto("cifra", datos);
   const valor = exigirTexto("cifra", "valor", datos.valor);
-  const explicacion = leerTexto("cifra", "texto", datos.texto);
+  const forma = elegir("cifra", "forma", datos.forma, FORMAS_CIFRA, "normal");
+  const [explicacion, segundo, entre, variacion, margen] = ["texto", "segundo", "entre", "variacion", "margen"].map(
+    (campo) => leerTexto("cifra", campo, datos[campo])
+  );
+
+  const menor = (texto) => `<span class="rt-cifra__menor">${texto}</span>`;
+  let escrito = forma === "decimales" ? separarDecimales(valor) : valor;
+  if (segundo && forma === "cambio") {
+    escrito = `<span class="rt-cifra__antes">${valor}</span> ${entre ? menor(entre) : FLECHAS.pasa} ${segundo}`;
+  } else if (segundo && Object.hasOwn(ENTRE, forma)) {
+    escrito = `${valor} ${menor(entre || ENTRE[forma])} ${segundo}`;
+  }
+  const error = margen.replace(/^±\s*/, "");
+  if (error) escrito += ` ${menor(`± ${error}`)}`;
+  const debajo = [variacion && escribirVariacion(variacion), explicacion].filter(Boolean).join(" ");
+  const compuesta = escrito !== valor;
   return (
-    `<div class="rt-cifra"><p class="rt-cifra__valor">${valor}</p>` +
-    (explicacion && `<p class="rt-cifra__texto">${explicacion}</p>`) +
+    `<div class="rt-cifra${compuesta ? " rt-cifra--compuesta" : ""}"${compuesta ? escribirEstilo({ largo: medirCifra(escrito) }) : ""}>` +
+    `<p class="rt-cifra__valor">${escrito}</p>` +
+    (debajo && `<p class="rt-cifra__texto">${debajo}</p>`) +
     "</div>"
   );
 }

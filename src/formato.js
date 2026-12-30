@@ -10,10 +10,13 @@ import {
   ALINEACIONES,
   ALTOS_LOGO,
   ANCHOS_FOTO,
+  CIERRES_LISTA,
   COLUMNAS_ARTICULO,
   COLUMNAS_TEXTO,
   DISPOSICIONES,
   ENCUADRE,
+  FORMAS_CIFRA,
+  FORMAS_CITA,
   FORMAS_FILETE,
   FORMAS_GRAFICA,
   FORMAS_LISTA,
@@ -23,6 +26,7 @@ import {
   IDIOMAS,
   LADOS_FOTO,
   LINEAS_FILETE,
+  MARCAS_LISTA,
   MAX_COLUMNAS_TABLA,
   NIVELES,
   POSICIONES_FOTO,
@@ -70,7 +74,14 @@ const FOTO = {
   credito: texto,
 };
 
-const CITA = { texto: obligatorio(texto), autor: texto };
+const CITA = {
+  texto: con("Sin comillas: se ponen solas", obligatorio(texto)),
+  autor: texto,
+  forma: con("globo y globo-borde admiten la imagen de quien habla", opcion(FORMAS_CITA)),
+  comillas: con("false las quita", booleano),
+  imagen: con("La de quien habla. Solo en los globos", imagen),
+  alternativo: con("Qué se ve en la imagen", texto),
+};
 
 export const CABECERA = {
   nombre: obligatorio(texto),
@@ -141,13 +152,23 @@ export const BLOQUES = {
     linea: con("La que va a los lados. Solo con la forma icono", opcion(LINEAS_FILETE)),
   },
   texto: {
-    texto: con("Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos", obligatorio(texto)),
+    texto: con("Admite **negrita**, *cursiva*, [enlaces](https://…), `código` y ||secreto||. Una línea en blanco separa párrafos", obligatorio(texto)),
     columnas: opcion(COLUMNAS_TEXTO),
     capital: con("Primera letra grande", booleano),
   },
   lista: {
-    puntos: con("Admite las mismas marcas que texto", obligatorio(textos)),
+    puntos: con("Textos, con las mismas marcas que texto, u objetos", {
+      clase: "textos",
+      obligatorio: true,
+      campos: {
+        texto: obligatorio(texto),
+        marca: con("La de este punto, con las formas check, equis y casillas", opcion(MARCAS_LISTA)),
+        marcada: con("Solo con la forma casillas: true si sale ya marcada", booleano),
+      },
+    }),
     forma: opcion(FORMAS_LISTA),
+    cierre: con("Lo que va tras el número o la letra. No se usa en circulos", opcion(CIERRES_LISTA)),
+    marca: con("Solo con la forma casillas: permite pulsarlas y dice con qué se marcan", opcion(MARCAS_LISTA)),
   },
   tabla: {
     filas: con("Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto", {
@@ -190,7 +211,15 @@ export const BLOQUES = {
     ),
     titulo: texto,
   },
-  cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
+  cifra: {
+    valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)),
+    texto,
+    forma: opcion(FORMAS_CIFRA),
+    segundo: con("El otro número. Solo con las formas proporcion, rango y cambio", texto),
+    entre: con("Lo que va entre los dos números. Si falta, de cada en proporcion y a en rango", texto),
+    variacion: con("Cuánto cambia, con su signo: +12 %. Sale con una flecha", texto),
+    margen: con("Margen de error, sin el signo ±: 0,02 s", texto),
+  },
 };
 
 /** Campos de una pieza de fórmula que está en un nivel. Sus huecos son del nivel siguiente. */
@@ -213,7 +242,22 @@ export function camposDePieza(tipo, nivel) {
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
 
 /** Tipos de bloque que pueden llevar un color de fondo propio. */
-const CON_FONDO = ["recuadro", "codigo", "titular"];
+const CON_FONDO = ["recuadro", "codigo", "titular", "cita"];
+
+/** Tipos en los que el fondo es solo el de su forma, no el de toda su caja. */
+const FONDO_DE_FORMA = {
+  titular: "El de la banda o el del rotulador. Solo con esas dos formas",
+  cita: "Solo con las formas globo, globo-borde y color",
+};
+
+/** Indica si el fondo que elige un bloque es el de toda su caja. */
+export const tieneFondo = (tipo) => CON_FONDO.includes(tipo) && !Object.hasOwn(FONDO_DE_FORMA, tipo);
+
+/** Tipos cuyos textos admiten marcas, como la negrita. */
+export const CON_MARCAS = ["texto", "lista", "tabla"];
+
+/** Cómo se ve un texto secreto. La primera es la de por defecto. */
+export const SECRETOS = ["tapado", "difuminado", "hueco"];
 
 /** Tipos de bloque que llevan un icono con su propio color. */
 const CON_ICONO = ["filete"];
@@ -229,10 +273,12 @@ export function estiloDe(tipo) {
     tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
     color: con("Si falta, se elige uno que se lea bien", color),
     ...(CON_FONDO.includes(tipo) || desconocido
-      ? { fondo: tipo === "titular" ? con("El de la banda o el del rotulador. Solo con esas dos formas", color) : color }
+      ? { fondo: !desconocido && Object.hasOwn(FONDO_DE_FORMA, tipo) ? con(FONDO_DE_FORMA[tipo], color) : color }
       : {}),
     ...(CON_ICONO.includes(tipo) || desconocido ? { colorIcono: con("Si falta, el del bloque", color) } : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
+    ...(tipo === "cifra" || desconocido ? { colorVariacion: con("El de la variación y su flecha. Si falta, el del texto", color) } : {}),
+    ...(CON_MARCAS.includes(tipo) || desconocido ? { secreto: con("Cómo se ve lo que va entre barras dobles", opcion(SECRETOS)) } : {}),
     alineacion: ALINEACION,
     negrita: booleano,
     cursiva: booleano,
