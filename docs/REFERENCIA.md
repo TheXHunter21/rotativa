@@ -54,7 +54,7 @@ Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los 
 | Campo | Valores |
 |---|---|
 | `colores` | `principal`, `secundario`, `papel` y `tinta`, cada uno con un código `#rrggbb` |
-| `fuentes` | `titulos` y `textos`, con una de estas: `old-standard`, `bodoni`, `caslon`, `garamond`, `source-serif`, `literata`, `stix`, `schibsted`, `bricolage`, `atkinson` o `gotica` |
+| `fuentes` | `titulos` y `textos`, con una de estas: `old-standard`, `bodoni`, `caslon`, `garamond`, `source-serif`, `literata`, `stix`, `schibsted`, `bricolage`, `atkinson`, `gotica`, `lexend`, `patrick-hand`, `jetbrains-mono` o `space-mono`. Solo para títulos: `bebas`, `dm-serif`, `bungee-shade`, `bungee-inline`, `rampart`, `cutive-mono`, `press-start`, `cabin-sketch`, `bangers`, `stardos` y `righteous` |
 | `cabecera` | las opciones de `encabezado`. Es opcional |
 | `cabecera.aspecto` | `disposicion` (`linea`, `izquierda` o `centro`), `tamano` del nombre (12 a 120), `fuente`, `color`, `fondo`, `linea` (grosor de la inferior, de 0 a 12) y `altoLogos` (20 a 160) |
 | `secciones` * | lista de secciones; puede estar vacía |
@@ -84,7 +84,8 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fuente` | una de la lista de `fuentes` |
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
-| `fondo` | un color. Solo en `recuadro` y `codigo` |
+| `fondo` | un color. Solo en `recuadro`, `codigo` y `titular`. En un `titular` es el de la banda o el del rotulador, y sin una de esas dos formas no se ve |
+| `colorIcono` | un color para el icono de un `filete`. Sin él, el de la línea |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
@@ -92,6 +93,10 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 `tamano`, `negrita` y `cursiva` afectan a la parte principal del bloque: el título en `titular`, la frase en `cita`, la palabra en `palabra`, el pie en `foto`, el valor en `cifra`, el título en `grafica`, las celdas en `tabla`, la fórmula en `formula`, el código en `codigo` y el texto en `articulo`, `breve`, `recuadro`, `texto`, `lista` y `referencias`. `formula` no cambia de fuente, negrita ni cursiva, porque ahí significan otra cosa.
 
 Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la versión de los títulos no tiene negrita propia.
+
+Algunas fuentes nuevas tienen un solo grosor. Con ellas no se inventa la negrita: en `texto`, `lista` y `tabla`, lo que va entre `**` sale con un rotulador. La cursiva sí se inclina.
+
+En un `filete` con texto o icono, y en un `titular` con la forma `linea`, la `alineacion` decide a qué lado va la línea.
 
 **Un color** es `principal`, `secundario`, `papel`, `tinta` o un código `#rrggbb`. Si no indicas el del texto, se elige uno que se lea bien sobre su fondo. Si lo indicas, se respeta.
 
@@ -104,7 +109,9 @@ Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos si
 ```js
 import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, recuadro, rejilla, tabla, texto, titular } from "rotativa";
 
-filete({ tipo: "adorno" });
+filete({ forma: "adorno" });
+
+filete({ forma: "icono", icono: "atomo", linea: "doble" });
 
 cabecera({ nombre: "La Gaceta", lugar: "Madrid", fecha: "2026-12-26" });
 
@@ -151,8 +158,12 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 
 | Función | Opción | Valor | Por defecto |
 |---|---|---|---|
-| `filete` | `tipo` | `fino`, `grueso`, `doble`, `corto`, `adorno` | `fino` |
-| | `grosor` | de 1 a 12 | el de su tipo |
+| `filete` | `forma` | `fino`, `grueso`, `doble`, `triple`, `corto`, `adorno`, `puntos`, `guiones`, `onda`, `zigzag`, `suave`, `asteriscos`, `recortable`, `texto` o `icono` | `fino` |
+| | `tipo` | nombre antiguo de `forma`, con las cinco que había. Si están los dos, vale `forma` | |
+| | `grosor` | de 1 a 12 | el de su forma |
+| | `texto` | el que va dentro, solo con la forma `texto`. Sin él sale una línea fina | |
+| | `icono` | uno de [los iconos](#los-iconos), solo con la forma `icono` | `estrella` |
+| | `linea` | `sencilla`, `doble`, `puntos` o `suave`, solo con la forma `icono` | `sencilla` |
 | `cabecera` | `nombre` * | texto | |
 | | `lema` | texto del recuadro izquierdo; solo se ve en pantallas anchas | |
 | | `aviso` | texto del recuadro derecho; solo se ve en pantallas anchas | |
@@ -167,7 +178,10 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `pie` | `texto` * | texto | |
 | | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` | `centro` |
 | `titular` | `titulo` * | texto | |
+| | `antetitulo` | texto corto encima del título | |
 | | `subtitulos` | lista de textos | |
+| | `forma` | `normal`, `marcador`, `banda`, `linea` o `numerado`, explicado en [Titulares numerados](#titulares-numerados) | `normal` |
+| | `numero` | el que se escribe en la forma `numerado`. Solo al usar la función suelta: en una edición lo pone `renderizar` | |
 | | `nivel` | `1` (grande y centrado), `2` o `3`. Generan `h2`, `h3` y `h4` | `1` |
 | `foto` | `alternativo` | descripción de la imagen, para quien no puede verla. Sin ella, la imagen lleva `alt=""` y `avisos` lo señala | |
 | | `imagen` | dirección `https:` o `http:`, ruta relativa o imagen `data:` que no sea SVG. Sin ella se dibuja un hueco | |
@@ -269,6 +283,19 @@ Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en
 > <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=STIX+Two+Math&display=swap">
 > ```
 
+### Titulares numerados
+
+En una edición, `renderizar` cuenta los titulares con la forma `numerado` en el orden en que se leen y escribe el número de cada uno según su `nivel`. El número es texto: se copia, se busca y lo leen los lectores de pantalla.
+
+- Los demás titulares no cuentan. La cuenta sigue de una sección a otra.
+- El primero siempre es el 1, aunque su nivel sea 2 o 3. Con los niveles 2, 2, 3 y 1 salen 1, 2, 2.1 y 3.
+- Saltarse un nivel no deja ceros. Con los niveles 1, 3 y 2 salen 1, 1.1 y 1.2.
+- Escribe siempre el `nivel`. Sin él, la plantilla `clasica` elige uno según el sitio, y el número sigue ese.
+
+### Los iconos
+
+Son dibujos propios de la librería y toman el color del texto: `estrella`, `atomo`, `circulo`, `rombo`, `libro`, `documento`, `prensa`, `mundo`, `video`, `birrete`, `balanza`, `datos`, `bombilla`, `aviso`, `informacion`, `chincheta`, `matraz`, `engranaje`, `corazon`, `hoja`, `musica`, `luna`, `codigo`, `check`, `equis` o `tijeras`.
+
 ### Lo que no cabe a lo ancho
 
 - Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
@@ -288,11 +315,12 @@ Un paréntesis cuya pareja está en otra pieza crece hasta abrazar lo que hay en
 | `fichas` | Lista con el nombre, las distribuciones y las zonas de cada plantilla |
 | `ErrorRotativa` | Clase de los errores por datos mal escritos |
 
-**`avisos`** mira cuatro cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"` o `"pie"`:
+**`avisos`** mira cinco cosas, que van en `tipo`. `id` es el del bloque o la sección, o `"cabecera"`, `"fuentes"` o `"pie"`:
 
 | `tipo` | Qué avisa |
 |---|---|
 | `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1 |
+| `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
 | `vacia` | una sección sin bloques |
@@ -315,6 +343,14 @@ La plantilla `secciones` se imprime en A4 vertical, con las columnas en su sitio
 - La letra baja al 80 % para que quepa lo mismo que en pantalla, pero nunca de 9 puntos. Los exponentes y subíndices de una fórmula sí son menores.
 - Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
 - El número de página y el color del papel en los márgenes de la hoja solo salen, por ahora, en Chrome y Edge.
+
+**En Firefox,** algunas hojas, a partir de la segunda, pierden los márgenes de la publicación: el contenido se estrecha y los fondos no llegan al borde. Se arregla cargando también `src/papel.css`, que da los mismos márgenes a toda la página:
+
+```html
+<link rel="stylesheet" href="src/papel.css">
+```
+
+Cárgalo solo si la página contiene nada más que una publicación `secciones`. Cambia los márgenes de todo lo que se imprima en ella, y a la plantilla `clasica` le quitaría los laterales.
 
 `montar` guarda el color del papel en la variable `--rt-hoja` de la raíz, que es de donde lo lee la hoja. Si colocas el HTML por tu cuenta, defínela tú:
 

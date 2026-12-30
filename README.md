@@ -69,6 +69,8 @@ import "rotativa/rotativa.css";
 
 Las fuentes son de Google Fonts. `fuentesDe(edicion)` devuelve las direcciones que necesita una edición, para ponerlas en un `<link rel="stylesheet">`; sin ellas se usan las del sistema.
 
+**Para imprimir desde Firefox,** añade `papel.css`, que está junto a `rotativa.css` (con Node, `import "rotativa/papel.css"`). Sin él, Firefox pone sus propios márgenes en algunas hojas. Es opcional y cambia los márgenes de toda la página, así que cárgalo solo si la página contiene nada más que una publicación `secciones`, y nunca con la portada `clasica`.
+
 ## Crear una publicación con IA
 
 Dos guías explican el formato a cualquier modelo de lenguaje: [`GUIA-IA-SECCIONES.md`](GUIA-IA-SECCIONES.md) para la plantilla `secciones` y [`GUIA-IA.md`](GUIA-IA.md) para la portada `clasica`. Con una de ellas y unos apuntes, la IA devuelve la edición en JSON, e `importar` la lee y la comprueba:

@@ -54,6 +54,18 @@ No existen aquí `bloques`, `zona`, `distribucion`, `estilo` general ni `titulos
 | `"schibsted"`, `"bricolage"` | títulos modernos, sin remates |
 | `"atkinson"` | textos muy fáciles de leer; buena para apuntes |
 | `"gotica"` | solo el nombre de un periódico |
+| `"lexend"` | lectura fácil, para títulos y textos |
+| `"patrick-hand"` | a mano, para títulos y textos de apuntes. No tiene negrita: lo que va entre `**` sale con rotulador |
+| `"jetbrains-mono"`, `"space-mono"` | aire técnico, para títulos y textos cortos |
+| `"bebas"` | solo títulos: cartel, estrecha y en mayúsculas |
+| `"dm-serif"` | solo títulos elegantes |
+| `"bungee-shade"`, `"bungee-inline"`, `"rampart"` | solo títulos muy cortos, con relieve |
+| `"cutive-mono"` | solo títulos: máquina de escribir |
+| `"press-start"` | solo títulos de videojuego. Ocupa mucho: máximo 3 palabras |
+| `"cabin-sketch"` | solo títulos: tiza en una pizarra |
+| `"bangers"`, `"stardos"`, `"righteous"` | solo títulos: cómic, plantilla de estarcir y años setenta |
+
+Usa como mucho una de las que son solo para títulos.
 
 **Cabecera.** Solo `nombre` es obligatorio.
 
@@ -105,7 +117,8 @@ No existen aquí `bloques`, `zona`, `distribucion`, `estilo` general ni `titulos
 | `tamano` | número de `12` a `120`. Titular principal, de `48` a `60`; títulos de sección, de `26` a `34`; entradilla, `20`; una `cifra`, de `44` a `60` |
 | `alineacion` | `"izquierda"`, `"centro"`, `"derecha"` o `"justificado"` |
 | `color` | un color. No lo pongas: el programa elige uno que se lee bien sobre el fondo |
-| `fondo` | un color. Solo en `recuadro` y `codigo` |
+| `fondo` | un color. Solo en `recuadro`, `codigo` y `titular`; en este, es el de la forma `"banda"` o `"marcador"` |
+| `colorIcono` | un color para el icono. Solo en `filete` |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`; sus textos no cambian. Debe distinguirse bien del fondo |
 | `fuente` | una fuente de la lista. Casi nunca hace falta |
 | `negrita`, `cursiva` | `true` o `false` |
@@ -114,7 +127,21 @@ No pongas `estilo` si el aspecto normal te sirve.
 
 ### titular: título
 
-`titulo` *, `subtitulos` (lista) y `nivel` (`1`, `2` o `3`; no lo pongas: usa `tamano`). Es el título de la publicación y el de cada parte. Longitud: 3 a 12 palabras.
+Es el título de la publicación y el de cada parte.
+
+| Campo | Valor | Longitud |
+|---|---|---|
+| `titulo` * | texto | 3 a 12 palabras |
+| `antetitulo` | tema o lugar, encima del título: `"Vida universitaria"` | 2 a 4 palabras |
+| `subtitulos` | lista de textos | |
+| `forma` | `"normal"`, `"marcador"` (subrayado con rotulador), `"banda"` (sobre un color), `"linea"` (con una línea al lado) o `"numerado"` | |
+| `nivel` | `1`, `2` o `3`. Ponlo solo en los numerados; en los demás, usa `tamano` | |
+
+`"marcador"` y `"banda"` son para uno o dos títulos por publicación, no para todos.
+
+En `"numerado"`, el programa escribe el número según el `nivel`: 1, 1.1, 1.2, 2… **No escribas tú el número**, ni en `titulo` ni en otro campo. Pon `nivel` `1` en los capítulos, `2` en sus apartados y `3` en los de dentro.
+
+En `"linea"`, la `alineacion` coloca el título: a la izquierda, en el centro o a la derecha de la línea.
 
 ### texto: párrafos
 
@@ -257,7 +284,17 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 
 ### filete: línea de separación
 
-`tipo`: `"fino"`, `"grueso"`, `"doble"`, `"corto"` o `"adorno"`. Admite `grosor`, de `1` a `12`. Sirve para separar dos noticias en la misma columna.
+Sirve para separar dos noticias en la misma columna o dos partes de la publicación.
+
+| Campo | Valor |
+|---|---|
+| `forma` | `"fino"`, `"grueso"`, `"doble"`, `"triple"`, `"corto"`, `"adorno"`, `"puntos"`, `"guiones"`, `"onda"`, `"zigzag"`, `"suave"` (se borra en las puntas), `"asteriscos"`, `"recortable"` (con unas tijeras), `"texto"` o `"icono"` |
+| `texto` | solo con la forma `"texto"`: lo que va en medio de la línea, como `"Parte II"`. De 1 a 4 palabras |
+| `icono` | solo con la forma `"icono"`: `"estrella"`, `"atomo"`, `"circulo"`, `"rombo"`, `"libro"`, `"documento"`, `"prensa"`, `"mundo"`, `"video"`, `"birrete"`, `"balanza"`, `"datos"`, `"bombilla"`, `"aviso"`, `"informacion"`, `"chincheta"`, `"matraz"`, `"engranaje"`, `"corazon"`, `"hoja"`, `"musica"`, `"luna"`, `"codigo"`, `"check"`, `"equis"` o `"tijeras"` |
+| `linea` | solo con la forma `"icono"`: `"sencilla"`, `"doble"`, `"puntos"` o `"suave"` |
+| `grosor` | de `1` a `12`. No lo pongas si el usuario no lo pide |
+
+`tipo` es el nombre antiguo de `forma`: no lo uses. La `alineacion` coloca el texto o el icono a un lado o en el centro.
 
 ### articulo: noticia completa en un bloque
 

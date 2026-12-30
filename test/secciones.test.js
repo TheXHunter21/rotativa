@@ -118,7 +118,7 @@ test("la negrita, la cursiva y el texto en caslon usan su versión con negrita d
 
 test("cada fuente tiene familia con alternativas, peso y dirección de Google Fonts", () => {
   for (const [nombre, { familia, peso, direccion }] of Object.entries(FUENTES)) {
-    assert.match(familia, /, (serif|sans-serif)$/, nombre);
+    assert.match(familia, /, (serif|sans-serif|monospace|cursive)$/, nombre);
     assert.ok([400, 600, 700, 800].includes(peso), nombre);
     assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,;@.]+(&family=[\w+:,;@.]+)?&display=swap$/, nombre);
   }
@@ -152,4 +152,56 @@ test("colorDatos solo cambia las barras o la línea, y solo en una gráfica", ()
   assert.match(estiloDe("grafica", { colorDatos: "principal" }), /^--rt-color-datos:#[0-9a-f]{6}$/);
   for (const colorDatos of ["", null, "red"]) assert.equal(estiloDe("grafica", { colorDatos }), "");
   assert.equal(estiloDe("breve", { colorDatos: "#c2410c" }), "");
+});
+
+/** Variables que renderizar escribe en un bloque suelto. */
+function variablesDe(tipo, datos, estilo, cambios, cambiosSeccion) {
+  const bloque = { id: "a", tipo, datos, ...(estilo ? { estilo } : {}) };
+  const html = renderizar(edicion([seccion({ contenido: [[bloque]], ...cambiosSeccion })], cambios));
+  return /data-rt-bloque="a"(?: style="([^"]*)")?>/.exec(html)[1] ?? "";
+}
+
+test("con una fuente sin negrita, la página no deja que el navegador la invente y la cambia por un rotulador", () => {
+  const texto = { texto: "Hola **mundo**" };
+  assert.match(variablesDe("texto", texto, { fuente: "patrick-hand" }), /--rt-sintesis:none.*--rt-rotulador:#[0-9a-f]{6}/);
+  assert.doesNotMatch(variablesDe("texto", texto, { fuente: "lexend" }), /sintesis|rotulador/);
+  assert.doesNotMatch(variablesDe("texto", texto), /sintesis|rotulador/);
+  const aMano = { fuentes: { textos: "patrick-hand" } };
+  assert.match(renderizar(edicion([], aMano)), /--rt-sintesis:none/);
+  assert.match(variablesDe("texto", texto, undefined, aMano), /--rt-rotulador/);
+  assert.match(variablesDe("texto", texto, { fuente: "lexend" }, aMano), /--rt-sintesis:auto/);
+  assert.doesNotMatch(variablesDe("texto", texto, { fuente: "lexend" }, aMano), /rotulador/);
+});
+
+test("una fuente ancha dice cuánto ocupa, para que el título quepa en el papel", () => {
+  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "press-start" }), /--rt-ancho-letra:1.02/);
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { fuente: "bebas" }), /ancho-letra/);
+  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "bebas" }, { fuentes: { titulos: "press-start" } }), /--rt-ancho-letra:0.62/);
+});
+
+test("la banda y el rotulador toman su color del fondo que tienen detrás", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, fondo) => variablesDe("titular", { titulo: "T", forma }, estilo, { colores }, { fondo });
+  assert.match(con("banda"), /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+  assert.match(con("banda", null, "principal"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("banda", { fondo: "tinta", color: "secundario" }), /--rt-forma-fondo:#10182b;--rt-forma-tinta:#ffe9a8/);
+  assert.match(con("marcador"), /--rt-forma-fondo:#ffe9a8/);
+  // En un titular, el fondo nunca es el de toda la caja, y sin esas formas no se dibuja.
+  assert.doesNotMatch(con("banda", { fondo: "tinta" }), /--rt-papel/);
+  assert.doesNotMatch(con("normal", { fondo: "tinta" }), /forma-fondo|--rt-papel/);
+});
+
+test("la alineación decide a qué lados va la línea de un titular o de un filete", () => {
+  for (const [tipo, datos] of [["titular", { titulo: "T", forma: "linea" }], ["filete", { forma: "texto", texto: "T" }]]) {
+    const con = (alineacion) => variablesDe(tipo, datos, { alineacion });
+    assert.match(con("izquierda"), /--rt-antes:0;--rt-despues:1/, tipo);
+    assert.match(con("centro"), /--rt-antes:1;--rt-despues:1/, tipo);
+    assert.match(con("derecha"), /--rt-antes:1;--rt-despues:0/, tipo);
+  }
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { alineacion: "centro" }), /antes/);
+});
+
+test("colorIcono solo cambia el icono de un filete", () => {
+  assert.match(variablesDe("filete", { forma: "icono" }, { colorIcono: "#aa2211" }), /--rt-color-icono:#aa2211/);
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { colorIcono: "#aa2211" }), /color-icono/);
 });

@@ -34,7 +34,7 @@ const LETRAS = 105;
 const ALTOS = { foto: 14, grafica: 13, formula: 4 };
 
 /** Campos que no se ven, o que ocupan lo mismo digan lo que digan. */
-const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion"];
+const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono"];
 
 /** Renglones que ocupa un bloque en papel, a ojo, en una columna con esa parte del ancho. */
 function contarRenglones({ tipo, datos }, parte) {
@@ -47,6 +47,7 @@ function contarRenglones({ tipo, datos }, parte) {
     if (typeof valor === "string") total += Math.max(1, valor.length / (LETRAS * parte));
   };
   for (const [campo, valor] of Object.entries(datos)) {
+    if (campo === "forma" && ["titular", "filete"].includes(tipo)) continue;
     if (SIN_ALTO.includes(campo) || (tipo === "grafica" && campo === "datos")) continue;
     contar(valor);
     for (const elemento of lista(valor)) {
@@ -74,19 +75,24 @@ export function secciones({ secciones }, dibujar) {
     let larga = false;
     const fondos = anchos.map((_, i) => dibujar.fondo(lista(seccion.fondosColumnas)[i]));
 
-    const columnas = anchos.map((_, i) => {
+    // En el orden en que se leen, que es el de los titulares numerados.
+    const centralPrimero = anchos.length === 3 && anchos[1] > Math.max(anchos[0], anchos[2]);
+    const orden = centralPrimero ? [1, 0, 2] : anchos.map((_, i) => i);
+    const columnas = orden.map((i) => {
       // Si hay más listas que columnas, las que sobran van a la última: ningún bloque se pierde.
       const bloques = (i === ultima ? contenido.slice(i).flatMap(lista) : lista(contenido[i])).filter(esObjeto);
       const renglones = bloques.reduce((suma, bloque) => suma + contarRenglones(bloque, anchos[i] / ancho), 0);
       if (renglones > RENGLONES) larga = true;
       const html = bloques
-        .map((bloque) => dibujar.bloque(bloque, NIVELES.has(bloque.tipo) ? { nivel: NIVELES.get(bloque.tipo) } : {}))
+        .map((bloque) =>
+          dibujar.bloque(bloque, NIVELES.has(bloque.tipo) ? { nivel: NIVELES.get(bloque.tipo) } : {}, [
+            lista(seccion.fondosColumnas)[i],
+            seccion.fondo,
+          ])
+        )
         .join("");
       return `<div class="rt-seccion__columna"${fondos[i]}>${html}</div>`;
     });
-
-    const centralPrimero = anchos.length === 3 && anchos[1] > Math.max(anchos[0], anchos[2]);
-    if (centralPrimero) columnas.unshift(...columnas.splice(1, 1));
 
     const clases = [
       "rt-seccion",

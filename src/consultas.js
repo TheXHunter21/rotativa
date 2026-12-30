@@ -3,7 +3,8 @@
 
 import { contraste, leerPaleta, resolverColor } from "./colores.js";
 import { enLimites, esObjeto, falta } from "./datos.js";
-import { estiloDe, plantillaDe } from "./formato.js";
+import { fondoDeForma, tieneFondo } from "./estilo.js";
+import { plantillaDe } from "./formato.js";
 import { buscarFuente, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
 import { esEnlaceAdmitido } from "./marcas.js";
 
@@ -67,6 +68,13 @@ function avisoDeDatos({ colorDatos }, fondo, paleta) {
   return medida && `Las barras o la línea de la gráfica se ven mal sobre su fondo: tienen ${medida} y necesitan ${conComa(CONTRASTE_DATOS)}:1.`;
 }
 
+/** Bloques que se leen de corrido. En los demás, una letra de adorno puede quedar bien. */
+const CON_TEXTO_LARGO = ["articulo", "breve", "codigo", "lista", "recuadro", "referencias", "tabla", "texto"];
+
+function avisoDeFuente(nombre) {
+  return buscarFuente(nombre)?.soloTitulos ? `La fuente ${nombre} es solo para títulos: en un texto largo cansa.` : null;
+}
+
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
 const SIN_HUECOS = ["codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
 const MAX_HUECOS = 3;
@@ -110,8 +118,8 @@ function avisosDeImagen({ imagen, alternativo }, nombre) {
  * Lo que no es un error, pero conviene revisar antes de publicar una edición.
  *
  * @param {object} edicion
- * @returns {{id: string|number|null, tipo: "contraste"|"imagen"|"hueco"|"vacia", mensaje: string}[]} id es el del
- *   bloque o la sección, o "cabecera" o "pie"
+ * @returns {{id: string|number|null, tipo: "contraste"|"fuente"|"imagen"|"hueco"|"vacia", mensaje: string}[]} id es el del
+ *   bloque o la sección, o "cabecera", "fuentes" o "pie"
  */
 export function avisos(edicion) {
   if (!esObjeto(edicion)) return [];
@@ -139,9 +147,11 @@ export function avisos(edicion) {
     const datos = esObjeto(bloque.datos) ? bloque.datos : {};
     const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
     if (fondo) {
-      const propio = Object.hasOwn(estiloDe(bloque.tipo), "fondo") ? resolverColor(estilo.fondo, paleta) : null;
-      const avisoDeColor = bloque.tipo === "filete" ? avisoDeFilete : avisoDeTexto;
-      avisar(bloque.id, "contraste", avisoDeColor(estilo, propio ?? fondo, paleta));
+      const propio = tieneFondo(bloque.tipo) ? resolverColor(estilo.fondo, paleta) : null;
+      const avisoDeColor = bloque.tipo === "filete" && datos.forma !== "texto" ? avisoDeFilete : avisoDeTexto;
+      avisar(bloque.id, "contraste", avisoDeColor(estilo, propio ?? fondoDeForma(bloque, fondo, paleta) ?? fondo, paleta));
+      if (bloque.tipo === "filete") avisar(bloque.id, "contraste", avisoDeFilete({ color: estilo.colorIcono }, fondo, paleta));
+      avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
       if (bloque.tipo === "grafica") avisar(bloque.id, "contraste", avisoDeDatos(estilo, fondo, paleta));
     }
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
@@ -151,6 +161,7 @@ export function avisos(edicion) {
 
   revisarParte("cabecera", edicion.cabecera, edicion.cabecera?.aspecto);
   if (esSecciones) {
+    avisar("fuentes", "fuente", avisoDeFuente(edicion.fuentes?.textos));
     for (const { seccion, bloques } of leerSecciones(edicion, paleta)) {
       if (bloques.length === 0) avisar(seccion.id, "vacia", "Esta sección no tiene ningún bloque.");
       bloques.forEach(({ bloque, fondo }) => revisarBloque(bloque, fondo));

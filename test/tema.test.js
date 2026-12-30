@@ -34,7 +34,8 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
   // Estas las escriben los componentes y renderizar() en cada caso, con un valor de reserva en la hoja si pueden faltar.
   const escritas = ["columnas", "tamano", "linea", "alineacion", "guiones", "peso", "inclinacion", "peso-titular",
     "ancho", "recorte", "encuadre", "grosor", "color-datos",
-    "letras", "total", "valores", "minimo", "parte", "hoja"];
+    "letras", "total", "valores", "minimo", "parte", "hoja",
+    "antes", "despues", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);
   for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);
@@ -47,4 +48,13 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
 test("los tamaños de letra dependen del que elige el lector en su navegador", () => {
   assert.match(tema, /--rt-unidad: [\d.]+rem;/);
   for (const [linea] of tema.matchAll(/--rt-tamano-[^;]+;/g)) assert.doesNotMatch(linea, /\dpx/, linea);
+});
+
+test("papel.css da a toda la hoja los mismos valores que la hoja de la plantilla secciones", () => {
+  const reglas = (css, inicio) => {
+    const desde = css.indexOf(inicio) + inicio.length;
+    return css.slice(desde, css.indexOf("\n}", desde));
+  };
+  assert.equal(reglas(leer("../src/papel.css"), "@page {"), reglas(estructura, "@page rt-secciones {"));
+  assert.ok(!/@page\s*\{/.test(estructura), "rotativa.css no debe cambiar los márgenes de la página que la usa");
 });

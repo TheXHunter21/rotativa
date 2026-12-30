@@ -140,3 +140,30 @@ test("fuentesDe incluye las del tema en la plantilla clasica", () => {
   assert.match(familias("gotica"), /Unifraktur.*Old\+Standard.*Source\+Serif.*Archivo\+Narrow/);
   assert.doesNotMatch(familias("moderna"), /Unifraktur/);
 });
+
+test("avisa de una fuente que es solo para títulos en un texto largo", () => {
+  const mensaje = "La fuente bungee-shade es solo para títulos: en un texto largo cansa.";
+  assert.deepEqual(avisos(edicion([breve({ fuente: "bungee-shade" })])), [{ id: "b", tipo: "fuente", mensaje }]);
+  assert.deepEqual(avisos(edicion([breve()], {}, { fuentes: { titulos: "press-start", textos: "bungee-shade" } })), [
+    { id: "fuentes", tipo: "fuente", mensaje },
+  ]);
+  assert.deepEqual(tipos([bloque("titular", { titulo: "T" }, { fuente: "bungee-shade" }), breve({ fuente: "patrick-hand" })]), []);
+});
+
+test("el color de un titular con banda o rotulador se compara con ese fondo", () => {
+  const titular = (forma, estilo) => tipos([bloque("titular", { titulo: "T", forma }, estilo)]);
+  assert.deepEqual(titular("banda", { color: "papel" }), []);
+  assert.deepEqual(titular("normal", { color: "papel" }), ["b contraste"]);
+  assert.deepEqual(titular("banda", { color: "principal" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { color: "papel", fondo: "secundario" }), ["b contraste"]);
+  // Sin esas formas, el fondo no se dibuja y no cuenta.
+  assert.deepEqual(titular("normal", { color: "papel", fondo: "principal" }), ["b contraste"]);
+});
+
+test("en un filete se miran por separado la línea, el texto y el icono", () => {
+  const filete = (datos, estilo) => avisos(edicion([bloque("filete", datos, estilo)])).map(({ mensaje }) => mensaje.slice(0, 8));
+  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "secundario" }), ["La línea"]);
+  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "principal" }), []);
+  assert.deepEqual(filete({ forma: "texto", texto: "T" }, { color: "#bbbbbb" }), ["El texto"]);
+  assert.deepEqual(filete({ forma: "onda" }, { color: "#bbbbbb" }), []);
+});

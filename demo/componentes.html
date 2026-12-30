@@ -28,7 +28,7 @@
   <h2>pie</h2>
   <div id="pie"></div>
 
-  <h2>titular: niveles 1, 2 y 3</h2>
+  <h2>titular: niveles 1, 2 y 3, y sus formas</h2>
   <div id="titular"></div>
 
   <h2>foto: con imagen, pendiente de imagen, recortada, a la derecha y sin descripción</h2>
@@ -76,7 +76,7 @@
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
-  <h2>filete: fino, grueso, doble, corto y adorno</h2>
+  <h2>filete: todas sus formas y las cuatro líneas con icono</h2>
   <div id="filete"></div>
 </main>
 <script type="module">
@@ -126,6 +126,9 @@
       nivel: 2,
     }),
     titular({ titulo: "Las muestras de roca viajan a Houston", nivel: 3 }),
+    titular({ antetitulo: "Carrera espacial", titulo: "Con antetítulo", nivel: 2 }),
+    ...["marcador", "banda", "linea"].map((forma) => titular({ forma, titulo: `La forma ${forma}`, nivel: 2 })),
+    titular({ forma: "numerado", numero: "2.1", titulo: "La forma numerado", nivel: 2 }),
   ]);
 
   mostrar("foto", [
@@ -326,8 +329,12 @@
   ]);
 
   mostrar("filete", [
-    ...["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })),
+    ...["fino", "grueso", "doble", "corto", "adorno", "puntos", "guiones", "onda", "zigzag", "triple", "suave", "asteriscos", "recortable"]
+      .map((forma) => filete({ forma })),
     filete({ grosor: 8 }),
+    filete({ forma: "texto", texto: "Parte II" }),
+    ...[["estrella", "sencilla"], ["atomo", "doble"], ["libro", "puntos"], ["luna", "suave"]]
+      .map(([icono, linea]) => filete({ forma: "icono", icono, linea })),
   ]);
 </script>
 </body>

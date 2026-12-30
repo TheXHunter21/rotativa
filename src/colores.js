@@ -61,6 +61,35 @@ export function textoSobre(fondo, { tinta }) {
   return contraste(BLANCO, fondo) >= contraste(CASI_NEGRO, fondo) ? BLANCO : CASI_NEGRO;
 }
 
+/** Mezcla dos códigos. parte es lo que se toma del segundo, de 0 a 1. */
+function mezclar(uno, otro, parte) {
+  const canales = [1, 3, 5].map((i) => {
+    const [a, b] = [uno, otro].map((codigo) => parseInt(codigo.slice(i, i + 2), 16));
+    return Math.round(a + (b - a) * parte).toString(16).padStart(2, "0");
+  });
+  return `#${canales.join("")}`;
+}
+
+/** Lo que se tiene que diferenciar una mancha de color de su fondo para que se vea. */
+const SE_NOTA = 1.15;
+const SE_DISTINGUE = 1.5;
+
+/**
+ * Color de rotulador para subrayar un texto: el secundario de la edición si se nota y deja leer; si no, otro de sus
+ * colores o, como último recurso, el fondo un poco más cercano al texto.
+ */
+export function marcadorSobre(fondo, texto, { secundario, principal, papel }) {
+  const vale = (color) => contraste(color, fondo) >= SE_NOTA && seLee(texto, color);
+  const mezclas = [0.25, 0.2, 0.15, 0.1].map((parte) => mezclar(fondo, texto, parte));
+  return [secundario, principal, papel, ...mezclas].find(vale) ?? mezclar(fondo, texto, 0.05);
+}
+
+/** Color para una banda de fondo: el principal si se distingue de lo que hay detrás; si no, otro de la edición. */
+export function bandaSobre(fondo, paleta) {
+  const { principal, secundario, tinta } = paleta;
+  return [principal, secundario, tinta].find((color) => contraste(color, fondo) >= SE_DISTINGUE) ?? textoSobre(fondo, paleta);
+}
+
 /** Color para destacar sobre un fondo: el principal si se lee bien; si no, el del texto. */
 export function destacadoSobre(fondo, paleta) {
   return seLee(paleta.principal, fondo) ? paleta.principal : textoSobre(fondo, paleta);

@@ -1,9 +1,9 @@
 // renderizar: convierte una edición completa en HTML.
 
-import { leerPaleta } from "./colores.js";
+import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { letrasDe, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
 import { ESTILOS, plantillaDe, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
@@ -35,7 +35,27 @@ function intentar(dibujar) {
 /** Atributo data- con el id de un bloque o de una sección, para saber qué se ha pulsado. */
 const marcar = (atributo, id) => (!falta(id) && esTexto(id) ? ` ${atributo}="${escapar(String(id))}"` : "");
 
-function dibujarBloque(bloque, aspecto, separado = false, variables = {}) {
+/**
+ * Lleva la cuenta de los titulares numerados de una edición. Un componente es puro y no conoce a los demás, así
+ * que el número lo calcula renderizar() y se lo pasa.
+ *
+ * Cuenta lo que hay, no lo que falta: el primero es siempre 1 y un salto de nivel no deja ceros. Los niveles
+ * 2, 2, 3, 1 dan 1, 2, 2.1 y 3; los niveles 1, 3, 2 dan 1, 1.1 y 1.2.
+ *
+ * @returns {(nivel: number) => string}
+ */
+function crearNumeracion() {
+  const abiertos = [];
+  return (nivel) => {
+    let anterior = 0;
+    while (abiertos.length > 0 && abiertos.at(-1).nivel >= nivel) anterior = abiertos.pop().cuenta;
+    abiertos.push({ nivel, cuenta: anterior + 1 });
+    return abiertos.map(({ cuenta }) => cuenta).join(".");
+  };
+}
+
+/** @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición */
+function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = {}) {
   const html = intentar(() => {
     if (falta(bloque.tipo)) throw new ErrorRotativa("A este bloque le falta el tipo.");
     if (!TIPOS_BLOQUE.includes(bloque.tipo)) {
@@ -44,6 +64,10 @@ function dibujarBloque(bloque, aspecto, separado = false, variables = {}) {
     const datos = esObjeto(bloque.datos) ? { ...bloque.datos } : {};
     for (const [campo, valor] of Object.entries(aspecto)) {
       if (falta(datos[campo])) datos[campo] = valor;
+    }
+    if (bloque.tipo === "titular" && datos.forma === "numerado") {
+      const nivel = datos.nivel ?? componentes.NIVELES[0];
+      datos.numero = componentes.NIVELES.includes(nivel) ? numerar(nivel) : "";
     }
     return componentes[bloque.tipo](datos);
   });
@@ -65,7 +89,7 @@ function dibujarClasica(edicion) {
     },
     {
       cabecera: () => intentar(() => componentes.cabecera(edicion.cabecera ?? {})),
-      bloque: dibujarBloque,
+      bloque: dibujarBloque.bind(null, crearNumeracion()),
       texto: (valor) => (!falta(valor) && esTexto(valor) ? escapar(String(valor).trim()) : ""),
     }
   );
@@ -74,6 +98,7 @@ function dibujarClasica(edicion) {
 
 function dibujarSecciones(edicion) {
   const paleta = leerPaleta(edicion.colores);
+  const numerar = crearNumeracion();
 
   /** Cabecera y pie: opcionales, y con una caja que lleva sus colores. */
   const parte = (nombre, datos, dibujar, variables) =>
@@ -95,8 +120,10 @@ function dibujarSecciones(edicion) {
           ...variablesColor({ fondo }, paleta),
         }),
       fondo: (color) => escribirEstilo(variablesColor({ fondo: color }, paleta)),
-      bloque: (bloque, aspecto) =>
-        dibujarBloque(bloque, aspecto, false, { ...variablesBloque(bloque, paleta, edicion.fuentes), ...letrasDe(bloque) }),
+      bloque: (bloque, aspecto, fondos) => {
+        const detras = fondos.map((color) => resolverColor(color, paleta)).find(Boolean) ?? paleta.papel;
+        return dibujarBloque(numerar, bloque, aspecto, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
+      },
     }
   );
   return { atributos: escribirEstilo(variablesPagina(edicion.fuentes, paleta)), cuerpo };

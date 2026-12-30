@@ -24,9 +24,16 @@ import {
   terminar,
 } from "./datos.js";
 import { escribirTramos } from "./formulas.js";
+import { dibujarIcono, ICONOS } from "./iconos.js";
 import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos } from "./marcas.js";
 
+/** Las formas de la 0.1, que también se pueden escribir en "tipo". */
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
+export const FORMAS_FILETE = [
+  ...TIPOS_FILETE, "puntos", "guiones", "onda", "zigzag", "triple", "suave", "asteriscos", "recortable", "texto", "icono",
+];
+export const LINEAS_FILETE = ["sencilla", "doble", "puntos", "suave"];
+export const FORMAS_TITULAR = ["normal", "marcador", "banda", "numerado", "linea"];
 export const NIVELES = [1, 2, 3];
 export const COLUMNAS_ARTICULO = [1, 2, 3];
 export const COLUMNAS_TEXTO = [1, 2, 3];
@@ -98,30 +105,100 @@ function escribirLugarYFecha(funcion, lugar, fecha, original) {
 }
 
 /** Título y subtítulos, común a titular y articulo. Recibe los textos ya escapados. */
-function escribirTitular(titulo, subtitulos, nivel) {
+function escribirTitular(titulo, subtitulos, nivel, { antetitulo = "", forma = "normal", numero = "" } = {}) {
   if (!titulo && subtitulos.length === 0) return "";
   const etiqueta = `h${nivel + 1}`;
   const partes = subtitulos.map((texto) => `<p class="rt-titular__subtitulo">${texto}</p>`);
-  if (titulo) partes.unshift(`<${etiqueta} class="rt-titular__titulo">${titulo}</${etiqueta}>`);
+  if (titulo) {
+    // El número es texto de verdad: lo reciben un lector de pantalla y quien copie el título.
+    const delante = numero && `<span class="rt-titular__numero">${numero}</span> `;
+    const dentro = forma === "normal" ? titulo : `${delante}<span class="rt-titular__texto">${titulo}</span>`;
+    partes.unshift(
+      (antetitulo && `<div class="rt-titular__antetitulo">${antetitulo}</div>`) +
+        `<${etiqueta} class="rt-titular__titulo">${dentro}</${etiqueta}>`
+    );
+  }
   const separador = nivel === 1 ? filete({ tipo: "corto" }) : "";
-  return `<div class="rt-titular rt-titular--${nivel}">${partes.join(separador)}</div>`;
+  const clase = forma === "normal" ? "" : ` rt-titular--${forma}`;
+  return `<div class="rt-titular rt-titular--${nivel}${clase}">${partes.join(separador)}</div>`;
+}
+
+/** Tramos de una onda o de un zigzag: bastan para una línea de 1500 píxeles. */
+const TRAMOS = 48;
+
+/**
+ * Dibujos de los filetes que son una línea continua, según su grosor: [alto, contenido del SVG].
+ * No llevan viewBox, así que sus medidas son píxeles y no se deforman; lo que sobra a los lados se recorta.
+ */
+const TRAZOS = {
+  puntos: (grosor = 5) => {
+    const mitad = grosor / 2;
+    return [grosor, `<line x1="${mitad}" x2="100%" y1="${mitad}" y2="${mitad}" stroke-width="${grosor}" stroke-linecap="round" stroke-dasharray="0 ${grosor + 8}"/>`];
+  },
+  guiones: (grosor = 3) =>
+    [grosor, `<line x2="100%" y1="${grosor / 2}" y2="${grosor / 2}" stroke-width="${grosor}" stroke-dasharray="${grosor + 13} ${grosor + 5}"/>`],
+  onda: (grosor = 2) => escribirOnda(grosor, `M-768 ${grosor / 2 + 5}${"q8-10 16 0t16 0".repeat(TRAMOS)}`, 10),
+  zigzag: (grosor = 2) => escribirOnda(grosor, `M-768 ${grosor / 2 + 9}${"l8-8 8 8".repeat(TRAMOS * 2)}`, 10),
+  triple: (grosor = 5) => {
+    const centro = grosor / 2 + 4;
+    return [grosor + 8, `<path d="M0 .5h9999M0 ${grosor + 7.5}h9999"/><line x2="100%" y1="${centro}" y2="${centro}" stroke-width="${grosor}"/>`];
+  },
+  asteriscos: (grosor = 2) => {
+    const uno = (x) => `<path d="M${x} 1.5v15M${x - 6.5} 5.2l13 7.6M${x - 6.5} 12.8l13-7.6"/>`;
+    return [18, `<g stroke-width="${grosor}" stroke-linecap="round">${[-32, 0, 32].map(uno).join("")}</g>`];
+  },
+};
+
+/** Una línea que se repite, centrada para que se corte igual por los dos lados. */
+function escribirOnda(grosor, trazo, alto) {
+  return [alto + grosor, `<svg x="50%" overflow="visible"><path stroke-width="${grosor}" d="${trazo}"/></svg>`];
 }
 
 /**
- * Línea de separación. Es decorativa: los lectores de pantalla la ignoran.
+ * Línea de separación. Es decorativa: los lectores de pantalla la ignoran, salvo que lleve un texto dentro.
  *
  * @param {object} [datos]
- * @param {"fino"|"grueso"|"doble"|"corto"|"adorno"} [datos.tipo="fino"]
- * @param {number} [datos.grosor] de 1 a 12. Si falta, el de su tipo
+ * @param {string} [datos.forma="fino"] una de FORMAS_FILETE
+ * @param {string} [datos.tipo] nombre antiguo de forma, solo con las cinco de la 0.1. Si están los dos, vale forma
+ * @param {number} [datos.grosor] de 1 a 12. Si falta, el de su forma
+ * @param {string} [datos.texto] el que va dentro, con la forma "texto". Sin él, es una línea
+ * @param {string} [datos.icono="estrella"] uno de ICONOS, con la forma "icono"
+ * @param {"sencilla"|"doble"|"puntos"|"suave"} [datos.linea="sencilla"] la que va a los lados, con la forma "icono"
  * @returns {string} HTML
  */
 export function filete(datos = {}) {
   exigirObjeto("filete", datos);
   const tipo = elegir("filete", "tipo", datos.tipo, TIPOS_FILETE, "fino");
+  const forma = elegir("filete", "forma", datos.forma, FORMAS_FILETE, tipo);
   const grosor = leerNumero("filete", "grosor", datos.grosor, GROSORES_FILETE);
-  const contenido = tipo === "adorno" ? ADORNO : "";
-  const [clase, estilo] = grosor === undefined ? ["", ""] : [" rt-filete--grosor", escribirEstilo({ grosor })];
-  return `<div class="rt-filete rt-filete--${tipo}${clase}"${estilo} aria-hidden="true">${contenido}</div>`;
+  const texto = leerTexto("filete", "texto", datos.texto);
+  const icono = elegir("filete", "icono", datos.icono, ICONOS, "estrella");
+  const linea = elegir("filete", "linea", datos.linea, LINEAS_FILETE, "sencilla");
+
+  if (Object.hasOwn(TRAZOS, forma)) {
+    const [alto, trazo] = TRAZOS[forma](grosor);
+    const dentro = forma === "asteriscos" ? `<svg x="50%" overflow="visible">${trazo}</svg>` : trazo;
+    return (
+      `<div class="rt-filete rt-filete--${forma}" aria-hidden="true">` +
+      `<svg class="rt-filete__trazo" height="${alto}" fill="none" stroke="currentColor">${dentro}</svg></div>`
+    );
+  }
+  const contenido = {
+    adorno: ADORNO,
+    recortable: dibujarIcono("tijeras"),
+    texto: texto && `<span class="rt-filete__texto">${texto}</span>`,
+    icono: dibujarIcono(icono),
+  };
+  const clases = [
+    `rt-filete--${forma === "texto" && !texto ? "fino" : forma}`,
+    ...(forma === "icono" ? [`rt-filete--linea-${linea}`] : []),
+    ...(grosor === undefined ? [] : ["rt-filete--grosor"]),
+  ];
+  const oculto = forma === "texto" && texto ? "" : ' aria-hidden="true"';
+  return (
+    `<div class="rt-filete ${clases.join(" ")}"${grosor === undefined ? "" : escribirEstilo({ grosor })}${oculto}>` +
+    `${contenido[forma] ?? ""}</div>`
+  );
 }
 
 /**
@@ -250,6 +327,10 @@ export function pie(datos) {
  * @param {string} datos.titulo
  * @param {string[]} [datos.subtitulos]
  * @param {1|2|3} [datos.nivel=1] 1 para la noticia principal; 2 y 3 para las demás
+ * @param {string} [datos.antetitulo] texto corto encima del título
+ * @param {"normal"|"marcador"|"banda"|"numerado"|"linea"} [datos.forma="normal"]
+ * @param {string} [datos.numero] el de la forma "numerado", por ejemplo "2.1". En una edición no se escribe:
+ *   lo calcula renderizar(), que es quien conoce los demás titulares
  * @returns {string} HTML
  */
 export function titular(datos) {
@@ -257,7 +338,10 @@ export function titular(datos) {
   const titulo = exigirTexto("titular", "titulo", datos.titulo);
   const subtitulos = leerLista("titular", "subtitulos", datos.subtitulos);
   const nivel = elegir("titular", "nivel", datos.nivel, NIVELES, 1);
-  return escribirTitular(titulo, subtitulos, nivel);
+  const antetitulo = leerTexto("titular", "antetitulo", datos.antetitulo);
+  const forma = elegir("titular", "forma", datos.forma, FORMAS_TITULAR, "normal");
+  const numero = forma === "numerado" ? leerTexto("titular", "numero", datos.numero) : "";
+  return escribirTitular(titulo, subtitulos, nivel, { antetitulo, forma, numero });
 }
 
 /** Tamaño, recorte y posición de una foto: devuelve sus clases y su atributo style, vacíos si no hay nada. */

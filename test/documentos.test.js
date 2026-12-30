@@ -60,7 +60,8 @@ test("los ejemplos sueltos de las dos guías son JSON", () => {
 test("las guías se publican con el paquete y la versión es la misma en todas partes", () => {
   const { files, version } = JSON.parse(leer("../package.json"));
   for (const archivo of ["GUIA-IA.md", "GUIA-IA-SECCIONES.md"]) assert.ok(files.includes(archivo), archivo);
-  assert.equal(leer("../CHANGELOG.md").match(/^## (.+)$/m)[1], version);
+  // Encima de la última versión puede haber cambios sin publicar, que aún no tienen número.
+  assert.equal(leer("../CHANGELOG.md").match(/^## (\d.+)$/m)[1], version);
   for (const ruta of ["../README.md", "../demo/pagina.html"]) {
     const versiones = [...leer(ruta).matchAll(/rotativa[@#]v([\d.]+)/g)].map(([, numero]) => numero);
     assert.ok(versiones.length > 0 && versiones.every((numero) => numero === version), ruta);

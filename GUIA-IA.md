@@ -123,13 +123,31 @@ En cada zona, los bloques salen en el orden de la lista. En `"inferior"` no se a
 
 ### titular: título suelto
 
-`titulo` *, `subtitulos` (lista) y `nivel` (`1`, `2` o `3`). Para una noticia, usa `articulo`, que ya incluye su título.
+| Campo | Valor | Longitud |
+|---|---|---|
+| `titulo` * | texto | 3 a 12 palabras |
+| `antetitulo` | tema o lugar, encima del título: `"Vida universitaria"` | 2 a 4 palabras |
+| `subtitulos` | lista de textos | |
+| `forma` | `"normal"`, `"marcador"` (subrayado con rotulador), `"banda"` (sobre un color), `"linea"` (con una línea al lado) o `"numerado"` | |
+| `nivel` | tamaño: `1`, `2` o `3` | |
+
+`"marcador"` y `"banda"` son para uno o dos títulos por publicación, no para todos.
+
+En `"numerado"`, el programa escribe el número según el `nivel`: 1, 1.1, 1.2, 2… **No escribas tú el número**, ni en `titulo` ni en otro campo. Pon `nivel` `1` en los capítulos, `2` en sus apartados y `3` en los de dentro.
+
+Para una noticia, usa `articulo`, que ya incluye su título.
 
 ### filete: línea de separación
 
-`tipo`: `"fino"`, `"grueso"`, `"doble"`, `"corto"` o `"adorno"`. No hace falta entre noticias: el programa ya las separa.
+| Campo | Valor |
+|---|---|
+| `forma` | `"fino"`, `"grueso"`, `"doble"`, `"triple"`, `"corto"`, `"adorno"`, `"puntos"`, `"guiones"`, `"onda"`, `"zigzag"`, `"suave"` (se borra en las puntas), `"asteriscos"`, `"recortable"` (con unas tijeras), `"texto"` o `"icono"` |
+| `texto` | solo con la forma `"texto"`: lo que va en medio de la línea, como `"Parte II"`. De 1 a 4 palabras |
+| `icono` | solo con la forma `"icono"`: `"estrella"`, `"atomo"`, `"circulo"`, `"rombo"`, `"libro"`, `"documento"`, `"prensa"`, `"mundo"`, `"video"`, `"birrete"`, `"balanza"`, `"datos"`, `"bombilla"`, `"aviso"`, `"informacion"`, `"chincheta"`, `"matraz"`, `"engranaje"`, `"corazon"`, `"hoja"`, `"musica"`, `"luna"`, `"codigo"`, `"check"`, `"equis"` o `"tijeras"` |
+| `linea` | solo con la forma `"icono"`: `"sencilla"`, `"doble"`, `"puntos"` o `"suave"` |
+| `grosor` | de `1` a `12`. No lo pongas si el usuario no lo pide |
 
-Admite también `grosor`, de `1` a `12`. No lo pongas si el usuario no lo pide.
+`tipo` es el nombre antiguo de `forma`: no lo uses. No hace falta entre noticias: el programa ya las separa.
 
 ### texto: párrafos sin título
 

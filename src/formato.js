@@ -14,12 +14,15 @@ import {
   COLUMNAS_TEXTO,
   DISPOSICIONES,
   ENCUADRE,
+  FORMAS_FILETE,
   FORMAS_GRAFICA,
   FORMAS_LISTA,
+  FORMAS_TITULAR,
   GROSORES_FILETE,
   GROSORES_LINEA,
   IDIOMAS,
   LADOS_FOTO,
+  LINEAS_FILETE,
   MAX_COLUMNAS_TABLA,
   NIVELES,
   POSICIONES_FOTO,
@@ -29,6 +32,7 @@ import {
 } from "./componentes.js";
 import { falta } from "./datos.js";
 import { FUENTES } from "./fuentes.js";
+import { ICONOS } from "./iconos.js";
 
 export const VERSION = 1;
 export const TEMAS = ["clasico"];
@@ -94,7 +98,13 @@ export const BLOQUES = {
     firma: texto,
     fuentes: con("Solo los nombres, sin la palabra Fuentes", textos),
   },
-  titular: { titulo: obligatorio(texto), subtitulos: textos, nivel: opcion(NIVELES) },
+  titular: {
+    titulo: obligatorio(texto),
+    antetitulo: con("Texto corto encima del título", texto),
+    subtitulos: textos,
+    nivel: con("Con la forma numerado decide el número: 1 es un capítulo, 2 un apartado y 3 un subapartado", opcion(NIVELES)),
+    forma: con("numerado escribe solo su número: 1, 1.1, 1.2, 2…", opcion(FORMAS_TITULAR)),
+  },
   // Estos cinco son solo del bloque: la foto de un artículo ocupa siempre su ancho.
   foto: {
     ...FOTO,
@@ -122,7 +132,14 @@ export const BLOQUES = {
     significado: obligatorio(texto),
     ejemplo: texto,
   },
-  filete: { tipo: opcion(TIPOS_FILETE), grosor: numero(GROSORES_FILETE) },
+  filete: {
+    forma: opcion(FORMAS_FILETE),
+    tipo: con("Nombre antiguo de forma. Si están los dos, vale forma", opcion(TIPOS_FILETE)),
+    grosor: numero(GROSORES_FILETE),
+    texto: con("El que va dentro. Solo con la forma texto", texto),
+    icono: con("Solo con la forma icono; estrella si falta", opcion(ICONOS)),
+    linea: con("La que va a los lados. Solo con la forma icono", opcion(LINEAS_FILETE)),
+  },
   texto: {
     texto: con("Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos", obligatorio(texto)),
     columnas: opcion(COLUMNAS_TEXTO),
@@ -196,7 +213,10 @@ export function camposDePieza(tipo, nivel) {
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
 
 /** Tipos de bloque que pueden llevar un color de fondo propio. */
-const CON_FONDO = ["recuadro", "codigo"];
+const CON_FONDO = ["recuadro", "codigo", "titular"];
+
+/** Tipos de bloque que llevan un icono con su propio color. */
+const CON_ICONO = ["filete"];
 
 const FUENTE = opcion(Object.keys(FUENTES));
 const ALINEACION = opcion(Object.keys(ALINEACIONES));
@@ -208,7 +228,10 @@ export function estiloDe(tipo) {
     fuente: FUENTE,
     tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
     color: con("Si falta, se elige uno que se lea bien", color),
-    ...(CON_FONDO.includes(tipo) || desconocido ? { fondo: color } : {}),
+    ...(CON_FONDO.includes(tipo) || desconocido
+      ? { fondo: tipo === "titular" ? con("El de la banda o el del rotulador. Solo con esas dos formas", color) : color }
+      : {}),
+    ...(CON_ICONO.includes(tipo) || desconocido ? { colorIcono: con("Si falta, el del bloque", color) } : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
     alineacion: ALINEACION,
     negrita: booleano,

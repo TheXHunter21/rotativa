@@ -1,5 +1,17 @@
 # Cambios
 
+## Sin publicar
+
+- Quince fuentes nuevas: `jetbrains-mono`, `space-mono`, `lexend`, `patrick-hand`, `bungee-shade`, `bungee-inline`, `rampart`, `press-start`, `cutive-mono`, `cabin-sketch`, `bebas`, `dm-serif`, `bangers`, `stardos` y `righteous`. Con las de un solo grosor, `**negrita**` sale con un rotulador.
+- `titular` admite `antetitulo` y `forma`: `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados.
+- `filete` admite `forma`, con diez dibujos nuevos, `texto`, `icono` y `linea`. `tipo` sigue valiendo.
+- 26 iconos propios.
+- El `estilo` de `titular` admite `fondo`, y el de `filete`, `colorIcono`.
+- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`.
+- `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
+- En la cabecera en línea, los datos ocupan como mucho la mitad del ancho. Antes, con muchos autores, estrechaban el nombre.
+- Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras.
+
 ## 0.3.1
 
 - En móvil, una foto `rodeada` ocupa toda la columna aunque tenga `ancho`. Antes lo conservaba y quedaba diminuta, con el pie partido en varias líneas. En escritorio y al imprimir no cambia.

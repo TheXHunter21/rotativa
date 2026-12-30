@@ -44,3 +44,31 @@ test("titular explica los datos mal escritos", () => {
   assert.throws(() => titular({ titulo: "A", subtitulos: "Uno" }), /subtitulos debe ser una lista de textos/);
   assert.throws(() => titular({ titulo: "A", subtitulos: ["Uno", {}] }), /subtitulos\[1\] debe ser un texto/);
 });
+
+test("titular pone el antetítulo encima, con cualquier forma", () => {
+  assert.equal(
+    titular({ titulo: "T", antetitulo: "A", nivel: 2 }),
+    '<div class="rt-titular rt-titular--2"><div class="rt-titular__antetitulo">A</div><h3 class="rt-titular__titulo">T</h3></div>'
+  );
+  assert.match(titular({ titulo: "T", antetitulo: "A", forma: "banda" }), /antetitulo">A<\/div><h2/);
+  assert.equal(titular({ titulo: "T", antetitulo: " ", forma: "" }), titular({ titulo: "T" }));
+});
+
+test("titular envuelve el texto en las formas que lo decoran", () => {
+  for (const forma of ["marcador", "banda", "linea"]) {
+    assert.equal(
+      titular({ titulo: "T", forma }),
+      `<div class="rt-titular rt-titular--1 rt-titular--${forma}"><h2 class="rt-titular__titulo"><span class="rt-titular__texto">T</span></h2></div>`
+    );
+  }
+  assert.equal(titular({ titulo: "T", forma: "normal" }), titular({ titulo: "T" }));
+  assert.throws(() => titular({ titulo: "T", forma: "gorda" }), /forma "gorda" no existe/);
+});
+
+test("titular numerado lleva el número como texto dentro del título", () => {
+  const texto = (html) => html.replace(/<[^>]*>/g, "");
+  assert.equal(texto(titular({ titulo: "Método", forma: "numerado", numero: "2.1" })), "2.1 Método");
+  assert.equal(texto(titular({ titulo: "Método", forma: "numerado" })), "Método");
+  assert.equal(titular({ titulo: "Método", numero: "2.1" }), titular({ titulo: "Método" }));
+  assert.doesNotMatch(titular({ titulo: "T", antetitulo: "<b>", forma: "numerado", numero: "<b>" }), /<b>/);
+});

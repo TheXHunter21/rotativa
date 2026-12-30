@@ -56,6 +56,15 @@
   text-transform: none;
 }
 
+/* icono
+   Toma el color y el tamaño del texto donde está. */
+.rt-icono {
+  display: block;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
+}
+
 /* filete
    No lleva márgenes: el espacio lo decide quien lo coloca. */
 .rt-filete {
@@ -110,6 +119,105 @@
   width: var(--rt-filete-adorno);
   height: auto;
   fill: currentColor;
+}
+
+/* Los que son un dibujo continuo: un SVG sin escala, que se recorta por los lados. */
+.rt-filete__trazo {
+  display: block;
+  width: 100%;
+}
+
+/* Con algo en medio: una línea a cada lado. --rt-antes y --rt-despues quitan una según la alineación. */
+.rt-filete--texto,
+.rt-filete--icono,
+.rt-filete--recortable {
+  --rt-trazo: calc(var(--rt-grosor, 2) * 1px);
+  display: flex;
+  align-items: center;
+}
+
+.rt-filete--texto::before,
+.rt-filete--texto::after,
+.rt-filete--icono::before,
+.rt-filete--icono::after {
+  content: "";
+  box-sizing: border-box;
+  flex: var(--rt-antes, 1) 1 0;
+  min-width: calc(var(--rt-antes, 1) * 1.5em);
+  margin-right: calc(var(--rt-antes, 1) * 14px);
+  border: 0 solid currentColor;
+  border-top-width: calc(var(--rt-antes, 1) * var(--rt-trazo));
+}
+
+.rt-filete--texto::after,
+.rt-filete--icono::after {
+  flex-grow: var(--rt-despues, 1);
+  min-width: calc(var(--rt-despues, 1) * 1.5em);
+  margin: 0 0 0 calc(var(--rt-despues, 1) * 14px);
+  border-top-width: calc(var(--rt-despues, 1) * var(--rt-trazo));
+}
+
+.rt-filete__texto {
+  min-width: 0;
+  color: inherit;
+  font: 700 calc(17 * var(--rt-unidad)) / 1.25 var(--rt-fuente-titular);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rt-filete .rt-icono {
+  width: calc(28 * var(--rt-unidad));
+  height: calc(28 * var(--rt-unidad));
+  color: var(--rt-color-icono, inherit);
+}
+
+.rt-filete--linea-doble::before,
+.rt-filete--linea-doble::after {
+  height: calc(3 * var(--rt-trazo));
+  border-bottom-width: var(--rt-trazo);
+}
+
+.rt-filete--linea-puntos::before,
+.rt-filete--linea-puntos::after {
+  border-top-style: dotted;
+}
+
+.rt-filete--linea-puntos {
+  --rt-trazo: calc(var(--rt-grosor, 4) * 1px);
+}
+
+/* Lo que se desvanece es un fondo: sin exact, el navegador no lo imprimiría. */
+.rt-filete--suave,
+.rt-filete--linea-suave::before,
+.rt-filete--linea-suave::after {
+  height: calc(var(--rt-grosor, 3) * 1px);
+  border: 0;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-filete--linea-suave::before {
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.rt-filete--linea-suave::after {
+  background: linear-gradient(-90deg, transparent, currentColor);
+}
+
+.rt-filete--recortable {
+  gap: var(--rt-espacio-s);
+}
+
+.rt-filete--recortable::after {
+  content: "";
+  flex: 1;
+  border-top: var(--rt-trazo) dashed currentColor;
+}
+
+.rt-filete--recortable .rt-icono {
+  width: calc(22 * var(--rt-unidad));
+  height: calc(22 * var(--rt-unidad));
 }
 
 /* cabecera
@@ -312,6 +420,94 @@
 
 .rt-titular--1 .rt-filete ~ .rt-filete {
   --rt-filete-corto: var(--rt-filete-minimo);
+}
+
+.rt-titular__antetitulo {
+  margin: 0 0 var(--rt-espacio-s);
+  color: var(--rt-acento);
+  font: 700 var(--rt-tamano-subtitulo-3) / 1.3 var(--rt-fuente-titular);
+  overflow-wrap: break-word;
+}
+
+/* Formas del título. En una edición, los colores llegan ya elegidos para que se lean sobre lo que hay detrás. */
+.rt-titular--marcador .rt-titular__texto,
+.rt-titular--banda .rt-titular__texto {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Un degradado de un solo color, para poder darle medidas: cubre la parte de abajo de cada línea. */
+.rt-titular--marcador .rt-titular__texto {
+  --rt-rotulador: var(--rt-forma-fondo, color-mix(in srgb, var(--rt-acento) 22%, var(--rt-papel)));
+  background: linear-gradient(var(--rt-rotulador), var(--rt-rotulador)) 0 88% / 100% 38% no-repeat;
+}
+
+/* Lo justo para que la banda de cada línea toque la siguiente. */
+.rt-titular--banda .rt-titular__titulo {
+  line-height: 1.1;
+}
+
+.rt-titular--banda .rt-titular__texto {
+  padding: 0.06em 0.3em;
+  color: var(--rt-forma-tinta, var(--rt-papel));
+  background: var(--rt-forma-fondo, var(--rt-acento));
+}
+
+.rt-titular--numerado .rt-titular__titulo,
+.rt-titular--linea .rt-titular__titulo {
+  display: flex;
+  justify-content: var(--rt-alineacion, flex-start);
+}
+
+.rt-titular--numerado .rt-titular__titulo {
+  gap: 0.35em;
+}
+
+.rt-titular--linea .rt-titular__titulo {
+  align-items: center;
+}
+
+.rt-titular--numerado .rt-titular__texto,
+.rt-titular--linea .rt-titular__texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rt-titular__numero {
+  flex: none;
+  color: var(--rt-acento);
+}
+
+.rt-titular--linea {
+  --rt-lado-antes: var(--rt-antes, 0);
+  --rt-lado-despues: var(--rt-despues, 1);
+}
+
+/* El de nivel 1 va centrado: su línea sale por los dos lados. */
+.rt-titular--1 .rt-titular__titulo {
+  justify-content: center;
+}
+
+.rt-titular--1.rt-titular--linea {
+  --rt-lado-antes: 1;
+}
+
+.rt-titular--linea .rt-titular__titulo::before,
+.rt-titular--linea .rt-titular__titulo::after {
+  content: "";
+  flex: var(--rt-lado-antes) 1 0;
+  min-width: calc(var(--rt-lado-antes) * 1.2em);
+  margin-right: calc(var(--rt-lado-antes) * 0.5em);
+  border-top: calc(var(--rt-lado-antes) * 3px) solid currentColor;
+}
+
+.rt-titular--linea .rt-titular__titulo::after {
+  flex-grow: var(--rt-lado-despues);
+  min-width: calc(var(--rt-lado-despues) * 1.2em);
+  margin: 0 0 0 calc(var(--rt-lado-despues) * 0.5em);
+  border-top-width: calc(var(--rt-lado-despues) * 3px);
 }
 
 /* foto
@@ -1167,6 +1363,20 @@
   font: 400 var(--rt-tamano-texto) / 1.5 var(--rt-fuente-texto);
 }
 
+/* Hay letras sin negrita: con ellas, el navegador no la inventa engordando el trazo. La cursiva sí la inclina. */
+.rt-pagina,
+.rt-parte,
+.rt-bloque {
+  font-synthesis-weight: var(--rt-sintesis, auto);
+}
+
+/* Y si esa letra es la de los textos, lo que iría en negrita se subraya con un rotulador. */
+.rt-bloque :is(.rt-texto, .rt-lista, .rt-tabla) strong {
+  background: linear-gradient(var(--rt-rotulador, transparent), var(--rt-rotulador, transparent)) 0 88% / 100% 42% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
 /* Aviso que ocupa el sitio de un bloque con errores */
 .rt-aviso {
   margin: 0;
@@ -1323,7 +1533,9 @@
     justify-content: space-between;
   }
 
+  /* Sin límite, una lista larga de autores aplastaría el nombre y el lema. */
   .rt-encabezado--linea > .rt-encabezado__datos {
+    max-width: 50%;
     text-align: right;
   }
 
@@ -1381,6 +1593,7 @@
 .rt-secciones .rt-palabra__termino,
 .rt-secciones .rt-breve,
 .rt-secciones .rt-recuadro,
+.rt-secciones .rt-filete__texto,
 .rt-secciones .rt-foto__pie,
 .rt-secciones .rt-texto,
 .rt-secciones .rt-lista,
@@ -1394,6 +1607,14 @@
 .rt-secciones .rt-titular {
   --rt-base: var(--rt-tamano, 34);
   text-align: inherit;
+}
+
+.rt-secciones .rt-titular--1.rt-titular--linea {
+  --rt-lado-antes: var(--rt-antes, 0);
+}
+
+.rt-secciones .rt-titular--1 .rt-titular__titulo {
+  justify-content: var(--rt-alineacion, flex-start);
 }
 
 .rt-secciones .rt-titular--2 {
@@ -1421,6 +1642,16 @@
   max-width: none;
   margin: var(--rt-espacio-m) 0 0;
   font: 400 calc(18 * var(--rt-paso)) / 1.4 var(--rt-fuente-texto);
+}
+
+.rt-secciones .rt-titular__antetitulo {
+  font-size: calc(18 * var(--rt-paso));
+}
+
+.rt-secciones .rt-filete__texto {
+  --rt-base: var(--rt-tamano, 17);
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
 }
 
 .rt-secciones .rt-foto__imagen {
@@ -1838,7 +2069,7 @@
 
   .rt-secciones :is(.rt-titular__titulo, .rt-palabra__termino, .rt-cifra__valor, .rt-cita__texto, .rt-grafica__titulo) {
     --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
-    font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * 0.62), var(--rt-elegido));
+    font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
   }
 
   .rt-secciones .rt-palabra {

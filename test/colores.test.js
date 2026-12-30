@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { contraste, destacadoSobre, esColor, leerPaleta, resolverColor, textoSobre } from "../src/colores.js";
+import { bandaSobre, contraste, destacadoSobre, esColor, leerPaleta, marcadorSobre, resolverColor, textoSobre } from "../src/colores.js";
 
 const paleta = leerPaleta({ principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" });
 
@@ -46,5 +46,34 @@ test("un color de la edición mal escrito toma el de por defecto", () => {
   const porDefecto = leerPaleta();
   for (const colores of [null, "azul", [], { principal: "tinta", papel: "white" }]) {
     assert.deepEqual(leerPaleta(colores), porDefecto);
+  }
+});
+
+test("el rotulador es el secundario si se nota y deja leer; si no, busca otro color", () => {
+  assert.equal(marcadorSobre("#ffffff", "#10182b", paleta), "#ffe9a8");
+  assert.notEqual(marcadorSobre("#ffe9a8", "#10182b", paleta), "#ffe9a8");
+  assert.notEqual(marcadorSobre("#1746c7", "#ffffff", paleta), "#ffe9a8");
+});
+
+test("la banda es la principal si se distingue de lo que tiene detrás; si no, otra", () => {
+  assert.equal(bandaSobre("#ffffff", paleta), "#1746c7");
+  assert.equal(bandaSobre("#1746c7", paleta), "#ffe9a8");
+});
+
+test("el rotulador y la banda automáticos dejan leer el texto sobre cualquier fondo", () => {
+  const tonos = ["00", "33", "55", "77", "99", "bb", "dd", "ff"];
+  const fondos = tonos.flatMap((r) => tonos.flatMap((g) => tonos.map((b) => `#${r}${g}${b}`)));
+  for (const fondo of fondos) {
+    for (const colores of [paleta, { principal: fondo, secundario: fondo, papel: fondo, tinta: "#808080" }]) {
+      const texto = textoSobre(fondo, colores);
+      const rotulador = marcadorSobre(fondo, texto, colores);
+      assert.match(rotulador, /^#[0-9a-f]{6}$/);
+      // En los grises medios no hay hueco para un rotulador: se queda casi igual que el fondo.
+      const minimo = Math.min(4.5, contraste(texto, fondo) - 0.6);
+      assert.ok(contraste(texto, rotulador) >= minimo, `${texto} sobre ${rotulador}, con ${fondo} detrás`);
+      const banda = bandaSobre(fondo, colores);
+      assert.ok(contraste(banda, fondo) >= 1.5, `banda ${banda} sobre ${fondo}`);
+      assert.ok(contraste(textoSobre(banda, colores), banda) >= 4.5);
+    }
   }
 });

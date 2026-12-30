@@ -272,6 +272,21 @@
                     "bricolage",
                     "atkinson",
                     "gotica",
+                    "jetbrains-mono",
+                    "space-mono",
+                    "lexend",
+                    "patrick-hand",
+                    "bungee-shade",
+                    "bungee-inline",
+                    "rampart",
+                    "press-start",
+                    "cutive-mono",
+                    "cabin-sketch",
+                    "bebas",
+                    "dm-serif",
+                    "bangers",
+                    "stardos",
+                    "righteous",
                     "",
                     null
                   ]
@@ -289,6 +304,21 @@
                     "bricolage",
                     "atkinson",
                     "gotica",
+                    "jetbrains-mono",
+                    "space-mono",
+                    "lexend",
+                    "patrick-hand",
+                    "bungee-shade",
+                    "bungee-inline",
+                    "rampart",
+                    "press-start",
+                    "cutive-mono",
+                    "cabin-sketch",
+                    "bebas",
+                    "dm-serif",
+                    "bangers",
+                    "stardos",
+                    "righteous",
                     "",
                     null
                   ]
@@ -405,6 +435,21 @@
                             "bricolage",
                             "atkinson",
                             "gotica",
+                            "jetbrains-mono",
+                            "space-mono",
+                            "lexend",
+                            "patrick-hand",
+                            "bungee-shade",
+                            "bungee-inline",
+                            "rampart",
+                            "press-start",
+                            "cutive-mono",
+                            "cabin-sketch",
+                            "bebas",
+                            "dm-serif",
+                            "bangers",
+                            "stardos",
+                            "righteous",
                             "",
                             null
                           ]
@@ -3238,12 +3283,10 @@
               "tipo": {
                 "enum": [
                   "articulo",
-                  "titular",
                   "foto",
                   "cita",
                   "breve",
                   "palabra",
-                  "filete",
                   "texto",
                   "lista",
                   "tabla",
@@ -3278,6 +3321,21 @@
                           "bricolage",
                           "atkinson",
                           "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
                           "",
                           null
                         ]
@@ -3340,6 +3398,7 @@
             "properties": {
               "tipo": {
                 "enum": [
+                  "titular",
                   "recuadro",
                   "codigo"
                 ]
@@ -3370,6 +3429,21 @@
                           "bricolage",
                           "atkinson",
                           "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
                           "",
                           null
                         ]
@@ -3392,6 +3466,117 @@
                         "$ref": "#/$defs/color"
                       },
                       "fondo": {
+                        "description": "El de la banda o el del rotulador. Solo con esas dos formas",
+                        "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "filete"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "colorIcono": {
+                        "description": "Si falta, el del bloque",
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
@@ -3464,6 +3649,21 @@
                           "bricolage",
                           "atkinson",
                           "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
                           "",
                           null
                         ]
@@ -3853,6 +4053,10 @@
         "titulo": {
           "$ref": "#/$defs/textoObligatorio"
         },
+        "antetitulo": {
+          "description": "Texto corto encima del título",
+          "$ref": "#/$defs/textoOpcional"
+        },
         "subtitulos": {
           "anyOf": [
             {
@@ -3867,10 +4071,23 @@
           ]
         },
         "nivel": {
+          "description": "Con la forma numerado decide el número: 1 es un capítulo, 2 un apartado y 3 un subapartado",
           "enum": [
             1,
             2,
             3,
+            "",
+            null
+          ]
+        },
+        "forma": {
+          "description": "numerado escribe solo su número: 1, 1.1, 1.2, 2…",
+          "enum": [
+            "normal",
+            "marcador",
+            "banda",
+            "numerado",
+            "linea",
             "",
             null
           ]
@@ -4087,7 +4304,29 @@
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "forma": {
+          "enum": [
+            "fino",
+            "grueso",
+            "doble",
+            "corto",
+            "adorno",
+            "puntos",
+            "guiones",
+            "onda",
+            "zigzag",
+            "triple",
+            "suave",
+            "asteriscos",
+            "recortable",
+            "texto",
+            "icono",
+            "",
+            null
+          ]
+        },
         "tipo": {
+          "description": "Nombre antiguo de forma. Si están los dos, vale forma",
           "enum": [
             "fino",
             "grueso",
@@ -4108,6 +4347,54 @@
               "minimum": 1,
               "maximum": 12
             }
+          ]
+        },
+        "texto": {
+          "description": "El que va dentro. Solo con la forma texto",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "icono": {
+          "description": "Solo con la forma icono; estrella si falta",
+          "enum": [
+            "estrella",
+            "atomo",
+            "circulo",
+            "rombo",
+            "libro",
+            "documento",
+            "prensa",
+            "mundo",
+            "video",
+            "birrete",
+            "balanza",
+            "datos",
+            "bombilla",
+            "aviso",
+            "informacion",
+            "chincheta",
+            "matraz",
+            "engranaje",
+            "corazon",
+            "hoja",
+            "musica",
+            "luna",
+            "codigo",
+            "check",
+            "equis",
+            "tijeras",
+            "",
+            null
+          ]
+        },
+        "linea": {
+          "description": "La que va a los lados. Solo con la forma icono",
+          "enum": [
+            "sencilla",
+            "doble",
+            "puntos",
+            "suave",
+            "",
+            null
           ]
         }
       }
