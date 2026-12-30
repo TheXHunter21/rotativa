@@ -7,6 +7,8 @@ const marcar = (texto) => aplicarMarcas(escapar(texto));
 const secreto = (html) =>
   '<label class="rt-secreto"><input class="rt-secreto__llave" type="checkbox" aria-label="Texto oculto">' +
   `<span class="rt-secreto__tapa"><span class="rt-secreto__texto">${html}</span></span></label>`;
+/** El signo que sigue a un secreto va con él. */
+const junto = (html, signo) => `<span class="rt-secreto-y-signo">${secreto(html)}${signo}</span>`;
 const codigo = (html) => `<code class="rt-codigo-en-linea">${html}</code>`;
 const enlace = (url, rotulo) => `<a class="rt-enlace" href="${url}">${rotulo}</a>`;
 
@@ -80,9 +82,9 @@ test("un texto enorme no bloquea la página", { timeout: 20000 }, () => {
 
 test("lo que va entre barras dobles queda tapado y se abre con una casilla", () => {
   const casos = {
-    "es ||Canberra||, no Sídney": `es ${secreto("Canberra")}, no Sídney`,
-    "||a|| y ||b c||.": `${secreto("a")} y ${secreto("b c")}.`,
-    "(||a||)": `(${secreto("a")})`,
+    "es ||Canberra||, no Sídney": `es ${junto("Canberra", ",")} no Sídney`,
+    "||a|| y ||b c||.": `${secreto("a")} y ${junto("b c", ".")}`,
+    "(||a||)": `(${junto("a", ")")}`,
     "||**a** b||": secreto("<strong>a</strong> b"),
     "**||a||**": `<strong>${secreto("a")}</strong>`,
     "||a\nb||": secreto("a<br>b"),
@@ -90,6 +92,12 @@ test("lo que va entre barras dobles queda tapado y se abre con una casilla", () 
     "||a||b||": secreto("a||b"),
   };
   for (const [texto, html] of Object.entries(casos)) assert.equal(marcar(texto), html, texto);
+});
+
+test("el signo que sigue a un secreto va con él, para que no se quede solo en otro renglón", () => {
+  assert.equal(marcar("(es ||a||), no ||b||."), `(es ${junto("a", "),")} no ${junto("b", ".")}`);
+  assert.equal(marcar("||a||, ||b||"), `${junto("a", ",")} ${secreto("b")}`);
+  assert.equal(marcar("**||a||.** ||b||**"), `<strong>${junto("a", ".")}</strong> ${secreto("b")}**`);
 });
 
 test("unas barras que no van pegadas al texto, o que van entre letras, no tapan nada", () => {

@@ -269,7 +269,7 @@ Solo en el campo `texto` del bloque `texto`, en los `puntos` de `lista` y en las
 
 En `texto`, una línea en blanco separa párrafos y un salto suelto empieza línea nueva. Una marca sin cerrar, o un enlace con otra dirección, se queda como texto. Un asterisco con espacios a los lados, como en `2 * 3`, no cambia.
 
-Las barras dobles tapan solo si van pegadas al texto por dentro y no lo están a una letra por fuera: `a || b || c` y `a||b||c` no cambian. Para escribir algo como `if (x ||y|| z)`, ponlo entre acentos graves. Un secreto funciona con el ratón, el dedo y el teclado, y un lector de pantalla dice «Texto oculto» sin leer la respuesta hasta que se abre. En papel sale siempre un hueco vacío. No sirve para guardar nada privado: la respuesta está en el HTML.
+Las barras dobles tapan solo si van pegadas al texto por dentro y no lo están a una letra por fuera: `a || b || c` y `a||b||c` no cambian. Para escribir algo como `if (x ||y|| z)`, ponlo entre acentos graves. Un secreto funciona con el ratón, el dedo y el teclado, y un lector de pantalla dice «Texto oculto» sin leer la respuesta hasta que se abre. En papel sale siempre un hueco vacío para escribir a mano: algo más ancho que la respuesta y de 25 mm como mínimo, salvo en una columna más estrecha. No sirve para guardar nada privado: la respuesta está en el HTML.
 
 En una casilla que se marca, si el punto lleva un secreto o un enlace, solo responde el cuadro. Así, pulsar el secreto no marca la casilla.
 
@@ -350,7 +350,7 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1 |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono` o un `colorDatos` con menos de 3:1 y un `filete` que casi no se ve, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |

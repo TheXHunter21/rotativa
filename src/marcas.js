@@ -66,12 +66,16 @@ function ponerEnfasis(trozos) {
   return salida.join("");
 }
 
+/** Signos que cierran o siguen a una palabra, y no deben quedarse solos en el renglón de abajo. */
+const SIGNOS_PEGADOS = /^[.,;:!?…)\]»”]+/;
+
 /**
  * Tapa lo que va entre dos barras dobles. Unas abren si por dentro les sigue una letra o un signo y cierran si lo llevan
  * delante. Por fuera no pueden ir pegadas a una letra: "a || b || c" y "a||b||c" no cambian.
  *
  * Es una casilla con su etiqueta, para que responda al ratón, al dedo y al teclado sin JavaScript. Mientras está cerrado,
- * el CSS oculta el texto también a los lectores de pantalla, que solo dicen que ahí hay algo.
+ * el CSS oculta el texto también a los lectores de pantalla, que solo dicen que ahí hay algo. En papel es
+ * un hueco de una pieza, y la coma o el punto que lo siguen van con él.
  */
 function ponerSecretos(trozos) {
   const partes = trozos
@@ -87,10 +91,13 @@ function ponerSecretos(trozos) {
     const [antes, despues] = [partes[i - 1], partes[i + 1]];
     if (parte === "||" && abierta !== -1 && dentro(antes, -1) && fuera(despues, 0)) {
       const oculto = ponerEnfasis(salida.splice(abierta).slice(1));
+      const signos = typeof despues === "string" ? (despues.match(SIGNOS_PEGADOS)?.[0] ?? "") : "";
+      if (signos) partes[i + 1] = despues.slice(signos.length);
+      const [abre, cierra] = signos ? ['<span class="rt-secreto-y-signo">', `${signos}</span>`] : ["", ""];
       salida.push({
         html:
-          '<label class="rt-secreto"><input class="rt-secreto__llave" type="checkbox" aria-label="Texto oculto">' +
-          `<span class="rt-secreto__tapa"><span class="rt-secreto__texto">${oculto}</span></span></label>`,
+          `${abre}<label class="rt-secreto"><input class="rt-secreto__llave" type="checkbox" aria-label="Texto oculto">` +
+          `<span class="rt-secreto__tapa"><span class="rt-secreto__texto">${oculto}</span></span></label>${cierra}`,
       });
       abierta = -1;
       return;

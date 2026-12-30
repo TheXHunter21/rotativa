@@ -891,6 +891,9 @@ export function cifra(datos) {
 /** Letras a partir de las cuales una palabra se puede partir dentro de una celda. */
 const PALABRA_PARTIBLE = 20;
 
+/** Lo que necesita una celda con un secreto: en papel es un hueco para escribir a mano. */
+const LETRAS_HUECO = 12;
+
 /** Letras de una tabla que caben, más o menos, en un móvil estrecho. */
 const LETRAS_MOVIL = 30;
 
@@ -924,9 +927,10 @@ export function tabla(datos) {
 
   // Letras que necesita cada columna para no partir palabras, con una y media más por su margen.
   // Al imprimir, el CSS reparte con ellas el ancho y ajusta la letra.
+  const letrasDe = (celda) => Math.max(palabraMasLarga(celda), celda.includes("rt-secreto") ? LETRAS_HUECO : 0);
   const letras = Array.from(
     { length: columnas },
-    (_, j) => Math.min(PALABRA_PARTIBLE, mayor(celdas.map((fila) => palabraMasLarga(fila[j])))) + 1.5
+    (_, j) => Math.min(PALABRA_PARTIBLE, mayor(celdas.map((fila) => letrasDe(fila[j])))) + 1.5
   );
   const total = letras.reduce((suma, ancho) => suma + ancho, 0);
 

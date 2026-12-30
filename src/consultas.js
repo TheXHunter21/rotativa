@@ -1,7 +1,7 @@
 // Preguntas sobre una edición que la página puede querer hacer: qué conviene revisar y qué fuentes necesita.
 // Ninguna lanza errores: lo que está mal escrito se ignora, porque de eso avisa validar().
 
-import { contraste, leerPaleta, resolverColor } from "./colores.js";
+import { contraste, leerPaleta, resolverColor, textoSobre } from "./colores.js";
 import { enLimites, esObjeto, falta } from "./datos.js";
 import { fondoDeForma } from "./estilo.js";
 import { plantillaDe, tieneFondo } from "./formato.js";
@@ -34,8 +34,11 @@ const LETRA_GRANDE = 24;
 /** El de las barras o la línea de una gráfica, que hay que distinguir para entenderla. */
 const CONTRASTE_DATOS = 3;
 
-/** Un filete es un adorno y puede ser suave: solo se avisa si casi no se ve. */
+/** El de una línea suelta, que es un adorno y puede ser suave: solo se avisa si casi no se ve. */
 const CONTRASTE_FILETE = 1.5;
+
+/** El de un icono o un borde: no es texto, pero hay que reconocerlo. */
+const CONTRASTE_DIBUJO = 3;
 
 const conComa = (numero) => String(numero).replace(".", ",");
 
@@ -52,26 +55,47 @@ function medirContraste(color, fondo, paleta, minimo) {
   return valor < minimo ? `un contraste de ${escrito}:1` : null;
 }
 
+/** Un aviso con la medida, si no llega. frase dice qué pasa, y verbos, cómo sigue: "tiene" y "necesita". */
+function avisoDeColor(frase, color, fondo, paleta, minimo, verbos = ["tiene", "necesita"]) {
+  const medida = medirContraste(color, fondo, paleta, minimo);
+  return medida && `${frase}: ${verbos[0]} ${medida} y ${verbos[1]} ${conComa(minimo)}:1.`;
+}
+
 function avisoDeTexto({ color, tamano }, fondo, paleta) {
   const minimo = enLimites(tamano, { min: LETRA_GRANDE, max: Infinity }) ? CONTRASTE_GRANDE : CONTRASTE;
-  const medida = medirContraste(color, fondo, paleta, minimo);
-  return medida && `El texto se lee mal sobre su fondo: tiene ${medida} y necesita ${conComa(minimo)}:1.`;
+  return avisoDeColor("El texto se lee mal sobre su fondo", color, fondo, paleta, minimo);
 }
 
-function avisoDeFilete({ color }, fondo, paleta) {
-  const medida = medirContraste(color, fondo, paleta, CONTRASTE_FILETE);
-  return medida && `La línea casi no se ve sobre su fondo: tiene ${medida} y necesita ${conComa(CONTRASTE_FILETE)}:1.`;
-}
+const avisoDeIcono = (color, fondo, paleta) =>
+  avisoDeColor("El icono se ve mal sobre su fondo", color, fondo, paleta, CONTRASTE_DIBUJO);
 
-function avisoDeDatos({ colorDatos }, fondo, paleta) {
-  const medida = medirContraste(colorDatos, fondo, paleta, CONTRASTE_DATOS);
-  return medida && `Las barras o la línea de la gráfica se ven mal sobre su fondo: tienen ${medida} y necesitan ${conComa(CONTRASTE_DATOS)}:1.`;
-}
-
-function avisoDeVariacion({ colorVariacion }, fondo, paleta) {
-  const medida = medirContraste(colorVariacion, fondo, paleta, CONTRASTE);
-  return medida && `La variación se lee mal sobre su fondo: tiene ${medida} y necesita ${conComa(CONTRASTE)}:1.`;
-}
+/** Lo que hay que mirar, además de la letra, en los tipos que tienen otros colores. Devuelven una lista de avisos. */
+const OTROS_COLORES = {
+  titular({ datos, estilo, fondo, detras, paleta }) {
+    // El rotulador solo cubre la mitad de abajo: la letra tiene que leerse sobre él y sobre la página.
+    const elegida = resolverColor(estilo.color, paleta);
+    const deMarcador = () =>
+      elegida
+        ? !avisoDeTexto(estilo, detras, paleta) && avisoDeTexto(estilo, fondo, paleta)
+        : avisoDeTexto({ ...estilo, color: textoSobre(fondo, paleta) }, detras, paleta);
+    const conBanda = datos.forma === "banda" && (!vacio(datos.antetitulo) || (Array.isArray(datos.subtitulos) && !datos.subtitulos.every(vacio)));
+    return [
+      datos.forma === "marcador" && deMarcador(),
+      conBanda && avisoDeColor("Lo que va fuera de la banda se lee mal", estilo.color, fondo, paleta, CONTRASTE),
+    ];
+  },
+  cita({ datos, estilo, fondo, paleta }) {
+    const fuera = ["globo", "globo-borde"].includes(datos.forma) && !vacio(datos.autor) && vacio(datos.imagen);
+    return [fuera && avisoDeColor("El nombre, que va fuera del globo, se lee mal", estilo.color, fondo, paleta, CONTRASTE)];
+  },
+  filete: ({ datos, estilo, fondo, paleta }) => [datos.forma === "icono" && avisoDeIcono(estilo.colorIcono, fondo, paleta)],
+  grafica: ({ estilo, fondo, paleta }) => [
+    avisoDeColor("Las barras o la línea de la gráfica se ven mal sobre su fondo", estilo.colorDatos, fondo, paleta, CONTRASTE_DATOS, ["tienen", "necesitan"]),
+  ],
+  cifra: ({ datos, estilo, fondo, paleta }) => [
+    !vacio(datos.variacion) && avisoDeColor("La variación se lee mal sobre su fondo", estilo.colorVariacion, fondo, paleta, CONTRASTE),
+  ],
+};
 
 /** Bloques que se leen de corrido. En los demás, una letra de adorno puede quedar bien. */
 const CON_TEXTO_LARGO = ["articulo", "breve", "codigo", "lista", "recuadro", "referencias", "tabla", "texto"];
@@ -155,12 +179,18 @@ export function avisos(edicion) {
     const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
     if (fondo) {
       const propio = tieneFondo(bloque.tipo) ? resolverColor(estilo.fondo, paleta) : null;
-      const avisoDeColor = bloque.tipo === "filete" && datos.forma !== "texto" ? avisoDeFilete : avisoDeTexto;
-      avisar(bloque.id, "contraste", avisoDeColor(estilo, propio ?? fondoDeForma(bloque, fondo, paleta) ?? fondo, paleta));
-      if (bloque.tipo === "filete") avisar(bloque.id, "contraste", avisoDeFilete({ color: estilo.colorIcono }, fondo, paleta));
+      const detras = propio ?? fondoDeForma(bloque, fondo, paleta) ?? fondo;
+      const esLinea = bloque.tipo === "filete" && datos.forma !== "texto";
+      avisar(
+        bloque.id,
+        "contraste",
+        esLinea
+          ? avisoDeColor("La línea casi no se ve sobre su fondo", estilo.color, detras, paleta, CONTRASTE_FILETE)
+          : avisoDeTexto(estilo, detras, paleta)
+      );
+      const otros = typeof bloque.tipo === "string" && Object.hasOwn(OTROS_COLORES, bloque.tipo) ? OTROS_COLORES[bloque.tipo] : () => [];
+      otros({ datos, estilo, fondo, detras, paleta }).forEach((mensaje) => avisar(bloque.id, "contraste", mensaje));
       avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
-      if (bloque.tipo === "grafica") avisar(bloque.id, "contraste", avisoDeDatos(estilo, fondo, paleta));
-      if (bloque.tipo === "cifra") avisar(bloque.id, "contraste", avisoDeVariacion(estilo, fondo, paleta));
     }
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));

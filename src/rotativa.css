@@ -1399,6 +1399,7 @@ label.rt-casilla,
 }
 
 .rt-casilla__texto {
+  flex: 1;
   min-width: 0;
 }
 
@@ -2730,17 +2731,32 @@ label.rt-casilla,
   }
 }
 
-/* En papel, un secreto es siempre un hueco vacío para escribir la respuesta, también si estaba abierto. */
+/* En papel, un secreto es siempre un hueco vacío para escribir la respuesta, también si estaba abierto. La letra a mano
+   ocupa más: el texto oculto se ensancha, y uno corto deja 25 mm o, si la columna es más estrecha, lo que mida.
+   Una respuesta de varios renglones lleva una línea en cada uno. */
 @media print {
+  .rt-secreto-y-signo {
+    white-space: nowrap;
+  }
+
   .rt-secreto .rt-secreto__llave + .rt-secreto__tapa {
-    padding-inline: 0.8em;
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: min(25mm, 100% - 0.5em);
+    max-width: calc(100% - 0.5em);
+    padding: 0 0.4em;
+    letter-spacing: 0.15em;
+    white-space: normal;
     opacity: 1;
     color: inherit;
     background: none;
+    background: repeating-linear-gradient(to top, transparent 0 calc(1lh - 1px), currentColor calc(1lh - 1px) 1lh) 0 100% / 100% calc(100% - 3px) no-repeat;
     border-bottom: 1px solid;
     border-radius: 0;
     outline: 0;
     filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
   }
 
   .rt-secreto .rt-secreto__llave + .rt-secreto__tapa > .rt-secreto__texto,

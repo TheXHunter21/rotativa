@@ -156,13 +156,32 @@ test("el color de un titular con banda o rotulador se compara con ese fondo", ()
   assert.deepEqual(titular("normal", { color: "papel" }), ["b contraste"]);
   assert.deepEqual(titular("banda", { color: "principal" }), ["b contraste"]);
   assert.deepEqual(titular("marcador", { color: "papel", fondo: "secundario" }), ["b contraste"]);
+  // El rotulador solo tapa media letra: tiene que leerse también sobre la página.
+  assert.deepEqual(titular("marcador", { fondo: "tinta" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { fondo: "tinta", color: "#ffffff" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { fondo: "secundario" }), []);
   // Sin esas formas, el fondo no se dibuja y no cuenta.
   assert.deepEqual(titular("normal", { color: "papel", fondo: "principal" }), ["b contraste"]);
 });
 
+test("el color elegido para una banda o un globo también se mira en lo que va fuera de ellos", () => {
+  const con = (tipo, datos) => avisos(edicion([bloque(tipo, datos, { color: "#ffffff", fondo: "tinta" })])).map(({ mensaje }) => mensaje.split(":")[0]);
+  const banda = { titulo: "T", forma: "banda" };
+  assert.deepEqual(con("titular", { ...banda, subtitulos: [""], antetitulo: "" }), []);
+  assert.deepEqual(con("titular", { ...banda, subtitulos: ["S"] }), ["Lo que va fuera de la banda se lee mal"]);
+  assert.deepEqual(con("titular", { ...banda, antetitulo: "A" }), ["Lo que va fuera de la banda se lee mal"]);
+  const globo = { texto: "T", autor: "A", forma: "globo" };
+  assert.deepEqual(con("cita", globo), ["El nombre, que va fuera del globo, se lee mal"]);
+  assert.deepEqual(con("cita", { ...globo, imagen: "img/a.svg", alternativo: "R" }), []);
+});
+
 test("en un filete se miran por separado la línea, el texto y el icono", () => {
   const filete = (datos, estilo) => avisos(edicion([bloque("filete", datos, estilo)])).map(({ mensaje }) => mensaje.slice(0, 8));
-  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "secundario" }), ["La línea"]);
+  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "secundario" }), ["El icono"]);
+  // Un gris a 2:1 basta para una línea suave, pero no para reconocer un dibujo.
+  assert.deepEqual(filete({ forma: "icono" }, { color: "#b4b4b4", colorIcono: "#b4b4b4" }), ["El icono"]);
+  // Sin icono, su color no se usa.
+  assert.deepEqual(filete({ forma: "onda" }, { colorIcono: "secundario" }), []);
   assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "principal" }), []);
   assert.deepEqual(filete({ forma: "texto", texto: "T" }, { color: "#bbbbbb" }), ["El texto"]);
   assert.deepEqual(filete({ forma: "onda" }, { color: "#bbbbbb" }), []);
@@ -185,9 +204,12 @@ test("la imagen de una cita es opcional, pero si está necesita descripción", (
 });
 
 test("avisa del color de la variación de una cifra", () => {
-  const con = (colorVariacion) => tipos([bloque("cifra", { valor: 1, variacion: "+2" }, { colorVariacion })]);
+  const con = (colorVariacion, variacion = "+2", seccion) => tipos([bloque("cifra", { valor: 1, variacion }, { colorVariacion })], seccion);
   assert.deepEqual(con("secundario"), ["b contraste"]);
   assert.deepEqual(con("principal"), []);
+  assert.deepEqual(con("#b42318", "-4 %"), []);
+  assert.deepEqual(con("#b42318", "-4 %", { fondo: "#0f8a6d" }), ["b contraste"]);
+  assert.deepEqual(con("secundario", ""), []);
 });
 
 test("los corchetes de un código dentro de una frase no son un hueco", () => {

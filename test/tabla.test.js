@@ -33,6 +33,10 @@ test("una tabla ancha se puede desplazar con el teclado y tiene nombre", () => {
   assert.match(tabla({ filas: [["x".repeat(200)]] }), /<th scope="col" class="rt-tabla__larga" style="--rt-letras:21.5">/);
 });
 
+test("una columna con un secreto reserva sitio para escribirlo en papel", () => {
+  assert.match(tabla({ filas: [["A", "B"], ["a", "||b||"]] }), /--rt-letras:2\.5">A<.*--rt-letras:13\.5">B</);
+});
+
 test("tabla avisa de lo que está mal", () => {
   for (const filas of [undefined, "", [], [[]], [["", null]]]) assert.throws(() => tabla({ filas }), /tabla: falta filas/);
   for (const filas of ["A", ["A"], [["A"], null], {}]) assert.throws(() => tabla({ filas }), /filas debe ser una lista de listas/);

@@ -10,10 +10,10 @@
 - `cita` admite `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
 - `lista` admite seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
 - `cifra` admite `forma`, `segundo`, `entre`, `variacion` y `margen`.
-- Dos marcas nuevas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa. **Un texto ya publicado que tuviera algo escrito así cambia.**
+- Dos marcas nuevas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. **Un texto ya publicado que tuviera algo escrito así cambia.**
 - El `estilo` admite `secreto` y, en `cifra`, `colorVariacion`; el de `cita`, `fondo`.
 - El `estilo` de `titular` admite `fondo`, y el de `filete`, `colorIcono`.
-- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`.
+- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`, y los colores nuevos que se ven mal.
 - `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
 - En la cabecera en línea, los datos ocupan como mucho la mitad del ancho. Antes, con muchos autores, estrechaban el nombre.
 - Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras, las citas y las marcas nuevas.
