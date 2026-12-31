@@ -260,7 +260,7 @@ test("avisa de un círculo que no cabe, por su texto o por su columna", () => {
   assert.match(String(mensajes(circulo(largo))), /^forma,El texto no cabe en un círculo/);
   assert.match(String(mensajes(circulo(corto), cuatro)), /^forma,En papel, el círculo no cabe en su columna/);
   assert.match(String(mensajes(circulo(corto, { tamano: 24 }), cuatro)), /^forma,El círculo no cabe en su columna/);
-  assert.match(String(mensajes(circulo(corto, undefined, "cinta"), cuatro)), /^forma,El círculo no cabe en su columna/);
+  assert.match(String(mensajes(circulo(corto, undefined, "parche"), cuatro)), /^forma,El círculo no cabe en su columna/);
   assert.deepEqual(avisos({ version: 1, cabecera: { nombre: "N" }, bloques: [{ ...circulo(largo), zona: "principal" }] }).map(({ tipo }) => tipo), ["forma"]);
 });
 

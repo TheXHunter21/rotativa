@@ -138,7 +138,7 @@ export const BLOQUES = {
   recuadro: {
     titulo: obligatorio(texto),
     contenido: obligatorio(objetos({ titulo: texto, texto: obligatorio(texto) })),
-    forma: con("circular y cinta son para unas 20 palabras como mucho: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
+    forma: con("circular y parche son para unas 20 palabras como mucho: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
     marco: con("false quita la línea, pero conserva la silueta de la forma", booleano),
   },
   destacado: {

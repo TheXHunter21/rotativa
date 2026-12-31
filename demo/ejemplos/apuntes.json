@@ -36,7 +36,7 @@
             "id": "e1",
             "tipo": "titular",
             "datos": {
-              "titulo": "Derivadas en una página"
+              "titulo": "Derivadas de un vistazo"
             },
             "estilo": {
               "tamano": 60
@@ -59,9 +59,7 @@
             "tipo": "foto",
             "datos": {
               "imagen": "img/apuntes-tangente.svg",
-              "alternativo": "Curva con su recta tangente en un punto",
-              "ancho": 85,
-              "posicion": "derecha"
+              "alternativo": "Curva con su recta tangente en un punto"
             }
           }
         ]

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { ErrorRotativa, filete } from "../src/rotativa.js";
 
 test("filete dibuja cada tipo con su clase", () => {
@@ -86,4 +87,21 @@ test("filete escapa el texto y no deja pasar HTML en sus opciones", () => {
   assert.doesNotMatch(filete({ forma: "texto", texto: malo }), /<script/);
   for (const campo of ["forma", "icono", "linea"]) assert.throws(() => filete({ [campo]: malo }), ErrorRotativa);
   assert.throws(() => filete({ forma: "icono", icono: "constructor" }), ErrorRotativa);
+});
+
+test("filete escribe el grosor de los puntos y los guiones, para que el CSS no corte el último", () => {
+  for (const forma of ["puntos", "guiones"]) {
+    assert.match(filete({ forma, grosor: 7 }), new RegExp(`^<div class="rt-filete rt-filete--${forma}" style="--rt-grosor:7" aria-hidden="true"><svg`));
+    assert.doesNotMatch(filete({ forma }), /--rt-grosor/);
+  }
+});
+
+test("el CSS de los puntos y los guiones usa el grosor y el hueco de su dibujo", () => {
+  const css = readFileSync(new URL("../src/rotativa.css", import.meta.url), "utf8");
+  const [, grosorPuntos, hueco] = css.match(/\(var\(--rt-grosor, (\d+)\) \+ (\d+)\) \* 1px\) - \d+px\)/).map(Number);
+  assert.match(filete({ forma: "puntos" }), new RegExp(`stroke-width="${grosorPuntos}" stroke-linecap="round" stroke-dasharray="0 ${grosorPuntos + hueco}"`));
+  const [, grosor, entre] = css.match(/--rt-entre: calc\(\(var\(--rt-grosor, (\d+)\) \+ (\d+)\) \* 1px\)/).map(Number);
+  const [, doble, resto] = css.match(/var\(--rt-grosor, (\d+)\) \* 2 \+ (\d+)/).map(Number);
+  const [, raya, separacion] = filete({ forma: "guiones" }).match(/stroke-dasharray="(\d+) (\d+)"/).map(Number);
+  assert.deepEqual([separacion, raya + separacion, doble], [grosor + entre, grosor * 2 + resto, grosor]);
 });

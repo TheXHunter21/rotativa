@@ -50,7 +50,7 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
     "ancho", "recorte", "encuadre", "grosor", "color-datos",
     "letras", "total", "valores", "minimo", "parte", "hoja",
     "antes", "despues", "comillas-posicion", "cita-inclinacion", "comillas-hueco", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
-    "interlineado", "largo", "relleno-banda",
+    "interlineado", "largo", "relleno-banda", "fuente-antetitulo",
     "cifras", "color-variacion",
     "color-borde", "grosor-borde", "color-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",
     "fila-alterna", "fila-resaltada", "codigo-letra", "marcas"];
@@ -107,4 +107,20 @@ test("los colores del código son los mismos en el tema y al calcular, y todos s
       }
     }
   }
+});
+
+test("la zona para pulsar un secreto crece sin que se vea ni tape lo demás que se pulsa", () => {
+  const regla = (inicio) => estructura.slice(estructura.indexOf(inicio)).split("\n}")[0];
+  const secreto = regla("\n.rt-secreto {");
+  assert.match(secreto, /margin-inline: -4px;\s+padding: var\(--rt-dedo\) 4px;/, "El margen compensa el relleno: el texto no se mueve");
+  assert.doesNotMatch(secreto, /background|border|outline/);
+  assert.match(estructura, /:is\(\.rt-secreto__tapa, \.rt-enlace\),\s+\.rt-plegable__titulo,\s+label\.rt-casilla,\s+\.rt-casilla__zona \{\s+position: relative;\s+z-index: 1;/);
+});
+
+test("el contorno del difuminado depende de :has(): sin él, se queda el de siempre", () => {
+  const reglas = [...estructura.matchAll(/([^{}]*rt-bloque--difuminado[^{}]*)\{([^}]*)\}/g)];
+  assert.ok(reglas.some(([, selector, valores]) => /__llave:focus-visible \+/.test(selector) && /filter: none/.test(valores)));
+  const nuevas = reglas.filter(([, selector]) => selector.includes(":has("));
+  assert.equal(nuevas.length, 2);
+  for (const [, selector] of nuevas) assert.match(selector, /:has\(\.rt-secreto__llave:focus-visible:not\(:checked\)\)/);
 });

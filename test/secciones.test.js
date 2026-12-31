@@ -334,3 +334,18 @@ test("los ajustes de una tabla son independientes, y uno mal escrito no hace nad
   assert.doesNotMatch(tabla({}), /tabindex/);
   assert.equal(tabla({ lineasFilas: true }), tabla({}));
 });
+
+test("con una fuente solo para títulos, el antetítulo toma la de los textos, y con las demás no cambia", () => {
+  const titular = (estilo) => ({ id: "a", tipo: "titular", datos: { antetitulo: "Ciencia", titulo: "T" }, ...(estilo ? { estilo } : {}) });
+  const html = (fuentes, bloque) => renderizar(edicion([seccion({ contenido: [[bloque]] })], { fuentes }));
+  const antetitulos = (texto) => [...texto.matchAll(/--rt-fuente-antetitulo:([^;"]*)/g)].map(([, familia]) => familia.replaceAll("&quot;", '"'));
+  const textos = FUENTES.lexend.familia;
+
+  for (const [nombre, { soloTitulos }] of Object.entries(FUENTES)) {
+    assert.deepEqual(antetitulos(html({ titulos: nombre, textos: "lexend" }, titular())), soloTitulos ? [textos] : [], `edición con ${nombre}`);
+    assert.deepEqual(antetitulos(html({ textos: "lexend" }, titular({ fuente: nombre }))), soloTitulos ? [textos] : [], `bloque con ${nombre}`);
+  }
+  // Un bloque con una fuente normal en una edición de adorno vuelve a la suya, y uno que no es un titular no la escribe.
+  assert.deepEqual(antetitulos(html({ titulos: "bangers", textos: "lexend" }, titular({ fuente: "bodoni" }))), [textos, "initial"]);
+  assert.deepEqual(antetitulos(html({ textos: "lexend" }, { ...breve("a"), estilo: { fuente: "bangers" } })), []);
+});

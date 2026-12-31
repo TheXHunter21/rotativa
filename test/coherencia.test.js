@@ -38,6 +38,24 @@ test("cada componente es público y tiene pruebas, estilos y un ejemplo en la ga
   }
 });
 
+test("la galería dice cómo se llama cada forma", () => {
+  const galeria = leer("demo/componentes.html");
+  for (const tipo of ["titular", "cita", "recuadro", "lista", "cifra", "filete"]) {
+    const desde = galeria.indexOf(`mostrar("${tipo}"`);
+    // Las formas de un recuadro están en una lista, justo delante.
+    const ejemplos = galeria.slice(tipo === "recuadro" ? galeria.indexOf("const formas") : desde, galeria.indexOf("\n  mostrar(", desde + 1) >>> 0);
+    for (const forma of BLOQUES[tipo].forma.opciones) {
+      if (tipo === "titular" && forma === "normal") continue;
+      assert.match(ejemplos, new RegExp(`"${forma}[",]`), `Nombra ${tipo} con la forma ${forma} en demo/componentes.html`);
+    }
+  }
+});
+
+test("la demo enlaza el catálogo y los componentes sueltos, y desde ellos se vuelve", () => {
+  assert.match(leer("demo/index.html"), /href="#ejemplos\/catalogo".*\s+<a href="componentes\.html"/);
+  assert.match(leer("demo/componentes.html"), /<a href="index\.html">/);
+});
+
 test("cada componente es un tipo de bloque, y cada tipo de bloque un componente", () => {
   assert.deepEqual(
     [...TIPOS_BLOQUE, ...NO_SON_BLOQUES].sort(),

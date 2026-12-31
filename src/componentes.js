@@ -49,7 +49,7 @@ export const FORMAS_CITA = ["normal", "comillas-grandes", "globo", "globo-borde"
 export const FORMAS_CIFRA = ["normal", "decimales", "proporcion", "rango", "cambio"];
 /** Las dos últimas antes de recortable son círculos. */
 export const FORMAS_RECUADRO = [
-  "doble", "fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "cinta", "recortable",
+  "doble", "fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "parche", "recortable",
 ];
 export const CABECERAS_TABLA = ["ambas", "fila", "columna", "ninguna"];
 export const FORMAS_GRAFICA = ["barras", "linea"];
@@ -206,7 +206,7 @@ export function filete(datos = {}) {
     const [alto, trazo] = TRAZOS[forma](grosor);
     const dentro = forma === "asteriscos" ? `<svg x="50%" overflow="visible">${trazo}</svg>` : trazo;
     return (
-      `<div class="rt-filete rt-filete--${forma}" aria-hidden="true">` +
+      `<div class="rt-filete rt-filete--${forma}"${grosor === undefined ? "" : escribirEstilo({ grosor })} aria-hidden="true">` +
       `<svg class="rt-filete__trazo" height="${alto}" fill="none" stroke="currentColor">${dentro}</svg></div>`
     );
   }

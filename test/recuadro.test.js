@@ -52,7 +52,7 @@ test("recuadro sin forma, o con la doble, se dibuja como siempre", () => {
 });
 
 test("recuadro cambia de forma, y sin marco conserva su silueta", () => {
-  for (const forma of ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "cinta", "recortable"]) {
+  for (const forma of ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "parche", "recortable"]) {
     const html = recuadro({ ...NOTA, forma });
     assert.match(html, new RegExp(`rt-recuadro--forma rt-recuadro--${forma}[ "]`));
     assert.doesNotMatch(html, /sin-marco/);
@@ -72,9 +72,9 @@ test("un círculo crece con su texto y, si no cabe, no lleva tamaño: sale como 
   const circulo = (datos, forma = "circular") => recuadro({ ...datos, forma }).match(/rt-recuadro--circulo-(\d)/)?.[1];
   assert.equal(circulo({ titulo: "Tres", contenido: [{ texto: "Palabras justas" }] }), "1");
   assert.equal(circulo(NOTA), "2");
-  assert.equal(circulo(NOTA, "cinta"), "3");
+  assert.equal(circulo(NOTA, "parche"), "3");
   assert.equal(circulo(LARGA), undefined);
-  assert.equal(circulo(LARGA, "cinta"), undefined);
+  assert.equal(circulo(LARGA, "parche"), undefined);
   assert.equal(circulo({ titulo: "Electroencefalografista", contenido: [{ texto: "Una" }] }), undefined);
   assert.equal(circulo(NOTA, "redondeado"), undefined);
 });

@@ -5796,7 +5796,7 @@
           "minItems": 1
         },
         "forma": {
-          "description": "circular y cinta son para unas 20 palabras como mucho: si no caben, salen como redondeado",
+          "description": "circular y parche son para unas 20 palabras como mucho: si no caben, salen como redondeado",
           "anyOf": [
             {
               "$ref": "#/$defs/vacio"
@@ -5813,7 +5813,7 @@
                 "cuaderno",
                 "doblada",
                 "circular",
-                "cinta",
+                "parche",
                 "recortable"
               ]
             }

@@ -24,8 +24,8 @@ export const CIRCULOS = [9.5, 11.5, 13.5, 16];
 /** Lado del cuadrado más grande que cabe en un círculo, en partes de su ancho. */
 const CUADRADO = Math.SQRT1_2;
 
-/** Lo que ocupan la línea del círculo y la cinta que va por dentro, en letras M. */
-const BORDES = { circular: 0.4, cinta: 1.7 };
+/** Lo que ocupan la línea del círculo y el pespunte del parche, que va por dentro, en letras M. */
+const BORDES = { circular: 0.4, parche: 1.7 };
 
 /** Formas de recuadro que son un círculo si el texto cabe. */
 export const CIRCULARES = Object.keys(BORDES);
@@ -52,7 +52,7 @@ const MAX_LETRAS = 400;
 /**
  * El círculo más pequeño de CIRCULOS en el que cabe un recuadro, o null si no cabe en ninguno.
  *
- * @param {"circular"|"cinta"} forma
+ * @param {"circular"|"parche"} forma
  * @param {string} titulo ya escapado, como los párrafos
  * @param {string[]} parrafos
  */

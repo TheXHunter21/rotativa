@@ -252,7 +252,7 @@ Sale en cursiva; `"cursiva": false` en `estilo` la quita.
 |---|---|
 | `titulo` * | texto (2 a 5 palabras) |
 | `contenido` * | lista de `{ "titulo": "1844", "texto": "…" }`; `titulo` es opcional (1 a 5 elementos de 8 a 25 palabras) |
-| `forma` | `"doble"` (por defecto), `"fino"`, `"redondeado"`, `"discontinuo"`, `"sombra"`, `"titulo"` (el título, en el borde), `"esquinas"`, `"cuaderno"`, `"doblada"` (una esquina), `"recortable"` (con tijeras), `"circular"` o `"cinta"`. Las dos últimas son un círculo, para un texto de hasta 12 palabras en una columna de 4 o más |
+| `forma` | `"doble"` (por defecto), `"fino"`, `"redondeado"`, `"discontinuo"`, `"sombra"`, `"titulo"` (el título, en el borde), `"esquinas"`, `"cuaderno"`, `"doblada"` (una esquina), `"recortable"` (con tijeras), `"circular"` o `"parche"`. Las dos últimas son un círculo, para un texto de hasta 12 palabras en una columna de 4 o más |
 | `marco` | `false` quita la línea |
 
 ### destacado: un truco, un aviso o una nota

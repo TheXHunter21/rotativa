@@ -199,7 +199,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `pie` | `texto` * | texto | |
 | | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` | `centro` |
 | `titular` | `titulo` * | texto | |
-| | `antetitulo` | texto corto encima del título | |
+| | `antetitulo` | texto corto encima del título. Con una fuente que es solo para títulos, sale con la de los textos | |
 | | `subtitulos` | lista de textos | |
 | | `forma` | `normal`, `marcador`, `banda`, `linea` o `numerado`, explicado en [Titulares numerados](#titulares-numerados) | `normal` |
 | | `lado` | `izquierda`, `centro` o `derecha`: dónde va el texto en la forma `linea`. Solo al usar la función suelta: en una edición lo decide la `alineacion` | `centro` en el nivel 1; si no, `izquierda` |
@@ -222,7 +222,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `fuente` | un nombre | |
 | `recuadro` | `titulo` * | texto | |
 | | `contenido` * | lista de `{ titulo, texto }`; ese `titulo` es opcional | |
-| | `forma` | `doble`, `fino`, `redondeado`, `discontinuo`, `sombra`, `titulo`, `esquinas`, `cuaderno`, `doblada`, `circular`, `cinta` o `recortable`, explicado en [Formas de un recuadro](#formas-de-un-recuadro) | `doble` |
+| | `forma` | `doble`, `fino`, `redondeado`, `discontinuo`, `sombra`, `titulo`, `esquinas`, `cuaderno`, `doblada`, `circular`, `parche` o `recortable`, explicado en [Formas de un recuadro](#formas-de-un-recuadro) | `doble` |
 | | `marco` | `false` quita la línea. La silueta de la forma y su color no cambian | `true` |
 | `destacado` | `texto` * | texto con [marcas](#texto-con-marcas) | |
 | | `icono` | uno de [los iconos](#los-iconos). `bombilla`, `aviso`, `informacion` y `chincheta` traen su fondo y su color; los demás usan el secundario | `informacion` |
@@ -299,8 +299,8 @@ En una casilla que se marca, si el punto lleva un secreto o un enlace, solo resp
 ### Formas de un recuadro
 
 - `titulo` pone el título en el borde; `esquinas` dibuja solo dos; `cuaderno` lleva renglones; `doblada`, una esquina doblada; `recortable`, unas tijeras.
-- `circular` y `cinta` son un círculo, para unas 20 palabras como mucho. El círculo crece con el texto, entre cuatro tamaños. Si el texto no cabe en el mayor, o el círculo no cabe en su columna, sale un recuadro redondeado: el texto nunca se corta. `avisos` lo dice.
-- `doblada` y `cinta` se ven por su color: sin `fondo`, usan el secundario.
+- `circular` y `parche` son un círculo, para unas 20 palabras como mucho. El círculo crece con el texto, entre cuatro tamaños. Si el texto no cabe en el mayor, o el círculo no cabe en su columna, sale un recuadro redondeado: el texto nunca se corta. `avisos` lo dice.
+- `doblada` y `parche` se ven por su color: sin `fondo`, usan el secundario.
 
 ### Los ajustes de una tabla
 

@@ -64,6 +64,7 @@ export function variablesPagina(fuentes, paleta) {
     ...(titulos.unGrosor || textos.unGrosor ? { sintesis: "none" } : {}),
     ...(titulos.ancho ? { "ancho-letra": titulos.ancho } : {}),
     ...(titulos.interlineado ? { interlineado: titulos.interlineado } : {}),
+    ...(titulos.soloTitulos ? { "fuente-antetitulo": familiaDeTexto(textos) } : {}),
   };
 }
 
@@ -81,6 +82,15 @@ function variablesFuente(fuente, { titulos, textos }) {
     ...(fuente.ancho || titulos.ancho ? { "ancho-letra": fuente.ancho ?? ANCHO_LETRA } : {}),
     ...(fuente.interlineado || titulos.interlineado ? { interlineado: fuente.interlineado ?? 0 } : {}),
   };
+}
+
+/**
+ * Fuente del antetítulo de un titular con fuente propia. Va en pequeño y una letra de adorno no se leería: toma la de los
+ * textos. Con las demás es la del título, que initial recupera si la página la había cambiado.
+ */
+function variablesAntetitulo(fuente, { titulos, textos }) {
+  if (fuente.soloTitulos) return { "fuente-antetitulo": familiaDeTexto(textos) };
+  return titulos.soloTitulos ? { "fuente-antetitulo": "initial" } : {};
 }
 
 /** Variables de la cabecera: solo su nombre cambia de fuente. */
@@ -148,7 +158,7 @@ export function fondoDeForma({ tipo, datos, estilo }, fondo, paleta) {
 }
 
 /** Formas de recuadro que son una mancha de color: sin un fondo no se verían. */
-const RECUADROS_LLENOS = ["doblada", "cinta"];
+const RECUADROS_LLENOS = ["doblada", "parche"];
 
 /** Color de toda la caja de un bloque: el que elige o, si su pieza necesita uno, el que le toca. Si no, null. */
 export function fondoPropio({ tipo, datos, estilo }, fondo, paleta) {
@@ -295,6 +305,7 @@ function variablesEstilo(bloque, detras, paleta, fuentes) {
   if (colorDatos) variables["color-datos"] = colorDatos;
   const fuente = buscarFuente(estilo.fuente);
   if (fuente) Object.assign(variables, variablesFuente(fuente, leerFuentes(fuentes)));
+  if (fuente && tipo === "titular") Object.assign(variables, variablesAntetitulo(fuente, leerFuentes(fuentes)));
   if (estilo.negrita === true || estilo.cursiva === true) {
     const { deTexto } = fuente ?? leerFuentes(fuentes).titulos;
     if (deTexto) variables["fuente-titular"] = deTexto;

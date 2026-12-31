@@ -12,13 +12,23 @@
   body { margin: 0; background: var(--rt-papel); color: var(--rt-tinta); font-family: var(--rt-fuente-texto); }
   main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
   h2 { margin: 48px 0 20px; font: 600 16px/1.3 var(--rt-fuente-datos); color: var(--rt-acento); }
+  main > [id] { scroll-margin-top: 60px; }
   .muestra + .muestra { margin-top: 32px; }
   .pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
   .pareja .muestra { margin-top: 0; }
+  .nombre { margin: 0 0 10px; color: var(--rt-tinta-suave); font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  nav { font: 14px/1.4 system-ui, sans-serif; }
+  nav a { display: inline-block; margin-right: 14px; padding: 5px 0; color: var(--rt-acento); }
+  @media print { nav { display: none; } }
 </style>
 </head>
 <body>
 <main>
+  <nav>
+    <a href="index.html">← Volver a la demo</a>
+    <div id="indice"></div>
+  </nav>
+
   <h2>cabecera</h2>
   <div id="cabecera"></div>
 
@@ -91,8 +101,15 @@
 <script type="module">
   import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, palabra, pie, plegable, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
+  /** Dibuja los ejemplos de un componente. Cada uno es su HTML o, si conviene saber cómo se pide, [nombre, HTML]. */
   const mostrar = (id, ejemplos) => {
-    document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
+    document.getElementById(id).innerHTML = ejemplos
+      .map((ejemplo) => {
+        const [nombre, html] = Array.isArray(ejemplo) ? ejemplo : ["", ejemplo];
+        return `<div class="muestra">${nombre && `<p class="nombre">${nombre}</p>`}${html}</div>`;
+      })
+      .join("");
+    document.querySelector("#indice").insertAdjacentHTML("beforeend", `<a href="#${id}">${id}</a>`);
   };
 
   mostrar("cabecera", [
@@ -108,7 +125,8 @@
     cabecera({ nombre: "El Faro", fecha: "2026-12-26" }),
   ]);
 
-  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) =>
+  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) => [
+    disposicion,
     encabezado({
       nombre: "Cuaderno de Ciencias",
       lema: "Física I",
@@ -116,8 +134,8 @@
       edicion: "Curso 2026-27",
       logos: [{ imagen: "img/tierra.svg", alternativo: "Emblema del cuaderno" }],
       aspecto: { disposicion },
-    })
-  ));
+    }),
+  ]));
 
   mostrar("pie", [pie({ texto: "Facultad de Ciencias, Física I. Curso 2026-27." })]);
 
@@ -135,9 +153,9 @@
       nivel: 2,
     }),
     titular({ titulo: "Las muestras de roca viajan a Houston", nivel: 3 }),
-    titular({ antetitulo: "Carrera espacial", titulo: "Con antetítulo", nivel: 2 }),
-    ...["marcador", "banda", "linea"].map((forma) => titular({ forma, titulo: `La forma ${forma}`, nivel: 2 })),
-    titular({ forma: "numerado", numero: "2.1", titulo: "La forma numerado", nivel: 2 }),
+    ["antetitulo", titular({ antetitulo: "Carrera espacial", titulo: "Con antetítulo", nivel: 2 })],
+    ...["marcador", "banda", "linea"].map((forma) => [forma, titular({ forma, titulo: "La Luna, en directo", nivel: 2 })]),
+    ["numerado", titular({ forma: "numerado", numero: "2.1", titulo: "La Luna, en directo", nivel: 2 })],
   ]);
 
   mostrar("foto", [
@@ -170,18 +188,20 @@
   ]);
 
   mostrar("cita", [
-    cita({
+    ["normal", cita({
       texto: "Es un pequeño paso para un hombre, pero un gran salto para la humanidad",
       autor: "Neil Armstrong",
-    }),
-    cita({ texto: "La Tierra cabía detrás de un pulgar" }),
-    ...["comillas-grandes", "lineas", "color"].map((forma) =>
-      cita({ forma, texto: "Estudiar de noche no debería ser un privilegio", autor: "Delegación de estudiantes" })
-    ),
-    ...["globo", "globo-borde"].map((forma) =>
-      cita({ forma, texto: "Llegué a las nueve y ya no quedaba una mesa libre", autor: "Una estudiante de 2.º", imagen: "img/retrato.svg", alternativo: "Retrato dibujado" })
-    ),
-    cita({ forma: "globo", texto: "Volveré mañana, pero antes", autor: "Sin imagen" }),
+    })],
+    ["normal, sin autor", cita({ texto: "La Tierra cabía detrás de un pulgar" })],
+    ...["comillas-grandes", "lineas", "color"].map((forma) => [
+      forma,
+      cita({ forma, texto: "Estudiar de noche no debería ser un privilegio", autor: "Delegación de estudiantes" }),
+    ]),
+    ...["globo", "globo-borde"].map((forma) => [
+      forma,
+      cita({ forma, texto: "Llegué a las nueve y ya no quedaba una mesa libre", autor: "Una estudiante de 2.º", imagen: "img/retrato.svg", alternativo: "Retrato dibujado" }),
+    ]),
+    ["globo, sin imagen", cita({ forma: "globo", texto: "Volveré mañana, pero antes", autor: "Un estudiante de 1.º" })],
   ]);
 
   mostrar("breve", [
@@ -201,8 +221,9 @@
     }),
   ]);
 
-  const formas = ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "cinta", "recortable"];
-  mostrar("recuadro", [true, false].map((marco) =>
+  const formas = ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "parche", "recortable"];
+  mostrar("recuadro", [true, false].map((marco) => [
+    marco ? "doble" : "doble, sin marco",
     recuadro({
       titulo: "Tal día como hoy",
       marco,
@@ -210,10 +231,11 @@
         { titulo: "1798", texto: "Napoleón vence en la batalla de las Pirámides." },
         { titulo: "1899", texto: "Nace en Oak Park el escritor Ernest Hemingway." },
       ],
-    })
-  ).concat(formas.map((forma) =>
-    recuadro({ titulo: "Fechas clave", forma, contenido: [{ texto: "El 12 de enero empieza el horario nocturno." }] })
-  )));
+    }),
+  ]).concat(formas.map((forma) => [
+    forma,
+    recuadro({ titulo: "Fechas clave", forma, contenido: [{ texto: "El 12 de enero empieza el horario nocturno." }] }),
+  ])));
 
   mostrar("destacado", [
     destacado({ icono: "bombilla", texto: "**Truco.** Comprueba las unidades antes de sustituir los números." }),
@@ -277,26 +299,28 @@
   ]);
 
   mostrar("lista", [
-    ...["puntos", "numeros", "casillas"].map((forma) =>
-      lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
-    ),
-    ...["romanos", "letras", "circulos", "estrellas"].map((forma) =>
-      lista({ forma, puntos: ["Leer el tema", "Hacer el esquema", "Repasar en grupo"] })
-    ),
-    lista({ forma: "check", puntos: ["Citar cada fuente", { texto: "Copiar sin citar", marca: "equis" }] }),
-    lista({ forma: "casillas", marca: "check", puntos: [{ texto: "Leer el tema", marcada: true }, "Repasar ||las derivadas||"] }),
-    lista({ forma: "casillas", marca: "equis", puntos: [{ texto: "Dejarlo para el final", marcada: true }, "Olvidar las unidades"] }),
+    ...["puntos", "numeros", "casillas"].map((forma) => [
+      forma,
+      lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] }),
+    ]),
+    ...["romanos", "letras", "circulos", "estrellas"].map((forma) => [
+      forma,
+      lista({ forma, puntos: ["Leer el tema", "Hacer el esquema", "Repasar en grupo"] }),
+    ]),
+    ["check, con un punto en equis", lista({ forma: "check", puntos: ["Citar cada fuente", { texto: "Copiar sin citar", marca: "equis" }] })],
+    ["casillas, con marca check", lista({ forma: "casillas", marca: "check", puntos: [{ texto: "Leer el tema", marcada: true }, "Repasar ||las derivadas||"] })],
+    ["casillas, con marca equis", lista({ forma: "casillas", marca: "equis", puntos: [{ texto: "Dejarlo para el final", marcada: true }, "Olvidar las unidades"] })],
   ]);
 
   mostrar("cifra", [
-    cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
-    cifra({ valor: "27,3" }),
-    cifra({ valor: "9,81 m/s²", forma: "decimales", texto: "aceleración de la gravedad" }),
-    cifra({ valor: 9, segundo: 10, forma: "proporcion", texto: "estudiantes repasan la noche anterior" }),
-    cifra({ valor: 1240, variacion: "+12 %", texto: "más que el curso pasado" }),
-    cifra({ valor: 42, segundo: 67, forma: "cambio", texto: "aprobados antes y después del taller" }),
-    cifra({ valor: 18, segundo: 25, forma: "rango", texto: "años tienen la mayoría" }),
-    cifra({ valor: "2,01", margen: "0,02 s", texto: "periodo medido en el laboratorio" }),
+    ["normal", cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" })],
+    ["normal, sin texto", cifra({ valor: "27,3" })],
+    ["decimales", cifra({ valor: "9,81 m/s²", forma: "decimales", texto: "aceleración de la gravedad" })],
+    ["proporcion", cifra({ valor: 9, segundo: 10, forma: "proporcion", texto: "estudiantes repasan la noche anterior" })],
+    ["normal, con variacion", cifra({ valor: 1240, variacion: "+12 %", texto: "más que el curso pasado" })],
+    ["cambio", cifra({ valor: 42, segundo: 67, forma: "cambio", texto: "aprobados antes y después del taller" })],
+    ["rango", cifra({ valor: 18, segundo: 25, forma: "rango", texto: "años tienen la mayoría" })],
+    ["normal, con margen", cifra({ valor: "2,01", margen: "0,02 s", texto: "periodo medido en el laboratorio" })],
   ]);
 
   mostrar("tabla", [
@@ -407,11 +431,11 @@
 
   mostrar("filete", [
     ...["fino", "grueso", "doble", "corto", "adorno", "puntos", "guiones", "onda", "zigzag", "triple", "suave", "asteriscos", "recortable"]
-      .map((forma) => filete({ forma })),
-    filete({ grosor: 8 }),
-    filete({ forma: "texto", texto: "Parte II" }),
+      .map((forma) => [forma, filete({ forma })]),
+    ["fino, con grosor 8", filete({ grosor: 8 })],
+    ["texto", filete({ forma: "texto", texto: "Parte II" })],
     ...[["estrella", "sencilla"], ["atomo", "doble"], ["libro", "puntos"], ["luna", "suave"]]
-      .map(([icono, linea]) => filete({ forma: "icono", icono, linea })),
+      .map(([icono, linea]) => [`icono, con ${icono} y línea ${linea}`, filete({ forma: "icono", icono, linea })]),
   ]);
 </script>
 </body>

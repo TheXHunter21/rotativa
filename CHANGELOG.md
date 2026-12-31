@@ -25,7 +25,7 @@ Para que el código salga con su letra, JetBrains Mono, la página debe cargar l
 
 ### Diseños nuevos
 
-- `titular`: `antetitulo` y `forma`, con `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados. Su `estilo` admite `fondo`.
+- `titular`: `antetitulo` y `forma`, con `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados. Su `estilo` admite `fondo`. Con una fuente que es solo para títulos, el antetítulo usa la de los textos.
 - `cita`: `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
 - `lista`: seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
 - `cifra`: `forma`, `segundo`, `entre`, `variacion` y `margen`; en su `estilo`, `colorVariacion`.

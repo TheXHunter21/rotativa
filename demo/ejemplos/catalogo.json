@@ -89,7 +89,7 @@
       "espacio": "justo",
       "contenido": [
         [
-          { "id": "e27", "tipo": "titular", "datos": { "titulo": "Filetes", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+          { "id": "e27", "tipo": "titular", "datos": { "titulo": "Filetes", "subtitulos": ["En orden: grueso, doble, puntos, guiones, onda, zigzag, triple, suave, asteriscos, recortable, corto, adorno, texto e icono, este con sus cuatro líneas."], "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
         ]
       ]
     },
@@ -271,7 +271,7 @@
           { "id": "e92", "tipo": "recuadro", "datos": { "titulo": "Forma redondeado", "forma": "redondeado", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] }, "estilo": { "fondo": "secundario" } },
           { "id": "e93", "tipo": "recuadro", "datos": { "titulo": "Forma titulo", "forma": "titulo", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
           { "id": "e94", "tipo": "recuadro", "datos": { "titulo": "Forma doblada", "forma": "doblada", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
-          { "id": "e95", "tipo": "recuadro", "datos": { "titulo": "Forma cinta", "forma": "cinta", "contenido": [{ "texto": "Abre a las ocho." }] } }
+          { "id": "e95", "tipo": "recuadro", "datos": { "titulo": "Forma parche", "forma": "parche", "contenido": [{ "texto": "Abre a las ocho." }] } }
         ]
       ]
     },
