@@ -27,6 +27,9 @@ const CUADRADO = Math.SQRT1_2;
 /** Lo que ocupan la línea del círculo y la cinta que va por dentro, en letras M. */
 const BORDES = { circular: 0.4, cinta: 1.7 };
 
+/** Formas de recuadro que son un círculo si el texto cabe. */
+export const CIRCULARES = Object.keys(BORDES);
+
 /** Letra del título y del texto: lo que ocupa una letra normal y un renglón, en letras M. */
 const LETRA_TITULO = { ancho: 0.68, renglon: 1.44 };
 const LETRA_TEXTO = { ancho: 0.49, renglon: 1.5 };

@@ -141,7 +141,7 @@ export function aplicarMarcas(texto) {
 /** Lo que dice un HTML hecho por aplicarMarcas, sin etiquetas y sin desvelar los secretos. Sigue escapado. */
 export function sinMarcas(html) {
   return html
-    .replace(/<label.*?<\/label>/g, "(texto oculto)")
+    .replace(/<label[^]*?<\/label>/g, "(texto oculto)")
     .replace(/<br>/g, " ")
     .replace(/<[^>]*>/g, "");
 }

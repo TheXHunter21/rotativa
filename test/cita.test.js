@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { FORMAS_CITA } from "../src/componentes.js";
-import { articulo, cita } from "../src/rotativa.js";
+import { articulo, cita, codigo, renderizar } from "../src/rotativa.js";
 
 test("cita dibuja el texto y su autor", () => {
   assert.equal(
@@ -70,6 +70,28 @@ test("las comillas grandes sustituyen a las del texto", () => {
   }
 });
 
+test("con el texto centrado o a la derecha, las comillas grandes van encima", () => {
+  const dibujar = (forma, alineacion) =>
+    renderizar({
+      version: 1,
+      plantilla: "secciones",
+      cabecera: { nombre: "Prueba" },
+      secciones: [{ id: "s1", columnas: [12], contenido: [[{ id: "e1", tipo: "cita", datos: { texto: "Hola", forma }, estilo: { alineacion } }]] }],
+    });
+  assert.match(dibujar("comillas-grandes", "centro"), /--rt-comillas-posicion: ?static/);
+  assert.match(dibujar("comillas-grandes", "derecha"), /--rt-comillas-hueco: ?0/);
+  assert.doesNotMatch(dibujar("comillas-grandes", "izquierda"), /--rt-comillas/);
+  assert.doesNotMatch(dibujar("lineas", "centro"), /--rt-comillas/);
+  const enArticulo = renderizar({
+    version: 1,
+    plantilla: "secciones",
+    cabecera: { nombre: "Prueba" },
+    secciones: [{ id: "s1", columnas: [12], contenido: [[{ id: "e1", tipo: "articulo", datos: { parrafos: ["Hola"], cita: { texto: "Hola", forma: "comillas-grandes" } }, estilo: { alineacion: "centro", cursiva: false } }]] }],
+  });
+  assert.match(enArticulo, /--rt-comillas-posicion: ?static/);
+  assert.match(enArticulo, /--rt-cita-inclinacion: ?normal/);
+});
+
 test("el globo lleva la imagen delante, y sin ella pone el nombre debajo", () => {
   const datos = { texto: "Hola", autor: "Una estudiante", forma: "globo" };
   assert.equal(
@@ -90,4 +112,11 @@ test("el globo lleva la imagen delante, y sin ella pone el nombre debajo", () =>
 test("la cita de un artículo admite las mismas formas", () => {
   const datos = { texto: "Hola", forma: "lineas" };
   assert.ok(articulo({ parrafos: ["P"], cita: datos }).includes(cita(datos)));
+});
+
+test("un texto enorme lleno de puntos no bloquea la página", () => {
+  const inicio = performance.now();
+  cita({ texto: ".".repeat(100000) + "x" });
+  codigo({ codigo: "a", lenguaje: "1".repeat(100000) + "x" });
+  assert.ok(performance.now() - inicio < 1000);
 });

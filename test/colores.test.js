@@ -141,3 +141,16 @@ test("los colores del código y el gris de un icono se leen sobre cualquier fond
     }
   }
 });
+
+test("los colores automáticos dejan leer el texto con cualquier paleta en la que ya se leía", () => {
+  // Un generador fijo: siempre las mismas paletas.
+  let semilla = 7;
+  const azar = () => `#${((semilla = (semilla * 48271) % 2147483647) % 0x1000000).toString(16).padStart(6, "0")}`;
+  for (let i = 0; i < 2000; i++) {
+    const [fondo, texto] = [azar(), azar()];
+    if (contraste(fondo, texto) < 4.5) continue;
+    const paleta = { principal: azar(), secundario: azar(), papel: azar(), tinta: azar() };
+    const { alterna, resaltada } = filasSobre(fondo, texto, paleta);
+    for (const color of [marcadorSobre(fondo, texto, paleta), alterna, resaltada]) assert.ok(contraste(color, texto) >= 4.5, `${fondo} ${texto} ${color}`);
+  }
+});

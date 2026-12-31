@@ -10,6 +10,7 @@ import {
   escribirFecha,
   esImagenAdmitida,
   esObjeto,
+  esTexto,
   falta,
   leerCantidad,
   mostrar,
@@ -32,7 +33,6 @@ import { separarLineas } from "./lexico.js";
 import { AYUDA_ENLACE, esEnlaceAdmitido } from "./marcas.js";
 
 const usa = (opciones) => `Usa uno de estos: ${opciones.join(", ")}.`;
-const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
 
 const AYUDA_CODIGO = "Usa un código como #1746c7.";
 const AYUDA_COLOR = `Usa ${COLORES.join(", ")} o un código como #1746c7.`;
@@ -175,7 +175,9 @@ const CLASES = {
   },
   objetos(valor, campo, ruta, errores) {
     if (!Array.isArray(valor)) {
-      errores.push(`${ruta}: debe ser una lista de objetos, por ejemplo [{ "texto": "…" }].`);
+      const campos = Object.entries(campo.campos);
+      const [ejemplo] = campos.find(([, { obligatorio }]) => obligatorio) ?? campos[0];
+      errores.push(`${ruta}: debe ser una lista de objetos, por ejemplo [{ "${ejemplo}": "…" }].`);
     } else if (valor.length === 0 && campo.obligatorio) {
       errores.push(`${ruta}: necesita al menos un elemento.`);
     } else {

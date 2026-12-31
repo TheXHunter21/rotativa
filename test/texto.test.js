@@ -33,3 +33,10 @@ test("la letra capital no destapa un secreto", () => {
   assert.doesNotMatch(texto({ texto: "||Lima|| es la capital", capital: true }), /--capital/);
   assert.doesNotMatch(texto({ texto: "**||Lima||** es la capital", capital: true }), /--capital/);
 });
+
+test("la letra capital no destapa un secreto, aunque lleve signos o comillas", () => {
+  for (const inicio of ["||Lima|| es", "||Lima||, la", "«||Lima||» es", "**||Lima||** es", "¿||Lima||?"]) {
+    assert.doesNotMatch(texto({ texto: inicio, capital: true }), /--capital/, inicio);
+  }
+  for (const inicio of ["Lima ||es||", "«Lima» ||es||"]) assert.match(texto({ texto: inicio, capital: true }), /--capital/, inicio);
+});

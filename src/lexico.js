@@ -4,9 +4,6 @@
 // vuelve atrás: lo que se mira por adelantado queda leído o apuntado. Así, un código enorme o mal cerrado no bloquea la página.
 // Devuelve los trozos tal como estaban, sin escapar: de eso se encarga quien los escribe.
 
-/** Clases que puede tener un trozo. Cada una tiene su color en el tema. */
-export const PIEZAS_CODIGO = ["comentario", "texto", "numero", "clave", "metodo", "clase"];
-
 const palabras = (lista) => new Set(lista.split(" "));
 
 const DE_C =
@@ -119,9 +116,14 @@ const OTROS_NOMBRES = {
 const LEE_HTML = { html: leerHtml, css: leerCss };
 const conocido = (nombre) => (Object.hasOwn(LENGUAJES, nombre) || Object.hasOwn(LEE_HTML, nombre) ? nombre : null);
 
+/** Ningún lenguaje se llama con más letras. No se mira uno más largo: un texto enorme tardaría segundos. */
+const MAX_NOMBRE = 40;
+
 /** Nombre interno de un lenguaje, o null si no se conoce. Da igual cómo se escriba y su versión: "Python 3" es python. */
 function buscarLenguaje(nombre) {
-  const simple = String(nombre ?? "").trim().toLowerCase().replace(/[\s\d.]+$/, "");
+  const escrito = String(nombre ?? "").trim();
+  if (escrito.length > MAX_NOMBRE) return null;
+  const simple = escrito.toLowerCase().replace(/[\s\d.]+$/, "");
   return conocido(Object.hasOwn(OTROS_NOMBRES, simple) ? OTROS_NOMBRES[simple] : simple);
 }
 
@@ -320,7 +322,13 @@ function leerPrograma(codigo, desde, fin, anotar, reglas) {
       continue;
     }
     // En JavaScript, una barra divide si va detrás de un valor; si no, empieza una expresión regular.
-    if (reglas.expresiones && letra === "/" && i > sinExpresion && !anterior.valor && ![")", "]", "}"].includes(anterior.signo)) {
+    const trasValor = anterior.valor || [")", "]", "}"].includes(anterior.signo);
+    if (trasValor && (letra === "+" || letra === "-") && codigo[i + 1] === letra && i + 1 < fin) {
+      // El ++ de i++ no cambia que lo de antes es un valor.
+      i += 2;
+      continue;
+    }
+    if (reglas.expresiones && letra === "/" && i > sinExpresion && !trasValor) {
       const [cierre, seCierra] = hastaExpresion(codigo, i + 1, fin);
       if (seCierra) {
         poner("texto", cierre, { valor: true });

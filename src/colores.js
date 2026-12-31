@@ -78,14 +78,19 @@ const conAlfa = (color, opacidad) => color + Math.round(opacidad * 255).toString
 const SE_NOTA = 1.15;
 const SE_DISTINGUE = 1.5;
 
+/** El fondo un poco más cercano al texto, hasta la parte indicada, sin que el texto deje de leerse. */
+function velar(fondo, texto, parte) {
+  return [parte, parte / 2, parte / 4].map((una) => mezclar(fondo, texto, una)).find((color) => seLee(texto, color)) ?? fondo;
+}
+
 /**
  * Color de rotulador para subrayar un texto: el secundario de la edición si se nota y deja leer; si no, otro de sus
  * colores o, como último recurso, el fondo un poco más cercano al texto.
  */
 export function marcadorSobre(fondo, texto, { secundario, principal, papel }) {
   const vale = (color) => contraste(color, fondo) >= SE_NOTA && seLee(texto, color);
-  const mezclas = [0.25, 0.2, 0.15, 0.1].map((parte) => mezclar(fondo, texto, parte));
-  return [secundario, principal, papel, ...mezclas].find(vale) ?? mezclar(fondo, texto, 0.05);
+  const mezclas = [texto, BLANCO, CASI_NEGRO].flatMap((color) => [0.25, 0.2, 0.15, 0.1].map((parte) => mezclar(fondo, color, parte)));
+  return [secundario, principal, papel, ...mezclas].find(vale) ?? velar(fondo, texto, 0.05);
 }
 
 /** Color para una banda de fondo: el principal si se distingue de lo que hay detrás; si no, otro de la edición. */
@@ -202,8 +207,8 @@ export function bordeSobre(dentro, fuera, preferido, paleta) {
 /** Fondos suaves para las filas de una tabla: el de una de cada dos y el de la que se señala, que se nota más. */
 export function filasSobre(fondo, texto, { principal, papel, tinta }) {
   const tono = (partes, minimo) =>
-    [principal, texto, papel, tinta]
+    [principal, texto, papel, tinta, BLANCO, CASI_NEGRO]
       .flatMap((color) => partes.map((parte) => mezclar(fondo, color, parte)))
-      .find((color) => contraste(color, fondo) >= minimo && seLee(texto, color)) ?? mezclar(fondo, texto, partes[0] / 2);
+      .find((color) => contraste(color, fondo) >= minimo && seLee(texto, color)) ?? velar(fondo, texto, partes[0] / 2);
   return { alterna: tono([0.08, 0.12, 0.18, 0.25], 1.12), resaltada: tono([0.24, 0.3, 0.4, 0.5], 1.3) };
 }

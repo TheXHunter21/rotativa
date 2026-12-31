@@ -18,12 +18,11 @@ import {
 } from "../src/formato.js";
 import { MAX_NIVELES, PIEZAS } from "../src/formulas.js";
 
-const VACIOS = ["", null];
 const ref = (nombre) => ({ $ref: `#/$defs/${nombre}` });
 const oVacio = (regla) => ({ anyOf: [ref("vacio"), regla] });
 /** Una lista de piezas. Pasado el último nivel solo puede estar vacía. */
 const refPiezas = (nivel) => (nivel > MAX_NIVELES ? { type: "array", maxItems: 0 } : ref(`piezas${nivel}`));
-const opcional = (opciones) => ({ enum: [...opciones, ...VACIOS] });
+const opcional = (opciones) => oVacio({ enum: opciones });
 
 /** Regla de JSON Schema de cada clase de campo. Deben ser las mismas clases que en validar.js. */
 const CLASES = {

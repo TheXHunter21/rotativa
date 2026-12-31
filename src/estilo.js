@@ -22,7 +22,7 @@ import {
   textoSobre,
 } from "./colores.js";
 import { ALINEACIONES, GROSORES_BORDE, TAMANOS, TEMAS_CODIGO } from "./componentes.js";
-import { enLimites, esObjeto } from "./datos.js";
+import { enLimites, esObjeto, falta } from "./datos.js";
 import { CON_MARCAS, estiloDe, tieneFondo } from "./formato.js";
 import { buscarFuente, familiaDeTexto, leerFuentes } from "./fuentes.js";
 
@@ -160,7 +160,7 @@ export function fondoPropio({ tipo, datos, estilo }, fondo, paleta) {
   return null;
 }
 
-const iconoDe = (datos) => datos?.icono || "informacion";
+const iconoDe = (datos) => (typeof datos?.icono === "string" && !falta(datos.icono) ? datos.icono : "informacion");
 
 /** Variables del borde de un recuadro o de una definición. El doble de siempre no las necesita. */
 function variablesBorde({ tipo, datos, estilo }, dentro, fuera, paleta) {
@@ -221,14 +221,17 @@ function signosDe({ forma, marca, puntos }) {
   return [forma !== "casillas" && usadas.includes("check") && "bien", usadas.includes("equis") && "mal"].filter(Boolean);
 }
 
+/** Con el texto centrado o a la derecha, las comillas grandes van encima y no a la izquierda. */
+const COMILLAS_ENCIMA = { "comillas-posicion": "static", "comillas-hueco": 0 };
+
 /** A qué lados del texto de un filete van sus líneas: 1 si hay y 0 si no. Con el texto a un lado, solo queda la otra. */
 const LINEAS = { izquierda: { antes: 0, despues: 1 }, centro: { antes: 1, despues: 1 }, derecha: { antes: 1, despues: 0 } };
 
 /** Variables que dependen de lo que lleva el bloque y del color que tiene detrás. */
 function variablesContenido(bloque, fondo, paleta, fuentes) {
-  // La cita de un artículo no tiene estilo propio.
+  // La cita de un artículo no tiene estilo propio, pero sí hereda su alineación.
   if (bloque.tipo === "articulo" && esObjeto(bloque.datos?.cita)) {
-    return variablesContenido({ tipo: "cita", datos: bloque.datos.cita }, fondo, paleta, fuentes);
+    return variablesContenido({ tipo: "cita", datos: bloque.datos.cita, estilo: { alineacion: bloque.estilo?.alineacion } }, fondo, paleta, fuentes);
   }
   const { tipo, datos } = bloque;
   const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
@@ -253,6 +256,7 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
     for (const signo of signosDe(datos)) variables[signo] = signoSobre(signo, fondo, paleta);
   }
   if (tipo === "filete") Object.assign(variables, buscarEn(LINEAS, estilo.alineacion));
+  if (tipo === "cita" && datos?.forma === "comillas-grandes" && ["centro", "derecha"].includes(estilo.alineacion)) Object.assign(variables, COMILLAS_ENCIMA);
   const colorIcono = Object.hasOwn(estiloDe(tipo), "colorIcono") ? resolverColor(estilo.colorIcono, paleta) : null;
   if (colorIcono) variables["color-icono"] = colorIcono;
   else if (tipo === "destacado") variables["color-icono"] = iconoSobre(iconoDe(datos), dentro, paleta);
@@ -302,5 +306,7 @@ function variablesEstilo(bloque, detras, paleta, fuentes) {
   }
   if (typeof estilo.negrita === "boolean") variables.peso = estilo.negrita ? 700 : 400;
   if (typeof estilo.cursiva === "boolean") variables.inclinacion = estilo.cursiva ? "italic" : "normal";
+  // El texto de un artículo nunca va en cursiva si no se pide: un false solo puede ser para su cita.
+  if (tipo === "articulo" && estilo.cursiva === false) variables["cita-inclinacion"] = "normal";
   return variables;
 }

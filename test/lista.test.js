@@ -92,3 +92,7 @@ test("pulsar un secreto o un enlace no marca su casilla: no hay una etiqueta den
   assert.match(html, /<label class="rt-casilla__zona"><input [^>]*aria-label="Es \(texto oculto\) &quot;hoy&quot;"><\/label>/);
   assert.match(html, /aria-label="Leer"><\/label>/);
 });
+
+test("un secreto con un salto raro tampoco se lee en voz alta", () => {
+  assert.match(lista({ forma: "casillas", marca: "check", puntos: ["||a\u2028b|| c"] }), /aria-label="\(texto oculto\) c"/);
+});

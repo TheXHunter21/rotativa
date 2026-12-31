@@ -49,7 +49,7 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
   const escritas = ["columnas", "tamano", "linea", "alineacion", "guiones", "peso", "inclinacion", "peso-titular",
     "ancho", "recorte", "encuadre", "grosor", "color-datos",
     "letras", "total", "valores", "minimo", "parte", "hoja",
-    "antes", "despues", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
+    "antes", "despues", "comillas-posicion", "cita-inclinacion", "comillas-hueco", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
     "interlineado", "largo", "relleno-banda",
     "cifras", "color-variacion",
     "color-borde", "grosor-borde", "color-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",

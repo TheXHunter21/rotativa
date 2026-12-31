@@ -2,6 +2,7 @@
 
 import { esObjeto } from "../datos.js";
 import { ESPACIOS, MAX_COLUMNAS_SECCION } from "../formato.js";
+import { CIRCULARES } from "../medidas.js";
 
 export const ficha = {
   nombre: "secciones",
@@ -46,7 +47,7 @@ function contarRenglones({ tipo, datos }, parte) {
     // Una línea que no cabe sigue en las de abajo.
     for (const linea of datos.codigo.split("\n")) total += Math.max(1, Math.ceil(linea.length / (LETRAS_CODIGO * parte)));
   }
-  if (tipo === "recuadro" && ["circular", "cinta"].includes(datos.forma)) total += ALTOS.circulo;
+  if (tipo === "recuadro" && CIRCULARES.includes(datos.forma)) total += ALTOS.circulo;
   if (esObjeto(datos.foto)) total += ALTOS.foto;
   const contar = (valor) => {
     if (typeof valor === "string") total += Math.max(1, valor.length / (LETRAS * parte));

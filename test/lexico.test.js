@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { colorear, lenguajeDe, PIEZAS_CODIGO, separarLineas } from "../src/lexico.js";
+import { colorear, lenguajeDe, separarLineas } from "../src/lexico.js";
+
+const PIEZAS_CODIGO = ["comentario", "texto", "numero", "clave", "metodo", "clase"];
 
 const LENGUAJES = ["java", "c", "c++", "python", "javascript", "sql", "html", "css"];
 const leer = (codigo, lenguaje) => colorear(separarLineas(codigo), lenguajeDe(lenguaje));
@@ -75,4 +77,10 @@ test("un código enorme o tramposo no bloquea", { timeout: 20000 }, () => {
     leer(Array(5000).fill(linea).join("\n"), lenguaje);
     assert.ok(performance.now() - antes < 1000, `5000 líneas en ${lenguaje}`);
   }
+});
+
+test("en JavaScript, tras i++ una barra divide", () => {
+  const textos = (codigo) => colorear(separarLineas(codigo), "javascript").flat().filter(({ clase }) => clase === "texto").length;
+  for (const codigo of ["i++ / 2 / n", "a[0]-- / 2 / n"]) assert.equal(textos(codigo), 0, codigo);
+  assert.equal(textos("x = /2/"), 1);
 });

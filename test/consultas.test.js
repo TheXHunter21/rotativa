@@ -263,3 +263,16 @@ test("avisa de un círculo que no cabe, por su texto o por su columna", () => {
   assert.match(String(mensajes(circulo(corto, undefined, "cinta"), cuatro)), /^forma,El círculo no cabe en su columna/);
   assert.deepEqual(avisos({ version: 1, cabecera: { nombre: "N" }, bloques: [{ ...circulo(largo), zona: "principal" }] }).map(({ tipo }) => tipo), ["forma"]);
 });
+
+test("avisos señala los campos que no se ven porque les falta su forma", () => {
+  const de = (tipo, datos) =>
+    avisos({ version: 1, plantilla: "secciones", cabecera: { nombre: "P" }, secciones: [{ id: "s1", columnas: [12], contenido: [[{ id: "e1", tipo, datos }]] }] })
+      .filter((aviso) => aviso.tipo === "forma")
+      .map(({ mensaje }) => mensaje);
+  assert.deepEqual(de("cifra", { valor: "9", segundo: "10" }), ["El campo segundo no se ve: solo sale con la forma proporcion, rango o cambio."]);
+  assert.deepEqual(de("filete", { texto: "Parte II" }), ["El campo texto no se ve: solo sale con la forma texto."]);
+  assert.equal(de("cita", { texto: "Hola", imagen: "img/a.svg", alternativo: "Retrato" }).length, 1);
+  assert.equal(de("articulo", { parrafos: ["Hola"], cita: { texto: "Hola", imagen: "img/a.svg" } }).length, 1);
+  assert.deepEqual(de("cifra", { valor: "9", segundo: "10", forma: "rango" }), []);
+  assert.deepEqual(de("filete", { texto: "Parte II", forma: "texto" }), []);
+});

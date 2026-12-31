@@ -453,7 +453,6 @@
    letra mínima. --rt-letras es el ancho de la palabra más larga. */
 .rt-titular--forma {
   container-type: inline-size;
-  width: 100%;
 }
 
 .rt-titular.rt-titular--forma .rt-titular__titulo {
@@ -744,16 +743,17 @@
 .rt-cita--comillas-grandes {
   display: flow-root;
   position: relative;
-  padding: 0 0 0 min(4.4em, 22%);
-  text-align: left;
+  padding: 0 0 0 var(--rt-comillas-hueco, min(4.4em, 22%));
+  text-align: var(--rt-alineacion, left);
 }
 
 .rt-cita__comillas {
-  position: absolute;
+  position: var(--rt-comillas-posicion, absolute);
   top: 0;
   left: 0;
   width: min(3.4em, 17%);
   height: auto;
+  margin-bottom: 0.4em;
   color: var(--rt-acento);
 }
 
@@ -2403,7 +2403,7 @@ label.rt-casilla,
 .rt-codigo__marco > .rt-caja {
   background:
     linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 5px 100% no-repeat,
-    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 26px 100% no-repeat;
+    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 20px 100% no-repeat;
 }
 
 .rt-codigo__marco > .rt-caja:first-child {
@@ -2446,7 +2446,7 @@ label.rt-casilla,
   min-width: 100%;
   padding: var(--rt-espacio-m) 0;
   counter-reset: rt-linea;
-  background: linear-gradient(to left, var(--rt-codigo-fondo) 14px, transparent) 100% 0 / 44px 100% no-repeat;
+  background: linear-gradient(to left, var(--rt-codigo-fondo) 20px, transparent) 100% 0 / 46px 100% no-repeat;
   color: inherit;
   font: inherit;
 }
@@ -2577,6 +2577,7 @@ label.rt-casilla,
 .rt-codigo__notas {
   margin: 10px 0 0;
   padding: 0;
+  text-align: left;
   list-style: none;
 }
 
@@ -2626,6 +2627,11 @@ label.rt-casilla,
 
 .rt-referencias__obra:last-child {
   margin-bottom: 0;
+}
+
+/* Junto a una foto rodeada, el icono iría encima de ella. */
+.rt-referencias__lista--iconos {
+  display: flow-root;
 }
 
 /* Con iconos no hay sangría: todas las obras dejan el mismo hueco delante, lleven icono o no. */
@@ -3185,8 +3191,10 @@ label.rt-casilla,
   background: var(--rt-papel);
 }
 
+/* Con fondo, las dos líneas van por dentro: si se eligen gruesas, el texto se aparta. */
 .rt-secciones .rt-bloque--fondo > .rt-recuadro:not(.rt-recuadro--forma) {
-  padding: var(--rt-espacio-l) 20px;
+  --rt-lineas: calc(2 * var(--rt-grosor-borde, 0px) + var(--rt-filete-hueco) + var(--rt-espacio-s));
+  padding: max(var(--rt-espacio-l), var(--rt-lineas)) max(20px, var(--rt-lineas));
 }
 
 .rt-secciones :is(.rt-recuadro--circular, .rt-recuadro--cinta) {
@@ -3274,6 +3282,10 @@ label.rt-casilla,
   --rt-tamano: initial;
   --rt-peso: initial;
   --rt-inclinacion: initial;
+}
+
+.rt-secciones .rt-articulo__cuerpo > .rt-cita .rt-cita__texto {
+  font-style: var(--rt-cita-inclinacion, italic);
 }
 
 /* Impresión: los títulos no se separan de su contenido y las piezas pequeñas no se parten.
@@ -3535,6 +3547,11 @@ label.rt-casilla,
     break-after: avoid;
   }
 
+  /* Al final de su columna no hay nada debajo a lo que unirse, y arrastraría la sección siguiente. */
+  .rt-secciones .rt-bloque:last-child > .rt-titular {
+    break-after: auto;
+  }
+
   .rt-parte--pie {
     break-before: avoid;
   }
@@ -3650,8 +3667,8 @@ label.rt-casilla,
     -webkit-print-color-adjust: exact;
   }
 
-  /* Una sección que solo tiene un título va con la siguiente. */
-  .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete))) {
+  /* Una sección que solo tiene un título, y como mucho un filete, va con la siguiente. */
+  .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete), .rt-bloque + .rt-bloque + .rt-bloque)) {
     break-after: avoid;
   }
 }

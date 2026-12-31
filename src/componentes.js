@@ -28,7 +28,7 @@ import { escribirTramos } from "./formulas.js";
 import { dibujarIcono, ICONOS } from "./iconos.js";
 import { colorear, lenguajeDe, separarLineas } from "./lexico.js";
 import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos, sinMarcas } from "./marcas.js";
-import { CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga } from "./medidas.js";
+import { CIRCULARES, CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga } from "./medidas.js";
 
 /** Las formas de la 0.1, que también se pueden escribir en "tipo". */
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
@@ -358,6 +358,8 @@ export function pie(datos) {
  * @param {"normal"|"marcador"|"banda"|"numerado"|"linea"} [datos.forma="normal"]
  * @param {string} [datos.numero] el de la forma "numerado", por ejemplo "2.1". En una edición no se escribe:
  *   lo calcula renderizar(), que es quien conoce los demás titulares
+ * @param {"izquierda"|"centro"|"derecha"} [datos.lado] dónde va el texto en la forma "linea". En una edición lo decide la
+ *   alineacion
  * @returns {string} HTML
  */
 export function titular(datos) {
@@ -460,8 +462,11 @@ function abarcanTodo(texto) {
 /** Separa las comillas que un texto ya escapado trae alrededor. Detrás puede quedar un punto: «Hola». */
 function separarComillas(texto) {
   const llano = texto.replaceAll("&quot;", '"').replaceAll("&#39;", "'");
-  const final = llano.match(/[.,;:…]*$/)[0];
-  const citado = llano.slice(0, llano.length - final.length);
+  // Desde el final y con un bucle: una expresión regular tardaría segundos con un texto enorme lleno de puntos.
+  let fin = llano.length;
+  while (fin > 0 && ".,;:…".includes(llano[fin - 1])) fin--;
+  const final = llano.slice(fin);
+  const citado = llano.slice(0, fin);
   if (!abarcanTodo(citado)) return null;
   const escaparComillas = (parte) => parte.replaceAll('"', "&quot;").replaceAll("'", "&#39;");
   return escaparComillas(citado.slice(1, -1).trim() + final);
@@ -542,9 +547,6 @@ export function breve(datos) {
     `<p class="rt-breve__texto">${texto}</p>${escribirFuentes(fuente ? [fuente] : [])}</article>`
   );
 }
-
-/** Formas de recuadro que son un círculo si el texto cabe. */
-const CIRCULARES = ["circular", "cinta"];
 
 /** Formas en las que el título va sin la línea corta de debajo. */
 const SIN_LINEA_CORTA = ["titulo", "cuaderno", ...CIRCULARES];
@@ -765,6 +767,9 @@ export function articulo(datos) {
   );
 }
 
+/** Un párrafo que empieza por un secreto, con etiquetas o signos delante, como «||así||». */
+const EMPIEZA_OCULTO = /^(<(strong|em|span)\b[^>]*>|&quot;|&#39;|[^\p{L}\p{N}<&])*<label/u;
+
 /**
  * Texto corrido, con **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa los párrafos.
  *
@@ -782,7 +787,7 @@ export function texto(datos) {
   const contenido = parrafos.map((parrafo, i) => {
     const html = aplicarMarcas(parrafo);
     // Una letra capital dentro de un secreto dejaría ver que está ahí y no se podría tapar.
-    const clase = capital && i === 0 && !/^(<(strong|em)>)*<label/.test(html) ? " rt-texto__parrafo--capital" : "";
+    const clase = capital && i === 0 && !EMPIEZA_OCULTO.test(html) ? " rt-texto__parrafo--capital" : "";
     return `<p class="rt-texto__parrafo${clase}">${html}</p>`;
   });
   return `<div class="rt-texto rt-texto--${columnas}">${contenido.join("")}</div>`;
@@ -937,8 +942,8 @@ function medirCifra(html) {
   const ESCALAS = { decimales: 0.55, menor: 0.4 };
   let largo = 0;
   const grande = html
-    .replace(/<svg.*?<\/svg>/g, () => ((largo += 1.3), ""))
-    .replace(/<span class="rt-cifra__(decimales|menor)">(.*?)<\/span>/g, (_, parte, texto) => {
+    .replace(/<svg[^]*?<\/svg>/g, () => ((largo += 1.3), ""))
+    .replace(/<span class="rt-cifra__(decimales|menor)">([^]*?)<\/span>/g, (_, parte, texto) => {
       largo += ESCALAS[parte] * medirLetras(loQueSeVe(texto));
       return "";
     });

@@ -36,26 +36,41 @@
           ]
         },
         "plantilla": {
-          "enum": [
-            "clasica",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "clasica"
+              ]
+            }
           ]
         },
         "tema": {
-          "enum": [
-            "clasico",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "clasico"
+              ]
+            }
           ]
         },
         "distribucion": {
-          "enum": [
-            "tres",
-            "dos",
-            "una",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "tres",
+                "dos",
+                "una"
+              ]
+            }
           ]
         },
         "estilo": {
@@ -68,40 +83,60 @@
               "additionalProperties": false,
               "properties": {
                 "color": {
-                  "enum": [
-                    "azul",
-                    "rojo",
-                    "verde",
-                    "negro",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "azul",
+                        "rojo",
+                        "verde",
+                        "negro"
+                      ]
+                    }
                   ]
                 },
                 "papel": {
-                  "enum": [
-                    "prensa",
-                    "blanco",
-                    "crema",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "prensa",
+                        "blanco",
+                        "crema"
+                      ]
+                    }
                   ]
                 },
                 "separador": {
-                  "enum": [
-                    "grueso",
-                    "fino",
-                    "doble",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "grueso",
+                        "fino",
+                        "doble"
+                      ]
+                    }
                   ]
                 },
                 "rotulo": {
-                  "enum": [
-                    "gotica",
-                    "clasica",
-                    "moderna",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "gotica",
+                        "clasica",
+                        "moderna"
+                      ]
+                    }
                   ]
                 }
               }
@@ -191,10 +226,15 @@
           "const": "secciones"
         },
         "tema": {
-          "enum": [
-            "clasico",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "clasico"
+              ]
+            }
           ]
         },
         "colores": {
@@ -260,67 +300,77 @@
               "additionalProperties": false,
               "properties": {
                 "titulos": {
-                  "enum": [
-                    "old-standard",
-                    "bodoni",
-                    "caslon",
-                    "garamond",
-                    "source-serif",
-                    "literata",
-                    "stix",
-                    "schibsted",
-                    "bricolage",
-                    "atkinson",
-                    "gotica",
-                    "jetbrains-mono",
-                    "space-mono",
-                    "lexend",
-                    "patrick-hand",
-                    "bungee-shade",
-                    "bungee-inline",
-                    "rampart",
-                    "press-start",
-                    "cutive-mono",
-                    "cabin-sketch",
-                    "bebas",
-                    "dm-serif",
-                    "bangers",
-                    "stardos",
-                    "righteous",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "old-standard",
+                        "bodoni",
+                        "caslon",
+                        "garamond",
+                        "source-serif",
+                        "literata",
+                        "stix",
+                        "schibsted",
+                        "bricolage",
+                        "atkinson",
+                        "gotica",
+                        "jetbrains-mono",
+                        "space-mono",
+                        "lexend",
+                        "patrick-hand",
+                        "bungee-shade",
+                        "bungee-inline",
+                        "rampart",
+                        "press-start",
+                        "cutive-mono",
+                        "cabin-sketch",
+                        "bebas",
+                        "dm-serif",
+                        "bangers",
+                        "stardos",
+                        "righteous"
+                      ]
+                    }
                   ]
                 },
                 "textos": {
-                  "enum": [
-                    "old-standard",
-                    "bodoni",
-                    "caslon",
-                    "garamond",
-                    "source-serif",
-                    "literata",
-                    "stix",
-                    "schibsted",
-                    "bricolage",
-                    "atkinson",
-                    "gotica",
-                    "jetbrains-mono",
-                    "space-mono",
-                    "lexend",
-                    "patrick-hand",
-                    "bungee-shade",
-                    "bungee-inline",
-                    "rampart",
-                    "press-start",
-                    "cutive-mono",
-                    "cabin-sketch",
-                    "bebas",
-                    "dm-serif",
-                    "bangers",
-                    "stardos",
-                    "righteous",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "old-standard",
+                        "bodoni",
+                        "caslon",
+                        "garamond",
+                        "source-serif",
+                        "literata",
+                        "stix",
+                        "schibsted",
+                        "bricolage",
+                        "atkinson",
+                        "gotica",
+                        "jetbrains-mono",
+                        "space-mono",
+                        "lexend",
+                        "patrick-hand",
+                        "bungee-shade",
+                        "bungee-inline",
+                        "rampart",
+                        "press-start",
+                        "cutive-mono",
+                        "cabin-sketch",
+                        "bebas",
+                        "dm-serif",
+                        "bangers",
+                        "stardos",
+                        "righteous"
+                      ]
+                    }
                   ]
                 }
               }
@@ -401,12 +451,17 @@
                       "additionalProperties": false,
                       "properties": {
                         "disposicion": {
-                          "enum": [
-                            "linea",
-                            "izquierda",
-                            "centro",
-                            "",
-                            null
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "enum": [
+                                "linea",
+                                "izquierda",
+                                "centro"
+                              ]
+                            }
                           ]
                         },
                         "tamano": {
@@ -423,35 +478,40 @@
                           ]
                         },
                         "fuente": {
-                          "enum": [
-                            "old-standard",
-                            "bodoni",
-                            "caslon",
-                            "garamond",
-                            "source-serif",
-                            "literata",
-                            "stix",
-                            "schibsted",
-                            "bricolage",
-                            "atkinson",
-                            "gotica",
-                            "jetbrains-mono",
-                            "space-mono",
-                            "lexend",
-                            "patrick-hand",
-                            "bungee-shade",
-                            "bungee-inline",
-                            "rampart",
-                            "press-start",
-                            "cutive-mono",
-                            "cabin-sketch",
-                            "bebas",
-                            "dm-serif",
-                            "bangers",
-                            "stardos",
-                            "righteous",
-                            "",
-                            null
+                          "anyOf": [
+                            {
+                              "$ref": "#/$defs/vacio"
+                            },
+                            {
+                              "enum": [
+                                "old-standard",
+                                "bodoni",
+                                "caslon",
+                                "garamond",
+                                "source-serif",
+                                "literata",
+                                "stix",
+                                "schibsted",
+                                "bricolage",
+                                "atkinson",
+                                "gotica",
+                                "jetbrains-mono",
+                                "space-mono",
+                                "lexend",
+                                "patrick-hand",
+                                "bungee-shade",
+                                "bungee-inline",
+                                "rampart",
+                                "press-start",
+                                "cutive-mono",
+                                "cabin-sketch",
+                                "bebas",
+                                "dm-serif",
+                                "bangers",
+                                "stardos",
+                                "righteous"
+                              ]
+                            }
                           ]
                         },
                         "color": {
@@ -515,13 +575,18 @@
                   "$ref": "#/$defs/textoObligatorio"
                 },
                 "alineacion": {
-                  "enum": [
-                    "izquierda",
-                    "centro",
-                    "derecha",
-                    "justificado",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "izquierda",
+                        "centro",
+                        "derecha",
+                        "justificado"
+                      ]
+                    }
                   ]
                 },
                 "color": {
@@ -3445,35 +3510,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -3494,29 +3564,44 @@
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -3552,35 +3637,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -3605,29 +3695,44 @@
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -3662,35 +3767,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -3731,29 +3841,44 @@
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -3788,35 +3913,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -3845,38 +3975,58 @@
                       },
                       "secreto": {
                         "description": "Cómo se ve lo que va entre barras dobles",
-                        "enum": [
-                          "tapado",
-                          "difuminado",
-                          "hueco",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "tapado",
+                              "difuminado",
+                              "hueco"
+                            ]
+                          }
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -3913,35 +4063,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -3963,38 +4118,58 @@
                       },
                       "secreto": {
                         "description": "Cómo se ve lo que va entre barras dobles",
-                        "enum": [
-                          "tapado",
-                          "difuminado",
-                          "hueco",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "tapado",
+                              "difuminado",
+                              "hueco"
+                            ]
+                          }
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4029,35 +4204,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4099,38 +4279,58 @@
                       },
                       "secreto": {
                         "description": "Cómo se ve lo que va entre barras dobles",
-                        "enum": [
-                          "tapado",
-                          "difuminado",
-                          "hueco",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "tapado",
+                              "difuminado",
+                              "hueco"
+                            ]
+                          }
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4165,35 +4365,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4218,29 +4423,44 @@
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4275,35 +4495,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4328,38 +4553,58 @@
                       },
                       "resaltarFila": {
                         "description": "Resalta la fila al pasar el ratón, al tocarla o al llegar con el teclado",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "lineasFilas": {
                         "description": "false quita las líneas entre las filas",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "lineasColumnas": {
                         "description": "Líneas entre las columnas",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "borde": {
                         "description": "Línea alrededor de la tabla",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "colorCabecera": {
@@ -4372,47 +4617,72 @@
                       },
                       "filasAlternas": {
                         "description": "Un fondo suave en una de cada dos filas",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "secreto": {
                         "description": "Cómo se ve lo que va entre barras dobles",
-                        "enum": [
-                          "tapado",
-                          "difuminado",
-                          "hueco",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "tapado",
+                              "difuminado",
+                              "hueco"
+                            ]
+                          }
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4447,35 +4717,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4500,29 +4775,44 @@
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4557,35 +4847,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4611,65 +4906,100 @@
                       },
                       "tema": {
                         "description": "claro si falta",
-                        "enum": [
-                          "claro",
-                          "oscuro",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "claro",
+                              "oscuro"
+                            ]
+                          }
                         ]
                       },
                       "numeros": {
                         "description": "Números de línea. No se copian con el código",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cabecera": {
                         "description": "false quita la franja de arriba, con el lenguaje o el archivo",
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "secreto": {
                         "description": "Cómo se ve lo que va entre barras dobles",
-                        "enum": [
-                          "tapado",
-                          "difuminado",
-                          "hueco",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "tapado",
+                              "difuminado",
+                              "hueco"
+                            ]
+                          }
                         ]
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4704,35 +5034,40 @@
                     "additionalProperties": false,
                     "properties": {
                       "fuente": {
-                        "enum": [
-                          "old-standard",
-                          "bodoni",
-                          "caslon",
-                          "garamond",
-                          "source-serif",
-                          "literata",
-                          "stix",
-                          "schibsted",
-                          "bricolage",
-                          "atkinson",
-                          "gotica",
-                          "jetbrains-mono",
-                          "space-mono",
-                          "lexend",
-                          "patrick-hand",
-                          "bungee-shade",
-                          "bungee-inline",
-                          "rampart",
-                          "press-start",
-                          "cutive-mono",
-                          "cabin-sketch",
-                          "bebas",
-                          "dm-serif",
-                          "bangers",
-                          "stardos",
-                          "righteous",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "old-standard",
+                              "bodoni",
+                              "caslon",
+                              "garamond",
+                              "source-serif",
+                              "literata",
+                              "stix",
+                              "schibsted",
+                              "bricolage",
+                              "atkinson",
+                              "gotica",
+                              "jetbrains-mono",
+                              "space-mono",
+                              "lexend",
+                              "patrick-hand",
+                              "bungee-shade",
+                              "bungee-inline",
+                              "rampart",
+                              "press-start",
+                              "cutive-mono",
+                              "cabin-sketch",
+                              "bebas",
+                              "dm-serif",
+                              "bangers",
+                              "stardos",
+                              "righteous"
+                            ]
+                          }
                         ]
                       },
                       "tamano": {
@@ -4757,29 +5092,44 @@
                         "$ref": "#/$defs/color"
                       },
                       "alineacion": {
-                        "enum": [
-                          "izquierda",
-                          "centro",
-                          "derecha",
-                          "justificado",
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              "izquierda",
+                              "centro",
+                              "derecha",
+                              "justificado"
+                            ]
+                          }
                         ]
                       },
                       "negrita": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       },
                       "cursiva": {
-                        "enum": [
-                          true,
-                          false,
-                          "",
-                          null
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "enum": [
+                              true,
+                              false
+                            ]
+                          }
                         ]
                       }
                     }
@@ -4835,30 +5185,45 @@
         },
         "espacio": {
           "description": "Aire por encima y por debajo",
-          "enum": [
-            "justo",
-            "normal",
-            "amplio",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "justo",
+                "normal",
+                "amplio"
+              ]
+            }
           ]
         },
         "linea": {
           "description": "Línea vertical entre las columnas",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         },
         "centrado": {
           "description": "Centra en vertical el contenido de las columnas",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         },
         "contenido": {
@@ -5000,12 +5365,17 @@
         },
         "nivel": {
           "description": "Tamaño del titular. Si falta, lo decide la plantilla según la zona",
-          "enum": [
-            1,
-            2,
-            3,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            }
           ]
         },
         "foto": {
@@ -5059,24 +5429,34 @@
                 },
                 "forma": {
                   "description": "globo y globo-borde admiten la imagen de quien habla",
-                  "enum": [
-                    "normal",
-                    "comillas-grandes",
-                    "globo",
-                    "globo-borde",
-                    "lineas",
-                    "color",
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        "normal",
+                        "comillas-grandes",
+                        "globo",
+                        "globo-borde",
+                        "lineas",
+                        "color"
+                      ]
+                    }
                   ]
                 },
                 "comillas": {
                   "description": "false las quita",
-                  "enum": [
-                    true,
-                    false,
-                    "",
-                    null
+                  "anyOf": [
+                    {
+                      "$ref": "#/$defs/vacio"
+                    },
+                    {
+                      "enum": [
+                        true,
+                        false
+                      ]
+                    }
                   ]
                 },
                 "imagen": {
@@ -5105,21 +5485,31 @@
         },
         "columnas": {
           "description": "Si falta, lo decide la plantilla según la zona",
-          "enum": [
-            1,
-            2,
-            3,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            }
           ]
         },
         "capital": {
           "description": "Primera letra grande. Si falta, lo decide la plantilla según la zona",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         },
         "firma": {
@@ -5170,24 +5560,34 @@
         },
         "nivel": {
           "description": "Con la forma numerado decide el número: 1 es un capítulo, 2 un apartado y 3 un subapartado",
-          "enum": [
-            1,
-            2,
-            3,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            }
           ]
         },
         "forma": {
           "description": "numerado escribe solo su número: 1, 1.1, 1.2, 2…",
-          "enum": [
-            "normal",
-            "marcador",
-            "banda",
-            "numerado",
-            "linea",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "normal",
+                "marcador",
+                "banda",
+                "numerado",
+                "linea"
+              ]
+            }
           ]
         }
       }
@@ -5225,14 +5625,19 @@
         },
         "recorte": {
           "description": "Proporción a la que se recorta",
-          "enum": [
-            "16:9",
-            "4:3",
-            "1:1",
-            "3:4",
-            "21:9",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "16:9",
+                "4:3",
+                "1:1",
+                "3:4",
+                "21:9"
+              ]
+            }
           ]
         },
         "encuadre": {
@@ -5255,21 +5660,31 @@
         },
         "rodeada": {
           "description": "Lado en el que se coloca para que el texto que sigue la rodee",
-          "enum": [
-            "izquierda",
-            "derecha",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "izquierda",
+                "derecha"
+              ]
+            }
           ]
         },
         "posicion": {
           "description": "Sitio en la columna, centro si falta. Necesita ancho y no actúa si va rodeada",
-          "enum": [
-            "izquierda",
-            "centro",
-            "derecha",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "izquierda",
+                "centro",
+                "derecha"
+              ]
+            }
           ]
         }
       }
@@ -5290,24 +5705,34 @@
         },
         "forma": {
           "description": "globo y globo-borde admiten la imagen de quien habla",
-          "enum": [
-            "normal",
-            "comillas-grandes",
-            "globo",
-            "globo-borde",
-            "lineas",
-            "color",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "normal",
+                "comillas-grandes",
+                "globo",
+                "globo-borde",
+                "lineas",
+                "color"
+              ]
+            }
           ]
         },
         "comillas": {
           "description": "false las quita",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         },
         "imagen": {
@@ -5372,30 +5797,40 @@
         },
         "forma": {
           "description": "circular y cinta son para unas 20 palabras como mucho: si no caben, salen como redondeado",
-          "enum": [
-            "doble",
-            "fino",
-            "redondeado",
-            "discontinuo",
-            "sombra",
-            "titulo",
-            "esquinas",
-            "cuaderno",
-            "doblada",
-            "circular",
-            "cinta",
-            "recortable",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "doble",
+                "fino",
+                "redondeado",
+                "discontinuo",
+                "sombra",
+                "titulo",
+                "esquinas",
+                "cuaderno",
+                "doblada",
+                "circular",
+                "cinta",
+                "recortable"
+              ]
+            }
           ]
         },
         "marco": {
           "description": "false quita la línea, pero conserva la silueta de la forma",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         }
       }
@@ -5409,35 +5844,40 @@
       "properties": {
         "icono": {
           "description": "informacion si falta. bombilla, aviso, informacion y chincheta traen su propio color",
-          "enum": [
-            "estrella",
-            "atomo",
-            "circulo",
-            "rombo",
-            "libro",
-            "documento",
-            "prensa",
-            "mundo",
-            "video",
-            "birrete",
-            "balanza",
-            "datos",
-            "bombilla",
-            "aviso",
-            "informacion",
-            "chincheta",
-            "matraz",
-            "engranaje",
-            "corazon",
-            "hoja",
-            "musica",
-            "luna",
-            "codigo",
-            "check",
-            "equis",
-            "tijeras",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "estrella",
+                "atomo",
+                "circulo",
+                "rombo",
+                "libro",
+                "documento",
+                "prensa",
+                "mundo",
+                "video",
+                "birrete",
+                "balanza",
+                "datos",
+                "bombilla",
+                "aviso",
+                "informacion",
+                "chincheta",
+                "matraz",
+                "engranaje",
+                "corazon",
+                "hoja",
+                "musica",
+                "luna",
+                "codigo",
+                "check",
+                "equis",
+                "tijeras"
+              ]
+            }
           ]
         },
         "texto": {
@@ -5473,11 +5913,16 @@
               },
               "abierto": {
                 "description": "true si sale ya abierto. En papel lo están todos",
-                "enum": [
-                  true,
-                  false,
-                  "",
-                  null
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "enum": [
+                      true,
+                      false
+                    ]
+                  }
                 ]
               }
             }
@@ -5561,36 +6006,46 @@
       "additionalProperties": false,
       "properties": {
         "forma": {
-          "enum": [
-            "fino",
-            "grueso",
-            "doble",
-            "corto",
-            "adorno",
-            "puntos",
-            "guiones",
-            "onda",
-            "zigzag",
-            "triple",
-            "suave",
-            "asteriscos",
-            "recortable",
-            "texto",
-            "icono",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "fino",
+                "grueso",
+                "doble",
+                "corto",
+                "adorno",
+                "puntos",
+                "guiones",
+                "onda",
+                "zigzag",
+                "triple",
+                "suave",
+                "asteriscos",
+                "recortable",
+                "texto",
+                "icono"
+              ]
+            }
           ]
         },
         "tipo": {
           "description": "Nombre antiguo de forma. Si están los dos, vale forma",
-          "enum": [
-            "fino",
-            "grueso",
-            "doble",
-            "corto",
-            "adorno",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "fino",
+                "grueso",
+                "doble",
+                "corto",
+                "adorno"
+              ]
+            }
           ]
         },
         "grosor": {
@@ -5611,46 +6066,56 @@
         },
         "icono": {
           "description": "Solo con la forma icono; estrella si falta",
-          "enum": [
-            "estrella",
-            "atomo",
-            "circulo",
-            "rombo",
-            "libro",
-            "documento",
-            "prensa",
-            "mundo",
-            "video",
-            "birrete",
-            "balanza",
-            "datos",
-            "bombilla",
-            "aviso",
-            "informacion",
-            "chincheta",
-            "matraz",
-            "engranaje",
-            "corazon",
-            "hoja",
-            "musica",
-            "luna",
-            "codigo",
-            "check",
-            "equis",
-            "tijeras",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "estrella",
+                "atomo",
+                "circulo",
+                "rombo",
+                "libro",
+                "documento",
+                "prensa",
+                "mundo",
+                "video",
+                "birrete",
+                "balanza",
+                "datos",
+                "bombilla",
+                "aviso",
+                "informacion",
+                "chincheta",
+                "matraz",
+                "engranaje",
+                "corazon",
+                "hoja",
+                "musica",
+                "luna",
+                "codigo",
+                "check",
+                "equis",
+                "tijeras"
+              ]
+            }
           ]
         },
         "linea": {
           "description": "La que va a los lados. Solo con la forma icono",
-          "enum": [
-            "sencilla",
-            "doble",
-            "puntos",
-            "suave",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "sencilla",
+                "doble",
+                "puntos",
+                "suave"
+              ]
+            }
           ]
         }
       }
@@ -5667,21 +6132,31 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "columnas": {
-          "enum": [
-            1,
-            2,
-            3,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                1,
+                2,
+                3
+              ]
+            }
           ]
         },
         "capital": {
           "description": "Primera letra grande",
-          "enum": [
-            true,
-            false,
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                true,
+                false
+              ]
+            }
           ]
         }
       }
@@ -5713,20 +6188,30 @@
                   },
                   "marca": {
                     "description": "La de este punto, con las formas check, equis y casillas",
-                    "enum": [
-                      "check",
-                      "equis",
-                      "",
-                      null
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/vacio"
+                      },
+                      {
+                        "enum": [
+                          "check",
+                          "equis"
+                        ]
+                      }
                     ]
                   },
                   "marcada": {
                     "description": "Solo con la forma casillas: true si sale ya marcada",
-                    "enum": [
-                      true,
-                      false,
-                      "",
-                      null
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/vacio"
+                      },
+                      {
+                        "enum": [
+                          true,
+                          false
+                        ]
+                      }
                     ]
                   }
                 }
@@ -5750,20 +6235,30 @@
                   },
                   "marca": {
                     "description": "La de este punto, con las formas check, equis y casillas",
-                    "enum": [
-                      "check",
-                      "equis",
-                      "",
-                      null
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/vacio"
+                      },
+                      {
+                        "enum": [
+                          "check",
+                          "equis"
+                        ]
+                      }
                     ]
                   },
                   "marcada": {
                     "description": "Solo con la forma casillas: true si sale ya marcada",
-                    "enum": [
-                      true,
-                      false,
-                      "",
-                      null
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/vacio"
+                      },
+                      {
+                        "enum": [
+                          true,
+                          false
+                        ]
+                      }
                     ]
                   }
                 }
@@ -5772,36 +6267,51 @@
           }
         },
         "forma": {
-          "enum": [
-            "puntos",
-            "numeros",
-            "casillas",
-            "romanos",
-            "letras",
-            "circulos",
-            "check",
-            "equis",
-            "estrellas",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "puntos",
+                "numeros",
+                "casillas",
+                "romanos",
+                "letras",
+                "circulos",
+                "check",
+                "equis",
+                "estrellas"
+              ]
+            }
           ]
         },
         "cierre": {
           "description": "Lo que va tras el número o la letra. No se usa en circulos",
-          "enum": [
-            "punto",
-            "parentesis",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "punto",
+                "parentesis"
+              ]
+            }
           ]
         },
         "marca": {
           "description": "Solo con la forma casillas: permite pulsarlas y dice con qué se marcan",
-          "enum": [
-            "check",
-            "equis",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "check",
+                "equis"
+              ]
+            }
           ]
         }
       }
@@ -5831,13 +6341,18 @@
         },
         "cabeceras": {
           "description": "Qué celdas son cabecera: la primera fila, la primera columna, ambas o ninguna",
-          "enum": [
-            "ambas",
-            "fila",
-            "columna",
-            "ninguna",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "ambas",
+                "fila",
+                "columna",
+                "ninguna"
+              ]
+            }
           ]
         },
         "titulo": {
@@ -5877,11 +6392,16 @@
           "minItems": 1
         },
         "forma": {
-          "enum": [
-            "barras",
-            "linea",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "barras",
+                "linea"
+              ]
+            }
           ]
         },
         "titulo": {
@@ -6009,35 +6529,40 @@
               },
               "icono": {
                 "description": "El de su tipo: libro, documento, prensa, mundo, video, birrete, balanza o datos, por ejemplo",
-                "enum": [
-                  "estrella",
-                  "atomo",
-                  "circulo",
-                  "rombo",
-                  "libro",
-                  "documento",
-                  "prensa",
-                  "mundo",
-                  "video",
-                  "birrete",
-                  "balanza",
-                  "datos",
-                  "bombilla",
-                  "aviso",
-                  "informacion",
-                  "chincheta",
-                  "matraz",
-                  "engranaje",
-                  "corazon",
-                  "hoja",
-                  "musica",
-                  "luna",
-                  "codigo",
-                  "check",
-                  "equis",
-                  "tijeras",
-                  "",
-                  null
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "enum": [
+                      "estrella",
+                      "atomo",
+                      "circulo",
+                      "rombo",
+                      "libro",
+                      "documento",
+                      "prensa",
+                      "mundo",
+                      "video",
+                      "birrete",
+                      "balanza",
+                      "datos",
+                      "bombilla",
+                      "aviso",
+                      "informacion",
+                      "chincheta",
+                      "matraz",
+                      "engranaje",
+                      "corazon",
+                      "hoja",
+                      "musica",
+                      "luna",
+                      "codigo",
+                      "check",
+                      "equis",
+                      "tijeras"
+                    ]
+                  }
                 ]
               },
               "colorIcono": {
@@ -6068,14 +6593,19 @@
           "$ref": "#/$defs/textoOpcional"
         },
         "forma": {
-          "enum": [
-            "normal",
-            "decimales",
-            "proporcion",
-            "rango",
-            "cambio",
-            "",
-            null
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "enum": [
+                "normal",
+                "decimales",
+                "proporcion",
+                "rango",
+                "cambio"
+              ]
+            }
           ]
         },
         "segundo": {

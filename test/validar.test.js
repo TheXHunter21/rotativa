@@ -544,3 +544,18 @@ test("importar nunca ejecuta el texto", () => {
   importar('{"__proto__": {"contaminado": true}}');
   assert.equal({}.contaminado, undefined);
 });
+
+test("el ejemplo de una lista de objetos enseña un campo que existe", () => {
+  const error = (tipo, datos) => validar({ version: 1, cabecera: { nombre: "P" }, bloques: [{ id: "b", tipo, zona: "principal", datos }] })[0];
+  assert.match(error("referencias", { lista: "x" }), /\[\{ "titulo": "…" \}\]/);
+  assert.match(error("grafica", { datos: "x" }), /\[\{ "nombre": "…" \}\]/);
+});
+
+test("un icono que no es un texto da un error y no impide dibujar la página", () => {
+  const edicion = {
+    version: 1, plantilla: "secciones", cabecera: { nombre: "P" },
+    secciones: [{ id: "s", columnas: [12], contenido: [[{ id: "e", tipo: "destacado", datos: { texto: "Hola", icono: { toString: null } } }]] }],
+  };
+  assert.equal(validar(edicion).length, 1);
+  assert.match(renderizar(edicion), /rt-aviso/);
+});

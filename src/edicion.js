@@ -2,7 +2,7 @@
 
 import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
-import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
+import { ErrorRotativa, esObjeto, esTexto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
 import { ajustesDeTabla, temaDeCodigo, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
 import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
@@ -16,7 +16,6 @@ const PLANTILLAS = {
 /** Fichas de las plantillas disponibles, con sus distribuciones y zonas. */
 export const fichas = Object.values(PLANTILLAS).map(({ ficha }) => ficha);
 
-const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
 const conocida = (valor, opciones) => (opciones.includes(valor) ? valor : opciones[0]);
 
 /**

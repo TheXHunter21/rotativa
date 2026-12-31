@@ -11,7 +11,6 @@ import { circuloDe } from "./medidas.js";
 
 const objetos = (valor) => (Array.isArray(valor) ? valor.filter(esObjeto) : []);
 const id = (valor) => (typeof valor === "string" || typeof valor === "number" ? valor : null);
-const vacio = (valor) => falta(valor) || (typeof valor === "string" && valor.trim() === "");
 
 /** Secciones de una edición, cada una con sus bloques, el fondo de cada uno y la columna en la que está. */
 function leerSecciones(edicion, paleta) {
@@ -85,14 +84,14 @@ const OTROS_COLORES = {
       elegida
         ? !avisoDeTexto(estilo, detras, paleta) && avisoDeTexto(estilo, fondo, paleta)
         : avisoDeTexto({ ...estilo, color: textoSobre(fondo, paleta) }, detras, paleta);
-    const conBanda = datos.forma === "banda" && (!vacio(datos.antetitulo) || (Array.isArray(datos.subtitulos) && !datos.subtitulos.every(vacio)));
+    const conBanda = datos.forma === "banda" && (!falta(datos.antetitulo) || (Array.isArray(datos.subtitulos) && !datos.subtitulos.every(falta)));
     return [
       datos.forma === "marcador" && deMarcador(),
       conBanda && avisoDeColor("Lo que va fuera de la banda se lee mal", estilo.color, fondo, paleta, CONTRASTE),
     ];
   },
   cita({ datos, estilo, fondo, paleta }) {
-    const fuera = ["globo", "globo-borde"].includes(datos.forma) && !vacio(datos.autor) && vacio(datos.imagen);
+    const fuera = ["globo", "globo-borde"].includes(datos.forma) && !falta(datos.autor) && falta(datos.imagen);
     return [fuera && avisoDeColor("El nombre, que va fuera del globo, se lee mal", estilo.color, fondo, paleta, CONTRASTE)];
   },
   // Un borde es un adorno: basta con que se note por dentro o por fuera.
@@ -105,11 +104,11 @@ const OTROS_COLORES = {
   ],
   referencias: ({ datos, fondo, paleta }) =>
     objetos(datos.lista).map(
-      ({ titulo, icono, colorIcono }) =>
-        !vacio(icono) && avisoDeColor(`El icono de ${mostrar(titulo)} se ve mal sobre su fondo`, colorIcono, fondo, paleta, CONTRASTE_DIBUJO)
+      ({ titulo, icono, colorIcono }, i) =>
+        !falta(icono) && avisoDeColor(`El icono de ${falta(titulo) ? `la obra ${i + 1}` : mostrar(titulo)} se ve mal sobre su fondo`, colorIcono, fondo, paleta, CONTRASTE_DIBUJO)
     ),
   cifra: ({ datos, estilo, fondo, paleta }) => [
-    !vacio(datos.variacion) && avisoDeColor("La variación se lee mal sobre su fondo", estilo.colorVariacion, fondo, paleta, CONTRASTE),
+    !falta(datos.variacion) && avisoDeColor("La variación se lee mal sobre su fondo", estilo.colorVariacion, fondo, paleta, CONTRASTE),
   ],
 };
 
@@ -145,6 +144,21 @@ function avisoDeCirculo({ tipo, datos, estilo }, sitio) {
   if (cabeEn(PAGINA) && cabeEn(FOLIO)) return null;
   const donde = cabeEn(PAGINA) ? "En papel, el círculo" : "El círculo";
   return `${donde} no cabe en su columna y sale como un recuadro redondeado. Acorta el texto o ponlo en una columna más ancha.`;
+}
+
+/** Campos que solo se dibujan con algunas formas, y cuáles son. Sin ellas no hay error, pero no se verían. */
+const SOLO_CON_FORMA = {
+  cifra: { segundo: ["proporcion", "rango", "cambio"] },
+  filete: { texto: ["texto"], icono: ["icono"] },
+  cita: { imagen: ["globo", "globo-borde"] },
+};
+
+function avisosDeForma({ tipo, datos }) {
+  if (tipo === "articulo" && esObjeto(datos?.cita)) return avisosDeForma({ tipo: "cita", datos: datos.cita });
+  if (typeof tipo !== "string" || !Object.hasOwn(SOLO_CON_FORMA, tipo) || !esObjeto(datos)) return [];
+  return Object.entries(SOLO_CON_FORMA[tipo])
+    .filter(([campo, formas]) => !falta(datos[campo]) && !formas.includes(datos.forma))
+    .map(([campo, formas]) => `El campo ${campo} no se ve: solo sale con la forma ${formas.join(", ").replace(/, ([^,]*)$/, " o $1")}.`);
 }
 
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
@@ -183,8 +197,8 @@ function avisoDeHuecos(datos) {
 
 function avisosDeImagen({ imagen, alternativo }, nombre) {
   return [
-    vacio(imagen) && `${nombre} está sin poner.`,
-    vacio(alternativo) && `${nombre} no tiene descripción: escribe en alternativo qué se ve.`,
+    falta(imagen) && `${nombre} está sin poner.`,
+    falta(alternativo) && `${nombre} no tiene descripción: escribe en alternativo qué se ve.`,
   ].filter(Boolean);
 }
 
@@ -236,11 +250,12 @@ export function avisos(edicion) {
       avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
     }
     avisar(bloque.id, "forma", avisoDeCirculo(bloque, sitio));
+    avisosDeForma(bloque).forEach((mensaje) => avisar(bloque.id, "forma", mensaje));
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));
     // La imagen de una cita es opcional: solo se pide su descripción si está puesta.
     const conImagen = bloque.tipo === "cita" ? datos : bloque.tipo === "articulo" && esObjeto(datos.cita) ? datos.cita : {};
-    if (["globo", "globo-borde"].includes(conImagen.forma) && !vacio(conImagen.imagen)) {
+    if (["globo", "globo-borde"].includes(conImagen.forma) && !falta(conImagen.imagen)) {
       avisosDeImagen(conImagen, "La imagen de la cita").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));
     }
     avisar(bloque.id, "hueco", avisoDeHuecos(datos));
