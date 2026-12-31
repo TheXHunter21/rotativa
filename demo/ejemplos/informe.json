@@ -460,13 +460,15 @@
                   "autor": "Galilei, G.",
                   "anio": "1638",
                   "titulo": "Discorsi e dimostrazioni matematiche intorno a due nuove scienze",
-                  "editorial": "Elsevier"
+                  "editorial": "Elsevier",
+                  "icono": "libro"
                 },
                 {
                   "autor": "[Apellido, N.]",
                   "anio": "[año]",
                   "titulo": "[Título]",
-                  "editorial": "[editorial o revista]"
+                  "editorial": "[editorial o revista]",
+                  "icono": "documento"
                 }
               ]
             },

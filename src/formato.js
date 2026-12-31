@@ -35,6 +35,7 @@ import {
   POSICIONES_FOTO,
   RECORTES,
   TAMANOS,
+  TEMAS_CODIGO,
   TIPOS_FILETE,
 } from "./componentes.js";
 import { falta } from "./datos.js";
@@ -219,8 +220,16 @@ export const BLOQUES = {
   },
   codigo: {
     codigo: con("Se respetan los espacios y los saltos de línea", obligatorio(texto)),
-    lenguaje: con("Rótulo, por ejemplo Java", texto),
-    texto: con("Explicación", texto),
+    lenguaje: con("Rótulo. Con Java, C, C++, Python, JavaScript, SQL, HTML o CSS, el código sale en colores", texto),
+    archivo: con("Nombre del archivo, por ejemplo Pila.java. Sale arriba, y la explicación pasa dentro del marco", texto),
+    texto: con("Explicación. Admite las mismas marcas que texto", texto),
+    notas: con(
+      "Cada una señala una línea y sale debajo con su número",
+      objetos({
+        linea: con("Número de la línea, contando desde 1 la primera que no está en blanco", obligatorio(entero)),
+        texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+      })
+    ),
   },
   referencias: {
     lista: obligatorio(
@@ -230,6 +239,8 @@ export const BLOQUES = {
         titulo: obligatorio(texto),
         editorial: con("Editorial, revista o web", texto),
         enlace: con("https://, http:// o mailto:", { clase: "enlace" }),
+        icono: con("El de su tipo: libro, documento, prensa, mundo, video, birrete, balanza o datos, por ejemplo", opcion(ICONOS)),
+        colorIcono: con("Gris si falta", color),
       })
     ),
     titulo: texto,
@@ -271,13 +282,14 @@ const CON_FONDO = ["recuadro", "codigo", "titular", "cita", "destacado", "defini
 const FONDO_DE_FORMA = {
   titular: "El de la banda o el del rotulador. Solo con esas dos formas",
   cita: "Solo con las formas globo, globo-borde y color",
+  codigo: "El del marco. Los colores del código se adaptan a él",
 };
 
 /** Indica si el fondo que elige un bloque es el de toda su caja. */
 export const tieneFondo = (tipo) => CON_FONDO.includes(tipo) && !Object.hasOwn(FONDO_DE_FORMA, tipo);
 
 /** Tipos cuyos textos admiten marcas, como la negrita. */
-export const CON_MARCAS = ["texto", "lista", "tabla", "destacado", "plegable", "definicion"];
+export const CON_MARCAS = ["texto", "lista", "tabla", "destacado", "plegable", "definicion", "codigo"];
 
 /** Cómo se ve un texto secreto. La primera es la de por defecto. */
 export const SECRETOS = ["tapado", "difuminado", "hueco"];
@@ -299,6 +311,13 @@ const DE_TABLA = {
   filasAlternas: con("Un fondo suave en una de cada dos filas", booleano),
 };
 
+/** El aspecto de un código. */
+const DE_CODIGO = {
+  tema: con("claro si falta", opcion(TEMAS_CODIGO)),
+  numeros: con("Números de línea. No se copian con el código", booleano),
+  cabecera: con("false quita la franja de arriba, con el lenguaje o el archivo", booleano),
+};
+
 const FUENTE = opcion(Object.keys(FUENTES));
 const ALINEACION = opcion(Object.keys(ALINEACIONES));
 
@@ -317,6 +336,7 @@ export function estiloDe(tipo) {
       ? { colorBorde: con("El de la línea del marco", color), grosor: con("El de la línea del marco", numero(GROSORES_BORDE)) }
       : {}),
     ...(tipo === "tabla" || desconocido ? DE_TABLA : {}),
+    ...(tipo === "codigo" || desconocido ? DE_CODIGO : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
     ...(tipo === "cifra" || desconocido ? { colorVariacion: con("El de la variación y su flecha. Si falta, el del texto", color) } : {}),
     ...(CON_MARCAS.includes(tipo) || desconocido ? { secreto: con("Cómo se ve lo que va entre barras dobles", opcion(SECRETOS)) } : {}),

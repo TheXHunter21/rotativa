@@ -33,6 +33,8 @@ test("avisa de un color que se lee mal sobre el fondo que tiene detrás", () => 
   const codigo = (estilo) => tipos([bloque("codigo", { codigo: "a" }, estilo)]);
   assert.deepEqual(codigo({ color: "principal", fondo: "principal" }), ["b contraste"]);
   assert.deepEqual(codigo({ fondo: "principal" }), []);
+  assert.deepEqual(codigo({ color: "papel" }), []);
+  assert.deepEqual(codigo({ color: "papel", tema: "claro" }), ["b contraste"]);
 });
 
 test("la letra grande necesita menos contraste", () => {
@@ -133,6 +135,20 @@ test("fuentesDe devuelve solo las fuentes que se usan, sin repetir", () => {
   assert.deepEqual(nombres(completa), ["STIX+Two+Text", "UnifrakturMaguntia", "Bodoni+Moda", "STIX+Two+Math"]);
   for (const direccion of fuentesDe(completa)) assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,@.;&=]+&display=swap$/);
   assert.deepEqual(nombres(edicion([breve({ fuente: "https://x.es/a.css" })], {}, { fuentes: { titulos: "constructor" } })), ["Old+Standard+TT", "Source+Serif+4"]);
+});
+
+test("fuentesDe pide la letra del código si hay alguno, en un bloque o en una frase", () => {
+  const pide = (...contenido) => fuentesDe(edicion(contenido)).some((direccion) => direccion.includes("JetBrains+Mono"));
+  assert.equal(pide(breve()), false);
+  assert.equal(pide(bloque("texto", { texto: "Un `texto`." })), true);
+  assert.equal(pide(bloque("codigo", { codigo: "a" })), true);
+});
+
+test("avisa del color del icono de una obra", () => {
+  const obra = (cambios) => tipos([bloque("referencias", { lista: [{ titulo: "T", ...cambios }] })]);
+  assert.deepEqual(obra({ icono: "libro", colorIcono: "secundario" }), ["b contraste"]);
+  assert.deepEqual(obra({ icono: "libro", colorIcono: "principal" }), []);
+  assert.deepEqual(obra({ colorIcono: "secundario" }), []);
 });
 
 test("fuentesDe incluye las del tema en la plantilla clasica", () => {

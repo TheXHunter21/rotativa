@@ -1,5 +1,6 @@
 // Componentes: funciones puras que reciben un objeto de datos y devuelven un string de HTML.
 
+import { COLORES, esCodigoColor } from "./colores.js";
 import {
   AYUDA_CANTIDAD,
   AYUDA_FECHA,
@@ -25,6 +26,7 @@ import {
 } from "./datos.js";
 import { escribirTramos } from "./formulas.js";
 import { dibujarIcono, ICONOS } from "./iconos.js";
+import { colorear, lenguajeDe, separarLineas } from "./lexico.js";
 import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos, sinMarcas } from "./marcas.js";
 import { CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga } from "./medidas.js";
 
@@ -54,6 +56,7 @@ export const FORMAS_GRAFICA = ["barras", "linea"];
 export const RECORTES = ["16:9", "4:3", "1:1", "3:4", "21:9"];
 export const LADOS_FOTO = ["izquierda", "derecha"];
 export const POSICIONES_FOTO = ["izquierda", "centro", "derecha"];
+export const TEMAS_CODIGO = ["claro", "oscuro"];
 const MAX_COLUMNAS = 12;
 export const MAX_COLUMNAS_TABLA = 20;
 
@@ -1196,35 +1199,101 @@ export function formula(datos) {
 /** Letras de una línea de código que caben, más o menos, en un móvil estrecho. */
 const CODIGO_MOVIL = 34;
 
+/** Las notas de un código, en el orden en que se escriben, que es el de sus números. */
+function leerNotas(valor) {
+  if (falta(valor)) return [];
+  if (!Array.isArray(valor) || !valor.every(esObjeto)) {
+    throw new ErrorRotativa('codigo: notas debe ser una lista, por ejemplo [{ linea: 3, texto: "…" }].');
+  }
+  return valor.map((nota, i) => {
+    const linea = leerEntero("codigo", `notas[${i}].linea`, nota.linea, null);
+    if (linea === null) throw new ErrorRotativa(`codigo: falta notas[${i}].linea, que es obligatorio.`);
+    return { linea, numero: i + 1, texto: exigirTexto("codigo", `notas[${i}].texto`, nota.texto) };
+  });
+}
+
+/** Números de nota que caben en el margen. Si una línea tiene más, siguen debajo, para no quitarle sitio al código. */
+const MARCAS_POR_RENGLON = 3;
+
+/** El círculo con el número de una nota. El número lo escribe el CSS, para que no se copie con el código. */
+const escribirMarca = (numero, nombre) =>
+  `<span class="rt-codigo__marca" role="img" aria-label="${nombre}" data-numero="${numero}"></span>`;
+
 /**
- * Código de programación, con sus espacios y saltos de línea, sin colorear.
+ * Código de programación, con sus espacios y saltos de línea. Lo colorea si conoce el lenguaje; si no, sale sin colores.
+ *
+ * Los números de línea y los de las notas los escribe el CSS: al seleccionar el código solo se copia el código.
  *
  * @param {object} datos
  * @param {string} datos.codigo
  * @param {string} [datos.lenguaje] rótulo encima del código, por ejemplo "Java"
- * @param {string} [datos.texto] explicación
+ * @param {string} [datos.archivo] nombre del archivo. Ocupa el sitio del rótulo, y la explicación pasa dentro del marco
+ * @param {string} [datos.texto] explicación, con marcas
+ * @param {{linea: number, texto: string}[]} [datos.notas] cada una señala una línea. Si esa línea no existe, sale igual debajo
+ * @param {"claro"|"oscuro"} [datos.tema="claro"]
+ * @param {boolean} [datos.numeros=false] números de línea
+ * @param {boolean} [datos.cabecera=true] la franja con el rótulo o el archivo
  * @returns {string} HTML
  */
 export function codigo(datos) {
   exigirObjeto("codigo", datos);
   exigirTexto("codigo", "codigo", datos.codigo);
-  // Solo se quitan las líneas en blanco del principio y del final: el sangrado de la primera línea cuenta.
-  const lineas = String(datos.codigo).split(/\r\n?|\n/);
-  const primera = lineas.findIndex((linea) => linea.trim() !== "");
-  const ultima = lineas.findLastIndex((linea) => linea.trim() !== "");
-  const visibles = lineas.slice(primera, ultima + 1).map((linea) => linea.trimEnd());
+  const lineas = separarLineas(datos.codigo);
   const lenguaje = leerTexto("codigo", "lenguaje", datos.lenguaje);
+  const archivo = leerTexto("codigo", "archivo", datos.archivo);
   const explicacion = leerTexto("codigo", "texto", datos.texto);
+  const notas = leerNotas(datos.notas);
+  const tema = elegir("codigo", "tema", datos.tema, TEMAS_CODIGO, TEMAS_CODIGO[0]);
+  const numeros = leerBooleano("codigo", "numeros", datos.numeros, false);
+  const cabecera = leerBooleano("codigo", "cabecera", datos.cabecera, true);
+
+  const porLinea = new Map();
+  for (const nota of notas) {
+    if (nota.linea > lineas.length) continue;
+    if (!porLinea.has(nota.linea)) porLinea.set(nota.linea, []);
+    porLinea.get(nota.linea).push(nota);
+  }
+  const marcas = Math.min(MARCAS_POR_RENGLON, mayor([...porLinea.values()].map((lista) => lista.length)));
+  const conMargen = numeros || marcas > 0;
+  const margen = (suyas) =>
+    conMargen
+      ? `<span class="rt-codigo__margen">${suyas.map(({ numero }) => escribirMarca(numero, `Nota ${numero}`)).join("")}</span>`
+      : "";
+  const escritas = colorear(lineas, lenguajeDe(datos.lenguaje, datos.archivo)).map((trozos, i) => {
+    const suyas = porLinea.get(i + 1) ?? [];
+    const contenido = trozos.map(({ clase, texto }) => (clase ? `<span class="rt-c-${clase}">${escapar(texto)}</span>` : escapar(texto)));
+    return `<span class="rt-codigo__linea${suyas.length > 0 ? " rt-codigo__linea--nota" : ""}">${margen(suyas)}${contenido.join("")}\n</span>`;
+  });
+
+  // Lo que ocupa el margen, para que lo reserve el CSS.
+  const cifras = numeros ? String(lineas.length).length : 0;
+  const medidas = escribirEstilo({ ...(numeros ? { cifras } : {}), ...(marcas > 0 ? { marcas } : {}) });
+  const anchoDe = (linea) => linea.replace(/\t/g, "    ").length;
+  const cuenta = `${lineas.length} ${lineas.length === 1 ? "línea" : "líneas"}`;
+  const franja = archivo
+    ? `<p class="rt-codigo__franja"><span class="rt-codigo__archivo">${dibujarIcono("documento")}<span>${archivo}</span></span> <span class="rt-codigo__cuenta">${cuenta}</span></p>`
+    : lenguaje && `<p class="rt-codigo__franja">${lenguaje}</p>`;
+  const parrafos = explicacion && escribirParrafos(explicacion, "rt-codigo__parrafo");
+  const lista = notas.map(({ linea, numero, texto }) => {
+    const nombre = linea <= lineas.length ? `Nota ${numero}, línea ${linea}` : `Nota ${numero}`;
+    return `<li class="rt-codigo__nota">${escribirMarca(numero, nombre)}<div>${escribirParrafos(texto, "rt-codigo__parrafo")}</div></li>`;
+  });
+  const pie = [
+    parrafos && !archivo && `<div class="rt-codigo__texto">${parrafos}</div>`,
+    lista.length > 0 && `<ol class="rt-codigo__notas" role="list">${lista.join("")}</ol>`,
+  ].filter(Boolean);
+  const nombre = archivo ? `Código de ${archivo}` : lenguaje ? `Código ${lenguaje}` : "Código";
   return (
-    '<figure class="rt-codigo"><div class="rt-codigo__marco">' +
-    (lenguaje && `<p class="rt-codigo__lenguaje">${lenguaje}</p>`) +
+    `<figure class="rt-codigo${tema === "oscuro" ? " rt-codigo--oscuro" : ""}${numeros ? " rt-codigo--numeros" : ""}"><div class="rt-codigo__marco">` +
+    (cabecera ? franja : "") +
     escribirCaja(
-      lenguaje ? `Código ${lenguaje}` : "Código",
-      `<pre class="rt-codigo__lineas"><code>${escapar(visibles.join("\n"))}</code></pre>`,
-      visibles.some((linea) => linea.length > CODIGO_MOVIL)
+      nombre,
+      `<pre class="rt-codigo__lineas${conMargen ? " rt-codigo__lineas--margen" : ""}"${medidas}><code>${escritas.join("")}</code></pre>`,
+      mayor(lineas.map(anchoDe)) + cifras + 3 * marcas > CODIGO_MOVIL
     ) +
+    (parrafos && archivo && `<div class="rt-codigo__explicacion">${dibujarIcono("informacion")}<div>${parrafos}</div></div>`) +
     "</div>" +
-    (explicacion && `<figcaption class="rt-codigo__texto">${explicacion}</figcaption>`) +
+    (pie.length > 0 ? `<figcaption class="rt-codigo__pie">${pie.join("")}</figcaption>` : "") +
     "</figure>"
   );
 }
@@ -1245,11 +1314,28 @@ function claveDeOrden(texto) {
   return texto.trim().startsWith("[") ? `\uffff${letras}` : letras;
 }
 
+/** Variables del tema para los colores con nombre. La plantilla secciones, que tiene su paleta, los cambia antes por su código. */
+const COLORES_TEMA = { principal: "acento", secundario: "hilo", papel: "papel", tinta: "tinta" };
+
+/** Icono de una obra. El color acaba en un atributo style: solo pasan un nombre de la lista o un código. */
+function escribirIconoDeObra({ icono, colorIcono }, i) {
+  const nombre = elegir("referencias", `lista[${i}].icono`, icono, ICONOS, "");
+  if (!falta(colorIcono) && !COLORES.includes(colorIcono) && !esCodigoColor(colorIcono)) {
+    throw new ErrorRotativa(
+      `referencias: lista[${i}].colorIcono ${mostrar(colorIcono)} no es un color admitido. Usa ${COLORES.join(", ")} o un código como #1746c7.`
+    );
+  }
+  if (!nombre) return "";
+  const color = COLORES.includes(colorIcono) ? `var(--rt-${COLORES_TEMA[colorIcono]})` : colorIcono;
+  return `<span class="rt-referencias__icono"${falta(color) ? "" : escribirEstilo({ "color-icono": color })}>${dibujarIcono(nombre)}</span>`;
+}
+
 /**
  * Bibliografía: Autor (año). Título. Editorial. Enlace. Se ordena por autor o, si no hay, por título.
+ * Si alguna obra lleva icono, las demás dejan su hueco para que los textos queden alineados.
  *
  * @param {object} datos
- * @param {{autor?: string, anio?: string|number, titulo: string, editorial?: string, enlace?: string}[]} datos.lista
+ * @param {{autor?: string, anio?: string|number, titulo: string, editorial?: string, enlace?: string, icono?: string, colorIcono?: string}[]} datos.lista
  * @param {string} [datos.titulo]
  * @returns {string} HTML
  */
@@ -1276,7 +1362,7 @@ export function referencias(datos) {
       ...(enlace ? [`<a class="rt-enlace" href="${enlace}">${enlace}</a>`] : []),
     ];
     const clave = [falta(obra.autor) ? obra.titulo : obra.autor, falta(obra.anio) ? "" : obra.anio, obra.titulo];
-    return { clave: clave.map((texto) => claveDeOrden(String(texto))), html: partes.join(" ") };
+    return { clave: clave.map((texto) => claveDeOrden(String(texto))), icono: escribirIconoDeObra(obra, i), html: partes.join(" ") };
   });
   obras.sort(({ clave: a }, { clave: b }) => {
     const i = a.findIndex((texto, j) => texto !== b[j]);
@@ -1286,7 +1372,9 @@ export function referencias(datos) {
   return (
     '<section class="rt-referencias">' +
     (titulo && `<h3 class="rt-referencias__titulo">${titulo}</h3>`) +
-    `<ul class="rt-referencias__lista" role="list">${obras.map(({ html }) => `<li class="rt-referencias__obra">${html}</li>`).join("")}</ul>` +
+    `<ul class="rt-referencias__lista${obras.some(({ icono }) => icono) ? " rt-referencias__lista--iconos" : ""}" role="list">` +
+    obras.map(({ icono, html }) => `<li class="rt-referencias__obra">${icono}${html}</li>`).join("") +
+    "</ul>" +
     "</section>"
   );
 }

@@ -171,6 +171,11 @@ const VALIDAS = {
   "cinco niveles": bloque("formula", { piezas: raices(5) }),
   "cinco niveles y huecos opcionales vacíos": conPiezas({ pieza: "raiz", dentro: raices(4), indice: [] }),
   "código completo": bloque("codigo", { codigo: "  if (a < b) {\n\t}", lenguaje: "Java", texto: "" }),
+  "código con todo": suelto("codigo", {
+    datos: { codigo: "\n\nint a;\nint b;", archivo: "a.c", notas: [{ linea: 2, texto: "**N**" }, { linea: 2, texto: "O" }] },
+    estilo: { tema: "oscuro", numeros: true, cabecera: false },
+  }),
+  "referencia con icono": bloque("referencias", { lista: [{ titulo: "T", icono: "libro", colorIcono: "principal" }, { titulo: "U", icono: "", colorIcono: "" }] }),
   "referencia completa": bloque("referencias", {
     titulo: "", lista: [{ autor: "A", anio: 1999, titulo: "T", editorial: "E", enlace: " https://a.es/x?y=1 " }, { titulo: 1984, enlace: "" }],
   }),
@@ -353,6 +358,12 @@ const INVALIDAS = {
   "matriz con textos sueltos": conPiezas({ pieza: "matriz", filas: [["1", "0"]] }),
   "matriz de veintiuna columnas": conPiezas({ pieza: "matriz", filas: [Array(21).fill(X)] }),
   "código vacío": bloque("codigo", { codigo: " \n " }),
+  "nota de código en la línea cero": bloque("codigo", { codigo: "a", notas: [{ linea: 0, texto: "N" }] }),
+  "nota de código sin texto": bloque("codigo", { codigo: "a", notas: [{ linea: 1 }] }),
+  "tema de código que no existe": suelto("codigo", { estilo: { tema: "azul" } }),
+  "tema en otro bloque": suelto("breve", { estilo: { tema: "oscuro" } }),
+  "icono de una obra que no existe": bloque("referencias", { lista: [{ titulo: "T", icono: "cohete" }] }),
+  "color de icono mal escrito": bloque("referencias", { lista: [{ titulo: "T", icono: "libro", colorIcono: "rojo" }] }),
   "código en lista": bloque("codigo", { codigo: ["a"] }),
   "referencias sin obras": bloque("referencias", { lista: [] }),
   "referencia sin título": bloque("referencias", { lista: [{ autor: "A" }] }),
@@ -422,6 +433,13 @@ test("cada error dice dónde está, qué pasa y qué se admite", () => {
     assert.equal(errores.length, 1, errores.join("\n"));
     assert.match(errores[0], esperado);
   }
+});
+
+test("una nota no puede señalar una línea que no existe, y el error dice cuántas hay", () => {
+  const nota = (codigo, linea) => validar(bloque("codigo", { codigo, notas: [{ linea, texto: "N" }] }));
+  assert.deepEqual(nota("\n\na\nb\n\n", 2), []);
+  assert.deepEqual(nota("\n\na\nb\n\n", 3), ["bloques[0].datos.notas[0].linea: no hay una línea 3. El código tiene 2 líneas."]);
+  assert.deepEqual(nota("a", 2), ["bloques[0].datos.notas[0].linea: no hay una línea 2. El código tiene 1 línea."]);
 });
 
 test("los errores de una sección dicen dónde están y qué se esperaba", () => {

@@ -2,10 +2,10 @@
 // Ninguna lanza errores: lo que está mal escrito se ignora, porque de eso avisa validar().
 
 import { CONTRASTE_DIBUJO, contraste, leerPaleta, resolverColor, textoSobre } from "./colores.js";
-import { enLimites, esObjeto, falta } from "./datos.js";
+import { enLimites, esObjeto, falta, mostrar } from "./datos.js";
 import { fondoDeForma, fondoPropio } from "./estilo.js";
-import { plantillaDe } from "./formato.js";
-import { buscarFuente, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
+import { CON_MARCAS, plantillaDe } from "./formato.js";
+import { buscarFuente, DIRECCION_CODIGO, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
 import { CODIGO, esEnlaceAdmitido } from "./marcas.js";
 import { circuloDe } from "./medidas.js";
 
@@ -103,6 +103,11 @@ const OTROS_COLORES = {
   grafica: ({ estilo, fondo, paleta }) => [
     avisoDeColor("Las barras o la línea de la gráfica se ven mal sobre su fondo", estilo.colorDatos, fondo, paleta, CONTRASTE_DATOS, ["tienen", "necesitan"]),
   ],
+  referencias: ({ datos, fondo, paleta }) =>
+    objetos(datos.lista).map(
+      ({ titulo, icono, colorIcono }) =>
+        !vacio(icono) && avisoDeColor(`El icono de ${mostrar(titulo)} se ve mal sobre su fondo`, colorIcono, fondo, paleta, CONTRASTE_DIBUJO)
+    ),
   cifra: ({ datos, estilo, fondo, paleta }) => [
     !vacio(datos.variacion) && avisoDeColor("La variación se lee mal sobre su fondo", estilo.colorVariacion, fondo, paleta, CONTRASTE),
   ],
@@ -143,7 +148,7 @@ function avisoDeCirculo({ tipo, datos, estilo }, sitio) {
 }
 
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
-const SIN_HUECOS = ["icono", "codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
+const SIN_HUECOS = ["icono", "colorIcono", "lenguaje", "archivo", "codigo", "piezas", "imagen", "enlace", "id", "zona", "tipo"];
 const MAX_HUECOS = 3;
 const EN_CODIGO = new RegExp(CODIGO.source, "gu");
 
@@ -255,6 +260,19 @@ export function avisos(edicion) {
   return salida;
 }
 
+/** Indica si un bloque lleva código: el suyo o el de una frase, entre acentos graves. */
+function llevaCodigo({ tipo, datos }) {
+  if (tipo === "codigo") return true;
+  if (!CON_MARCAS.includes(tipo)) return false;
+  const pendientes = [datos];
+  while (pendientes.length > 0) {
+    const valor = pendientes.pop();
+    if (typeof valor === "string" ? CODIGO.test(valor) : false) return true;
+    if (Array.isArray(valor) || esObjeto(valor)) for (const dato of Object.values(valor)) pendientes.push(dato);
+  }
+  return false;
+}
+
 /**
  * Direcciones de Google Fonts que necesita una edición, sin repetir. La librería no las carga: hay que ponerlas en
  * un <link rel="stylesheet"> cada una.
@@ -275,5 +293,6 @@ export function fuentesDe(edicion) {
       ].flatMap((fuente) => (fuente ? [fuente.direccion] : []))
     : direccionesClasica(edicion.estilo?.rotulo);
   const formulas = bloques.some(({ tipo }) => tipo === "formula") ? [DIRECCION_FORMULAS] : [];
-  return [...new Set([...elegidas, ...formulas])];
+  const codigos = bloques.some(llevaCodigo) ? [DIRECCION_CODIGO] : [];
+  return [...new Set([...elegidas, ...formulas, ...codigos])];
 }

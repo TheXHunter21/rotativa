@@ -76,10 +76,10 @@
   <h2>formula</h2>
   <div id="formula" class="pareja"></div>
 
-  <h2>codigo</h2>
+  <h2>codigo: claro, oscuro, con números y con notas</h2>
   <div id="codigo"></div>
 
-  <h2>referencias: ordenadas y con sangría francesa</h2>
+  <h2>referencias: ordenadas, con sangría francesa o con iconos</h2>
   <div id="referencias"></div>
 
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
@@ -365,8 +365,21 @@
     codigo({
       lenguaje: "Java",
       codigo: "for (int dia = 1; dia <= 28; dia++) {\n    if (dia % 7 == 0) {\n        System.out.println(\"Cambia la fase: \" + dia);\n    }\n}",
-      texto: "Avisa cada siete días.",
+      texto: "Avisa **cada siete días**.",
     }),
+    codigo({
+      archivo: "fases.py",
+      codigo: "def fase(dia):\n    \"\"\"Nombre de la fase de la Luna.\"\"\"\n    nombres = [\"nueva\", \"creciente\", \"llena\", \"menguante\"]\n    return nombres[int(dia / 7.4)]  # 29,5 días en total",
+      tema: "oscuro",
+      numeros: true,
+      texto: "Cada fase dura unos `7,4` días.",
+      notas: [
+        { linea: 3, texto: "En orden, desde la luna nueva." },
+        { linea: 4, texto: "`int` quita los decimales." },
+        { linea: 4, texto: "Con más de 29 días, da un error." },
+      ],
+    }),
+    codigo({ codigo: "SELECT nombre FROM astros\nWHERE masa > 5.97 -- la Tierra", lenguaje: "SQL", cabecera: false }),
   ]);
 
   mostrar("referencias", [
@@ -376,6 +389,13 @@
         { autor: "Newton, I.", anio: 1687, titulo: "Philosophiæ naturalis principia mathematica" },
         { autor: "Galilei, G.", anio: 1610, titulo: "Sidereus nuncius", enlace: "https://es.wikipedia.org/wiki/Sidereus_nuncius" },
         { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", editorial: "Johannes Petreius" },
+      ],
+    }),
+    referencias({
+      lista: [
+        { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", icono: "libro" },
+        { autor: "Galilei, G.", anio: 1610, titulo: "Sidereus nuncius", enlace: "https://es.wikipedia.org/wiki/Sidereus_nuncius", icono: "mundo", colorIcono: "#0b6646" },
+        { autor: "Newton, I.", anio: 1687, titulo: "Philosophiæ naturalis principia mathematica" },
       ],
     }),
   ]);

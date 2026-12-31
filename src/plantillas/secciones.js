@@ -29,19 +29,23 @@ function leerAnchos(columnas, contenido) {
 /** Renglones que caben, más o menos, en media hoja A4, y letras en un renglón a todo el ancho. */
 const RENGLONES = 28;
 const LETRAS = 105;
+const LETRAS_CODIGO = 90;
 
 /** Renglones que ocupan las piezas que no son texto. */
 const ALTOS = { foto: 14, grafica: 13, formula: 4, circulo: 6 };
 
 /** Campos que no se ven, o que ocupan lo mismo digan lo que digan. */
-const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca", "cabeceras"];
+const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca", "cabeceras", "archivo"];
 
 /** Renglones que ocupa un bloque en papel, a ojo, en una columna con esa parte del ancho. */
 function contarRenglones({ tipo, datos }, parte) {
   if (!esObjeto(datos) || typeof tipo !== "string") return 1;
   let total = Object.hasOwn(ALTOS, tipo) ? ALTOS[tipo] : 1;
   if (tipo === "tabla") total += 1.8 * lista(datos.filas).length;
-  if (tipo === "codigo" && typeof datos.codigo === "string") total += datos.codigo.split("\n").length;
+  if (tipo === "codigo" && typeof datos.codigo === "string") {
+    // Una línea que no cabe sigue en las de abajo.
+    for (const linea of datos.codigo.split("\n")) total += Math.max(1, Math.ceil(linea.length / (LETRAS_CODIGO * parte)));
+  }
   if (tipo === "recuadro" && ["circular", "cinta"].includes(datos.forma)) total += ALTOS.circulo;
   if (esObjeto(datos.foto)) total += ALTOS.foto;
   const contar = (valor) => {

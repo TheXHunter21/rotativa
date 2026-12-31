@@ -24,6 +24,7 @@ Cada archivo solo importa de los que tiene encima, para evitar dependencias circ
 | `src/marcas.js` | `**negrita**`, `*cursiva*`, enlaces, código, texto secreto y párrafos |
 | `src/fuentes.js` | Las fuentes que se pueden elegir y sus direcciones |
 | `src/iconos.js` | Los dibujos de los iconos, sin color propio |
+| `src/lexico.js` | Parte un código en comentarios, textos, números y palabras, para colorearlo |
 | `src/formulas.js` | Convierte las piezas de una fórmula en MathML |
 | `src/medidas.js` | Calcula cuánto ocupa un texto, sin mirar la pantalla |
 | `src/componentes.js` | Los componentes: funciones puras de objeto a HTML |

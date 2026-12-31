@@ -208,6 +208,9 @@ export function buscarFuente(nombre) {
 /** Fuente de las fórmulas: sin una fuente matemática, el navegador no dibuja las raíces. */
 export const DIRECCION_FORMULAS = google("STIX+Two+Math");
 
+/** La letra del código, en bloque o dentro de una frase. */
+export const DIRECCION_CODIGO = FUENTES["jetbrains-mono"].direccion;
+
 /** Direcciones de las fuentes del tema en la plantilla clasica, según el rótulo que elige la edición. */
 export function direccionesClasica(rotulo) {
   const { "old-standard": titulos, "source-serif": textos, gotica } = FUENTES;

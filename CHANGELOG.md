@@ -13,13 +13,16 @@
 - `recuadro` admite `forma`, con once dibujos nuevos, y en su `estilo`, `colorBorde` y `grosor`. Un círculo en el que no cabe el texto sale como un recuadro redondeado.
 - Tres bloques nuevos: `destacado`, con cuatro iconos que traen su color; `plegable`, que se abre sin JavaScript y en papel sale siempre abierto; y `definicion`.
 - `tabla` admite `cabeceras` y, en su `estilo`, `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` y `fondo`.
+- **Cambia el aspecto del código ya publicado:** sale con colores en Java, C, C++, Python, JavaScript, SQL, HTML y CSS, en una caja blanca y con la letra JetBrains Mono, si la página la carga. Su `texto` admite marcas. Al imprimir, una línea larga sigue debajo con un gancho.
+- `codigo` admite `archivo` y `notas`, que señalan una línea, y en su `estilo`, `tema`, `numeros` y `cabecera`.
+- Las obras de `referencias` admiten `icono` y `colorIcono`.
 - Dos marcas nuevas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. **Un texto ya publicado que tuviera algo escrito así cambia.**
 - El `estilo` admite `secreto` y, en `cifra`, `colorVariacion`; el de `cita`, `fondo`.
 - El `estilo` de `titular` admite `fondo`, y el de `filete`, `colorIcono`.
 - `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`; los círculos que no caben, con el tipo `forma`; y los colores nuevos que se ven mal.
 - `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
 - En la cabecera en línea, los datos ocupan como mucho la mitad del ancho. Antes, con muchos autores, estrechaban el nombre.
-- Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras, las citas y las marcas nuevas.
+- Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras, las citas, el código y las marcas nuevas.
 
 ## 0.3.1
 

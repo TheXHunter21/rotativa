@@ -1,4 +1,4 @@
-import { DESTACADOS } from "../src/colores.js";
+import { CODIGO, contraste, DESTACADOS, GRIS_ICONO } from "../src/colores.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -53,7 +53,7 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
     "interlineado", "largo", "relleno-banda",
     "cifras", "color-variacion",
     "color-borde", "grosor-borde", "color-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",
-    "fila-alterna", "fila-resaltada"];
+    "fila-alterna", "fila-resaltada", "codigo-letra", "marcas"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);
   for (const [, nombre] of estructura.matchAll(/var\((--[\w-]+)/g)) assert.ok(definidas.has(nombre), nombre);
@@ -84,6 +84,19 @@ test("los destacados con color propio son los mismos en el tema y en la plantill
     assert.deepEqual([valores(`--rt-${nombre}`), valores(`--rt-${nombre}-icono`)], [[DESTACADOS[icono].fondo], [DESTACADOS[icono].icono]]);
     for (const color of [...valores("--rt-tinta"), DESTACADOS[icono].icono]) {
       assert.ok((luminancia(DESTACADOS[icono].fondo) + 0.05) / (luminancia(color) + 0.05) >= 4.5, `${color} en ${icono}`);
+    }
+  }
+});
+
+test("los colores del código son los mismos en el tema y al calcular, y todos se leen", () => {
+  assert.deepEqual(valores("--rt-gris-icono"), [GRIS_ICONO]);
+  for (const [nombre, prefijo] of [["claro", "--rt-codigo-"], ["oscuro", "--rt-oscuro-"]]) {
+    const colores = CODIGO[nombre];
+    for (const [parte, color] of Object.entries(colores)) assert.deepEqual(valores(prefijo + parte), [color], prefijo + parte);
+    for (const letra of ["tinta", "suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"]) {
+      for (const detras of ["fondo", "franja", "resalte"]) {
+        assert.ok(contraste(colores[letra], colores[detras]) >= 4.5, `${letra} sobre ${detras}, en ${nombre}`);
+      }
     }
   }
 });

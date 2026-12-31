@@ -84,13 +84,14 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fuente` | una de la lista de `fuentes` |
 | `tamano` | de 12 a 120. En móvil, lo que pasa de 24 se reduce |
 | `color` | un color |
-| `fondo` | un color. Solo en `recuadro`, `destacado`, `definicion`, `tabla`, `codigo`, `titular` y `cita`. En una `tabla` abarca su título y su nota. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
+| `fondo` | un color. Solo en `recuadro`, `destacado`, `definicion`, `tabla`, `codigo`, `titular` y `cita`. En una `tabla` abarca su título y su nota. En un `codigo` es el de su caja. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
 | `colorIcono` | un color para el icono de un `filete` o de un `destacado`. Sin él, el de la línea o el que le toca a ese icono |
 | `colorBorde`, `grosor` | color y grosor, de 1 a 12 píxeles, de la línea de un `recuadro` o de una `definicion`. En las formas `cuaderno` y `doblada`, `colorBorde` es el de los renglones y el del pliegue |
 | `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` | [los ajustes de una `tabla`](#los-ajustes-de-una-tabla) |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
 | `colorVariacion` | un color para la variación de una `cifra` y su flecha. Sin él, el del texto |
 | `secreto` | cómo se ve un [texto secreto](#texto-con-marcas): `tapado` (por defecto), `difuminado` o `hueco`. Solo en los bloques con marcas |
+| `tema`, `numeros`, `cabecera` | [los ajustes de un `codigo`](#el-código-con-colores) |
 | `alineacion` | `izquierda`, `centro`, `derecha` o `justificado` |
 | `negrita`, `cursiva` | `true` o `false` |
 
@@ -258,9 +259,11 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `formula` | `piezas` * | lista de [piezas](#piezas-de-una-fórmula) | |
 | | `texto` | texto | |
 | `codigo` | `codigo` * | texto; se respetan sus espacios y saltos de línea | |
-| | `lenguaje` | rótulo encima del código, por ejemplo `Java`. No lo colorea | |
-| | `texto` | texto | |
-| `referencias` | `lista` * | lista de `{ autor, anio, titulo, editorial, enlace }`; solo `titulo` es obligatorio. `enlace` empieza por `https://`, `http://` o `mailto:`. Se ordena por autor o, si no hay, por título | |
+| | `lenguaje` | rótulo encima del código, por ejemplo `Java`. También decide [sus colores](#el-código-con-colores) | |
+| | `texto` | explicación, con [marcas](#texto-con-marcas) | |
+| | `archivo` | nombre del archivo. Va en lugar del lenguaje, con el número de líneas, y la explicación pasa dentro de la caja | |
+| | `notas` | lista de `{ linea, texto }`, con [marcas](#texto-con-marcas) en `texto` | |
+| `referencias` | `lista` * | lista de `{ autor, anio, titulo, editorial, enlace, icono, colorIcono }`; solo `titulo` es obligatorio. `enlace` empieza por `https://`, `http://` o `mailto:`. Se ordena por autor o, si no hay, por título. `icono` es uno de [los iconos](#los-iconos) y sale gris, salvo que `colorIcono` diga otro color. Si alguna obra lo lleva, las demás le dejan el hueco | |
 | | `titulo` | texto | |
 | `cifra` | `valor` * | texto, tal como debe verse | |
 | | `texto` | texto | |
@@ -275,7 +278,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 
 ### Texto con marcas
 
-Solo en el `texto` de los bloques `texto`, `destacado`, `plegable` y `definicion`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
+Solo en el `texto` de los bloques `texto`, `destacado`, `plegable`, `definicion` y `codigo`, en el de las `notas` de `codigo`, en los `puntos` de `lista` y en las celdas de `tabla`. En los demás componentes, un asterisco es un asterisco.
 
 | Se escribe | Se ve |
 |---|---|
@@ -362,6 +365,21 @@ En una edición, `renderizar` cuenta los titulares con la forma `numerado` en el
 - Saltarse un nivel no deja ceros. Con los niveles 1, 3 y 2 salen 1, 1.1 y 1.2.
 - Escribe siempre el `nivel`. Sin él, la plantilla `clasica` elige uno según el sitio, y el número sigue ese.
 
+### El código con colores
+
+Se colorean Java, C, C++, Python, JavaScript, SQL, HTML y CSS, también por sus otros nombres, como `js` o `cpp`. Sin `lenguaje`, se mira la extensión de `archivo`. En cualquier otro lenguaje, el código sale sin colores. Los números de línea y los de las notas no se copian al seleccionar el código.
+
+En su `estilo`, cada ajuste es independiente:
+
+| Campo | Qué hace |
+|---|---|
+| `tema` | `claro` (por defecto) u `oscuro` |
+| `numeros` | con `true`, numera las líneas |
+| `cabecera` | con `false`, quita la franja con el lenguaje o el archivo |
+| `fondo`, `color` | el de la caja y el de la letra. Se respetan. Con `fondo`, `tema` no cuenta y los demás colores se adaptan para que se lean; solo con `color`, el tema es el que lo deja leer |
+
+Las notas se numeran en el orden en que se escriben, y varias pueden señalar la misma línea. `linea` cuenta desde 1; las líneas en blanco del principio no se ven y no cuentan. Si esa línea no existe, `validar` da un error que dice cuántas hay, y la nota sale debajo sin señalar ninguna.
+
 ### Los iconos
 
 Son dibujos propios de la librería y toman el color del texto: `estrella`, `atomo`, `circulo`, `rombo`, `libro`, `documento`, `prensa`, `mundo`, `video`, `birrete`, `balanza`, `datos`, `bombilla`, `aviso`, `informacion`, `chincheta`, `matraz`, `engranaje`, `corazon`, `hoja`, `musica`, `luna`, `codigo`, `check`, `equis` o `tijeras`.
@@ -371,7 +389,7 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 - En un `titular` con `forma`, la letra encoge hasta que cabe la palabra más larga, con 12 píxeles como mínimo (9 puntos al imprimir). Solo se parte la palabra que ni así cabe. Sin `forma`, solo encoge al imprimir.
 - En la forma `linea`, la línea sigue a la última palabra. Si no queda sitio, va debajo. Con el texto en el centro o a la derecha y varios renglones, va siempre debajo.
 - Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
-- Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza sin cambiar de letra. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir.
+- Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza sin cambiar de letra; solo la reduce si los números y las notas no dejaran sitio al código. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir. En el código, cada renglón que continúa una línea va con sangría y un gancho, y sin número.
 - Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.
 
 ### Las demás funciones
@@ -391,14 +409,14 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono` o un `colorDatos` con menos de 3:1 y un `filete` o un `colorBorde` que casi no se ven, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono`, también el de una obra, o un `colorDatos` con menos de 3:1 y un `filete` o un `colorBorde` que casi no se ven, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
 | `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |
 | `vacia` | una sección sin bloques |
 
-**`fuentesDe`** no carga nada. Para enlazar las fuentes de una edición:
+**`fuentesDe`** no carga nada. Si hay código, incluye JetBrains Mono; sin ella, se usa la letra de código del sistema. Para enlazar las fuentes de una edición:
 
 ```js
 for (const direccion of fuentesDe(edicion)) {

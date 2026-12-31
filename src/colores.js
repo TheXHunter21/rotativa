@@ -53,7 +53,8 @@ export function contraste(uno, otro) {
   return (clara + 0.05) / (oscura + 0.05);
 }
 
-const seLee = (color, fondo) => contraste(color, fondo) >= CONTRASTE_MINIMO;
+/** Indica si un texto normal se lee bien sobre un fondo. */
+export const seLee = (color, fondo) => contraste(color, fondo) >= CONTRASTE_MINIMO;
 
 /** Color de texto para un fondo: la tinta de la edición si se lee bien; si no, blanco o casi negro. */
 export function textoSobre(fondo, { tinta }) {
@@ -126,6 +127,53 @@ export const DESTACADOS = {
 
 /** Lo que tiene que contrastar un dibujo para que se reconozca. */
 export const CONTRASTE_DIBUJO = 3;
+
+/** Color de los iconos de una bibliografía. Es el mismo que en el tema. */
+export const GRIS_ICONO = "#596273";
+
+/** Ese gris, más cercano al color del texto si hace falta para que se distinga sobre un fondo. */
+export const grisSobre = (fondo, paleta) => acercar(GRIS_ICONO, fondo, paleta, CONTRASTE_DIBUJO);
+
+/** Los dos juegos de colores de un código. Son los mismos que en el tema. suave es el de los números de línea. */
+export const CODIGO = {
+  claro: {
+    fondo: "#ffffff", franja: "#f3f5fb", borde: "#d5dae6", resalte: "#fff0c7", tinta: "#1b2233", suave: "#596273", marca: "#1746c7",
+    comentario: "#596273", texto: "#0b6646", numero: "#a8321a", clave: "#1746c7", metodo: "#7a2ba6", clase: "#8a4b00",
+  },
+  oscuro: {
+    fondo: "#0f172a", franja: "#1c2640", borde: "#0f172a", resalte: "#38341f", tinta: "#e6ebf5", suave: "#a3aec2", marca: "#8fb4ff",
+    comentario: "#a3aec2", texto: "#8fdcae", numero: "#ff9f88", clave: "#8fb4ff", metodo: "#e3a3f2", clase: "#f2bd7d",
+  },
+};
+
+/** Contraste del texto con el que aún caben otros colores que se lean. */
+const HOLGADO = 7.5;
+
+/** El tema de código en el que mejor se lee un color: claro u oscuro. */
+export const temaPara = (color) =>
+  contraste(color, CODIGO.claro.fondo) >= contraste(color, CODIGO.oscuro.fondo) ? "claro" : "oscuro";
+
+/**
+ * Colores de un código sobre un fondo cualquiera. Parten del tema más parecido y se acercan al del texto lo justo para
+ * leerse sobre el fondo, la franja y las líneas resaltadas.
+ */
+export function codigoSobre(fondo, paleta) {
+  const tinta = textoSobre(fondo, paleta);
+  const modelo = CODIGO[temaPara(tinta)];
+  const contrario = contraste(tinta, BLANCO) > contraste(tinta, CASI_NEGRO) ? BLANCO : CASI_NEGRO;
+  // Si la mezcla quita demasiado contraste, los demás colores no tendrían sitio: se aleja el fondo del texto, que lo aumenta.
+  const tono = (color, partes, minimo) =>
+    partes.map((parte) => mezclar(fondo, color, parte)).find((mezcla) => contraste(mezcla, fondo) >= minimo && contraste(tinta, mezcla) >= HOLGADO) ??
+    mezclar(fondo, contrario, 0.25);
+  const franja = tono(tinta, [0.05, 0.08, 0.12], 1.05);
+  const resalte = tono("#ffc83d", [0.2, 0.3, 0.4], SE_NOTA);
+  const leer = (color) => {
+    const tonos = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((parte) => mezclar(color, tinta, parte));
+    return tonos.find((uno) => [fondo, franja, resalte].every((detras) => seLee(uno, detras))) ?? tinta;
+  };
+  const deTexto = ["suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"];
+  return { fondo, franja, borde: fondo, resalte, tinta, ...Object.fromEntries(deTexto.map((nombre) => [nombre, leer(modelo[nombre])])) };
+}
 
 /** Color del icono de un destacado: el suyo, si lo tiene, o el que destaca sobre ese fondo. */
 export function iconoSobre(icono, fondo, paleta) {

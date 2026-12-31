@@ -290,6 +290,29 @@ test("el borde de un recuadro es el elegido o uno que se ve sobre lo que tiene d
   assert.doesNotMatch(con("doble", { grosor: 99 }), /borde/);
 });
 
+test("un código respeta su color y su fondo, y adapta los demás para que se lean", () => {
+  const con = (estilo, cambios) => renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo: "codigo", datos: { codigo: "a", texto: "T" }, estilo }]], ...cambios })]));
+  const marca = (html) => /data-rt-bloque="a"[^>]*>/.exec(html)[0];
+  assert.doesNotMatch(marca(con({})), /style=/);
+  assert.match(con({ tema: "oscuro" }), /rt-codigo--oscuro/);
+  assert.match(con({ color: "#ffffff" }), /rt-codigo--oscuro/);
+  const propio = con({ fondo: "#1746c7", tema: "claro" });
+  assert.match(marca(propio), /--rt-codigo-fondo:#1746c7/);
+  assert.match(marca(propio), /--rt-codigo-clave:#/);
+  assert.doesNotMatch(propio, /rt-codigo--oscuro/);
+  assert.match(marca(con({ color: "#8a4b00" })), /--rt-codigo-letra:#8a4b00/);
+  assert.match(con({ numeros: true, cabecera: false }), /rt-codigo--numeros/);
+});
+
+test("el gris de los iconos de una bibliografía depende del fondo, y un color puede ser de la edición", () => {
+  const con = (obra, cambios) => renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo: "referencias", datos: { lista: [{ titulo: "T", ...obra }] } }]], ...cambios })]));
+  assert.doesNotMatch(con({}, { fondo: "tinta" }), /gris-icono/);
+  assert.match(con({ icono: "libro" }), /--rt-gris-icono:#596273/);
+  assert.doesNotMatch(con({ icono: "libro" }, { fondo: "tinta" }), /--rt-gris-icono:#596273/);
+  assert.match(con({ icono: "libro", colorIcono: "#0b6646" }), /--rt-color-icono:#0b6646/);
+  assert.doesNotMatch(con({ icono: "libro", colorIcono: "principal" }), /icono:principal/);
+});
+
 test("los ajustes de una tabla son independientes, y uno mal escrito no hace nada", () => {
   const tabla = (estilo, datos = {}) =>
     renderizar(edicion([seccion({ contenido: [[{ id: "b", tipo: "tabla", datos: { filas: [["A", "B"], ["1", "2"]], ...datos }, estilo }]] })]));

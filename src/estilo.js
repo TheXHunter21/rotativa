@@ -7,16 +7,21 @@ import {
   bandaSobre,
   bordeSobre,
   cajaSobre,
+  CODIGO,
+  codigoSobre,
   DESTACADOS,
   destacadoSobre,
   filasSobre,
+  grisSobre,
   iconoSobre,
   marcadorSobre,
   resolverColor,
+  seLee,
   signoSobre,
+  temaPara,
   textoSobre,
 } from "./colores.js";
-import { ALINEACIONES, GROSORES_BORDE, TAMANOS } from "./componentes.js";
+import { ALINEACIONES, GROSORES_BORDE, TAMANOS, TEMAS_CODIGO } from "./componentes.js";
 import { enLimites, esObjeto } from "./datos.js";
 import { CON_MARCAS, estiloDe, tieneFondo } from "./formato.js";
 import { buscarFuente, familiaDeTexto, leerFuentes } from "./fuentes.js";
@@ -112,8 +117,31 @@ function rotularSobre(fondo, paleta, color) {
   return marcadorSobre(fondo, color ?? textoSobre(fondo, paleta), paleta);
 }
 
-/** Color que la forma de un titular o de una cita pone detrás de su texto, o null si no lleva. */
+/**
+ * Tema de un código: el que pide o, si solo elige el color de la letra, el que la deja leerse. Con un fondo propio, null:
+ * los colores se calculan para él.
+ */
+export function temaDeCodigo(estilo, paleta) {
+  if (resolverColor(estilo?.fondo, paleta)) return null;
+  if (TEMAS_CODIGO.includes(estilo?.tema)) return estilo.tema;
+  const color = resolverColor(estilo?.color, paleta);
+  return color ? temaPara(color) : TEMAS_CODIGO[0];
+}
+
+/** Variables de un código. Su explicación va fuera del marco: solo toma el color elegido si ahí se lee. */
+function variablesCodigo(estilo, fondo, paleta) {
+  const [propio, color] = [resolverColor(estilo.fondo, paleta), resolverColor(estilo.color, paleta)];
+  const colores = propio ? codigoSobre(propio, paleta) : {};
+  return {
+    ...(color && seLee(color, fondo) ? pintar(color) : {}),
+    ...Object.fromEntries(Object.entries(colores).map(([nombre, valor]) => [`codigo-${nombre}`, valor])),
+    ...(color ? { "codigo-letra": color } : {}),
+  };
+}
+
+/** Color que un titular, una cita o un código ponen detrás de su texto, sin llenar toda su caja, o null si no lo ponen. */
 export function fondoDeForma({ tipo, datos, estilo }, fondo, paleta) {
+  if (tipo === "codigo") return resolverColor(estilo?.fondo, paleta) ?? CODIGO[temaDeCodigo(estilo, paleta)].fondo;
   const elegir = buscarEn(buscarEn(FONDOS_DE_FORMA, tipo) ?? {}, datos?.forma);
   if (!elegir) return null;
   return resolverColor(estilo?.fondo, paleta) ?? elegir(fondo, paleta, resolverColor(estilo?.color, paleta));
@@ -207,7 +235,7 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   const dentro = fondoPropio(bloque, fondo, paleta) ?? fondo;
   const variables = variablesBorde({ tipo, datos, estilo }, dentro, fondo, paleta);
   if (tipo === "tabla") Object.assign(variables, variablesTabla({ datos, estilo }, dentro, paleta));
-  const detras = fondoDeForma({ tipo, datos, estilo }, fondo, paleta);
+  const detras = tipo === "codigo" ? null : fondoDeForma({ tipo, datos, estilo }, fondo, paleta);
   if (detras) {
     variables["forma-fondo"] = detras;
     if (datos.forma !== "marcador") variables["forma-tinta"] = resolverColor(estilo.color, paleta) ?? textoSobre(detras, paleta);
@@ -228,6 +256,9 @@ function variablesContenido(bloque, fondo, paleta, fuentes) {
   const colorIcono = Object.hasOwn(estiloDe(tipo), "colorIcono") ? resolverColor(estilo.colorIcono, paleta) : null;
   if (colorIcono) variables["color-icono"] = colorIcono;
   else if (tipo === "destacado") variables["color-icono"] = iconoSobre(iconoDe(datos), dentro, paleta);
+  if (tipo === "referencias" && Array.isArray(datos?.lista) && datos.lista.some((obra) => obra?.icono)) {
+    variables["gris-icono"] = grisSobre(fondo, paleta);
+  }
   const colorVariacion = tipo === "cifra" ? resolverColor(estilo.colorVariacion, paleta) : null;
   if (colorVariacion) variables["color-variacion"] = colorVariacion;
   return variables;
@@ -252,7 +283,10 @@ export function variablesBloque(bloque, fondo, paleta, fuentes) {
 function variablesEstilo(bloque, detras, paleta, fuentes) {
   const { tipo } = bloque;
   const estilo = esObjeto(bloque.estilo) ? bloque.estilo : {};
-  const variables = variablesColor({ color: estilo.color, fondo: fondoPropio(bloque, detras, paleta) }, paleta);
+  const variables =
+    tipo === "codigo"
+      ? variablesCodigo(estilo, detras, paleta)
+      : variablesColor({ color: estilo.color, fondo: fondoPropio(bloque, detras, paleta) }, paleta);
   const colorDatos = Object.hasOwn(estiloDe(tipo), "colorDatos") ? resolverColor(estilo.colorDatos, paleta) : null;
   if (colorDatos) variables["color-datos"] = colorDatos;
   const fuente = buscarFuente(estilo.fuente);

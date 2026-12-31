@@ -21,6 +21,35 @@
   --rt-informacion-icono: #1746c7;
   --rt-recordatorio: #e2f3ee;
   --rt-recordatorio-icono: #0b6b55;
+  /* Iconos de la bibliografía */
+  --rt-gris-icono: #596273;
+  /* Código, con el tema claro y con el oscuro. suave es el de los números de línea; marca, el de los de las notas */
+  --rt-codigo-fondo: #ffffff;
+  --rt-codigo-franja: #f3f5fb;
+  --rt-codigo-borde: #d5dae6;
+  --rt-codigo-resalte: #fff0c7;
+  --rt-codigo-tinta: #1b2233;
+  --rt-codigo-suave: #596273;
+  --rt-codigo-marca: #1746c7;
+  --rt-codigo-comentario: #596273;
+  --rt-codigo-texto: #0b6646;
+  --rt-codigo-numero: #a8321a;
+  --rt-codigo-clave: #1746c7;
+  --rt-codigo-metodo: #7a2ba6;
+  --rt-codigo-clase: #8a4b00;
+  --rt-oscuro-fondo: #0f172a;
+  --rt-oscuro-franja: #1c2640;
+  --rt-oscuro-borde: #0f172a;
+  --rt-oscuro-resalte: #38341f;
+  --rt-oscuro-tinta: #e6ebf5;
+  --rt-oscuro-suave: #a3aec2;
+  --rt-oscuro-marca: #8fb4ff;
+  --rt-oscuro-comentario: #a3aec2;
+  --rt-oscuro-texto: #8fdcae;
+  --rt-oscuro-numero: #ff9f88;
+  --rt-oscuro-clave: #8fb4ff;
+  --rt-oscuro-metodo: #e3a3f2;
+  --rt-oscuro-clase: #f2bd7d;
 
   /* Fuentes: la primera es de Google Fonts; las demás, alternativas del sistema */
   --rt-peso-cabecera: 400;
@@ -30,7 +59,7 @@
   --rt-fuente-datos: "Archivo Narrow", "Arial Narrow", Arial, sans-serif;
   /* Solo una fuente matemática tiene raíces y paréntesis que crecen */
   --rt-fuente-formula: "STIX Two Math", "Cambria Math", "Latin Modern Math", "Noto Sans Math", math, serif;
-  --rt-fuente-codigo: ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
+  --rt-fuente-codigo: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, Menlo, "DejaVu Sans Mono", monospace;
 
   /* Tamaños de letra. La unidad equivale a 1px con el tamaño de letra normal del navegador
      y crece si el lector lo aumenta. */

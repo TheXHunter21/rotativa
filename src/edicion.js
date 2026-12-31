@@ -3,7 +3,7 @@
 import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { ajustesDeTabla, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { ajustesDeTabla, temaDeCodigo, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
 import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
@@ -56,6 +56,19 @@ function crearNumeracion() {
 
 /** Lado de un titular con línea en la plantilla secciones: el de la alineación del bloque. */
 const ladoDe = ({ estilo }) => (componentes.LADOS_TITULAR.includes(estilo?.alineacion) ? estilo.alineacion : "izquierda");
+
+/** Lo que el estilo de un código cambia en su HTML. Con un fondo propio, el tema no se usa. */
+function aspectoDeCodigo(estilo, paleta) {
+  const si = (campo) => (typeof estilo?.[campo] === "boolean" ? { [campo]: estilo[campo] } : {});
+  return { tema: temaDeCodigo(estilo, paleta) ?? "", ...si("numeros"), ...si("cabecera") };
+}
+
+/** Datos de una bibliografía con el color de cada icono ya convertido en su código: un componente no conoce la paleta. */
+function conColores(datos, paleta) {
+  if (!Array.isArray(datos?.lista)) return datos;
+  const lista = datos.lista.map((obra) => (obra?.colorIcono ? { ...obra, colorIcono: resolverColor(obra.colorIcono, paleta) ?? obra.colorIcono } : obra));
+  return { ...datos, lista };
+}
 
 /** Clases de un bloque según su estilo: cómo se ven sus secretos y los ajustes de una tabla. */
 function clasesDeEstilo(bloque, variables) {
@@ -138,8 +151,10 @@ function dibujarSecciones(edicion) {
         const segunEstilo = {
           ...(bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {}),
           ...(bloque.tipo === "tabla" && bloque.estilo?.resaltarFila === true ? { resaltable: true } : {}),
+          ...(bloque.tipo === "codigo" ? aspectoDeCodigo(bloque.estilo, paleta) : {}),
         };
-        return dibujarBloque(numerar, bloque, { ...aspecto, ...segunEstilo }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
+        const pintado = bloque.tipo === "referencias" ? { ...bloque, datos: conColores(bloque.datos, paleta) } : bloque;
+        return dibujarBloque(numerar, pintado, { ...aspecto, ...segunEstilo }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
       },
     }
   );

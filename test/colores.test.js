@@ -4,11 +4,13 @@ import {
   bandaSobre,
   bordeSobre,
   cajaSobre,
+  codigoSobre,
   contraste,
   DESTACADOS,
   destacadoSobre,
   esColor,
   filasSobre,
+  grisSobre,
   iconoSobre,
   leerPaleta,
   marcadorSobre,
@@ -120,6 +122,19 @@ test("los iconos de un destacado, los bordes, las cajas y las filas se distingue
     for (const [fila, minimo] of [[alterna, 1.1], [resaltada, 1.25]]) {
       assert.ok(contraste(fila, fondo) >= minimo, `fila ${fila} sobre ${fondo}`);
       assert.ok(contraste(texto, fila) >= 4.5, `${texto} sobre la fila ${fila}, con ${fondo} detrás`);
+    }
+  }
+});
+
+test("los colores del código y el gris de un icono se leen sobre cualquier fondo", () => {
+  for (const r of ["00", "33", "66", "99", "cc", "ff"]) for (const g of ["00", "33", "66", "99", "cc", "ff"]) for (const b of ["00", "55", "aa", "ff"]) {
+    const fondo = `#${r}${g}${b}`;
+    assert.ok(contraste(grisSobre(fondo, paleta), fondo) >= 3, `gris sobre ${fondo}`);
+    const colores = codigoSobre(fondo, paleta);
+    for (const letra of ["tinta", "suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"]) {
+      for (const detras of ["fondo", "franja", "resalte"]) {
+        assert.ok(contraste(colores[letra], colores[detras]) >= 4.5, `${letra} sobre ${detras}, con ${fondo}`);
+      }
     }
   }
 });

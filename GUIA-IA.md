@@ -11,7 +11,7 @@ Esta guía es solo para la portada de periódico (plantilla `clasica`). Para una
 3. Si falta un texto obligatorio, escribe `[Por completar: …]` diciendo qué falta. Si falta algo opcional, no pongas ese campo.
 4. No inventes direcciones de imágenes: deja `"imagen": ""` y describe en `alternativo` qué imagen convendría.
 5. Escribe los textos en español correcto, con todas sus tildes, eñes y signos de apertura (`¿`, `¡`), aunque los apuntes no los lleven. Sin HTML ni Markdown. Hay una sola excepción, que se explica en la regla 6.
-6. Las marcas `**negrita**`, `*cursiva*`, `[texto](https://…)`, `` `código` `` y `||secreto||` funcionan **solo en seis sitios**: el `texto` de los bloques `texto`, `destacado`, `plegable` y `definicion`, los `puntos` de `lista` y las celdas (`filas`) de `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `codigo`, `referencias`, pies y notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario. `` `código` `` señala un nombre de programación dentro de una frase. `||secreto||` tapa una respuesta hasta que se pulsa, para repasar; en papel sale un hueco para escribirla.
+6. Las marcas `**negrita**`, `*cursiva*`, `[texto](https://…)`, `` `código` `` y `||secreto||` funcionan **solo en estos sitios**: el `texto` de los bloques `texto`, `destacado`, `plegable`, `definicion` y `codigo`, el de las `notas` de `codigo`, los `puntos` de `lista` y las celdas (`filas`) de `tabla`. En todos los demás textos (títulos, subtítulos, `parrafos` de un `articulo`, `breve`, `recuadro`, `cita`, `cifra`, `formula`, `referencias`, el propio código, pies y las demás notas) no las uses: se verían los asteriscos y los corchetes. Un enlace solo puede llevar una dirección que haya dado el usuario. `` `código` `` señala un nombre de programación dentro de una frase. `||secreto||` tapa una respuesta hasta que se pulsa, para repasar; en papel sale un hueco para escribirla.
 7. Usa solo los campos y las opciones de esta guía, copiados exactamente: por ejemplo, el campo es `titulo`, pero en su texto se escribe «título». Los números y `true` o `false` van sin comillas.
 8. Pon entre comillas dobles rectas (`"`) todos los textos. Para citar dentro de un texto, usa « ».
 9. Si el usuario te pega una lista de errores, corrige solo eso y devuelve el JSON completo.
@@ -267,12 +267,14 @@ Usa solo números que estén en los apuntes. Si no los hay, no pongas una gráfi
 | Campo | Valor |
 |---|---|
 | `codigo` * | el código, con `\n` en cada salto de línea y sus espacios; las comillas dobles se escriben `\"`. Líneas de hasta 60 caracteres |
-| `lenguaje` | `"Java"`, `"SQL"`… |
-| `texto` | qué hace, hasta 25 palabras |
+| `lenguaje` | `"Java"`, `"C"`, `"C++"`, `"Python"`, `"JavaScript"`, `"SQL"`, `"HTML"` o `"CSS"` salen con colores. Los demás, sin ellos |
+| `texto` | qué hace, hasta 25 palabras. Admite las marcas de la regla 6 |
+| `archivo` | nombre del archivo, si lo tiene: `"Pila.java"` |
+| `notas` | de 1 a 6 `{ "linea": 3, "texto": "Por qué va aquí" }`. `linea` cuenta desde 1, con las líneas vacías, y tiene que existir. El programa pone el número de la nota |
 
 ### referencias: bibliografía
 
-`lista` *: una lista de obras con `autor` (`"Apellido, N."`), `anio`, `titulo` *, `editorial` (o revista o web) y `enlace` (`https://…`). También admite un `titulo` general, como `"Bibliografía"`. El programa ordena las obras y pone los puntos, los paréntesis y la cursiva: no los escribas tú. **No inventes ninguna obra ni ningún dato**: pon solo lo que aparezca en los apuntes.
+`lista` *: una lista de obras con `autor` (`"Apellido, N."`), `anio`, `titulo` *, `editorial` (o revista o web), `enlace` (`https://…`) e `icono` (`"libro"`, `"documento"` para un artículo, `"mundo"` para una web, `"prensa"`, `"video"`, `"birrete"` para una tesis, `"balanza"` para una ley o `"datos"`). El icono sale gris; `colorIcono` le pone otro color. También admite un `titulo` general, como `"Bibliografía"`. El programa ordena las obras y pone los puntos, los paréntesis y la cursiva: no los escribas tú. **No inventes ninguna obra ni ningún dato**: pon solo lo que aparezca en los apuntes.
 
 ## Cómo repartir la portada
 

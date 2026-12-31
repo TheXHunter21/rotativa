@@ -3535,8 +3535,7 @@
               "tipo": {
                 "enum": [
                   "titular",
-                  "cita",
-                  "codigo"
+                  "cita"
                 ]
               }
             }
@@ -4499,6 +4498,153 @@
                       "colorDatos": {
                         "description": "Solo para las barras o la línea, no para los textos",
                         "$ref": "#/$defs/color"
+                      },
+                      "alineacion": {
+                        "enum": [
+                          "izquierda",
+                          "centro",
+                          "derecha",
+                          "justificado",
+                          "",
+                          null
+                        ]
+                      },
+                      "negrita": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cursiva": {
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "tipo"
+            ],
+            "properties": {
+              "tipo": {
+                "enum": [
+                  "codigo"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "estilo": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/vacio"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "properties": {
+                      "fuente": {
+                        "enum": [
+                          "old-standard",
+                          "bodoni",
+                          "caslon",
+                          "garamond",
+                          "source-serif",
+                          "literata",
+                          "stix",
+                          "schibsted",
+                          "bricolage",
+                          "atkinson",
+                          "gotica",
+                          "jetbrains-mono",
+                          "space-mono",
+                          "lexend",
+                          "patrick-hand",
+                          "bungee-shade",
+                          "bungee-inline",
+                          "rampart",
+                          "press-start",
+                          "cutive-mono",
+                          "cabin-sketch",
+                          "bebas",
+                          "dm-serif",
+                          "bangers",
+                          "stardos",
+                          "righteous",
+                          "",
+                          null
+                        ]
+                      },
+                      "tamano": {
+                        "description": "Afecta a la parte principal del bloque",
+                        "anyOf": [
+                          {
+                            "$ref": "#/$defs/vacio"
+                          },
+                          {
+                            "type": "number",
+                            "minimum": 12,
+                            "maximum": 120
+                          }
+                        ]
+                      },
+                      "color": {
+                        "description": "Si falta, se elige uno que se lea bien",
+                        "$ref": "#/$defs/color"
+                      },
+                      "fondo": {
+                        "description": "El del marco. Los colores del código se adaptan a él",
+                        "$ref": "#/$defs/color"
+                      },
+                      "tema": {
+                        "description": "claro si falta",
+                        "enum": [
+                          "claro",
+                          "oscuro",
+                          "",
+                          null
+                        ]
+                      },
+                      "numeros": {
+                        "description": "Números de línea. No se copian con el código",
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "cabecera": {
+                        "description": "false quita la franja de arriba, con el lenguaje o el archivo",
+                        "enum": [
+                          true,
+                          false,
+                          "",
+                          null
+                        ]
+                      },
+                      "secreto": {
+                        "description": "Cómo se ve lo que va entre barras dobles",
+                        "enum": [
+                          "tapado",
+                          "difuminado",
+                          "hueco",
+                          "",
+                          null
+                        ]
                       },
                       "alineacion": {
                         "enum": [
@@ -5777,12 +5923,46 @@
           "$ref": "#/$defs/textoObligatorio"
         },
         "lenguaje": {
-          "description": "Rótulo, por ejemplo Java",
+          "description": "Rótulo. Con Java, C, C++, Python, JavaScript, SQL, HTML o CSS, el código sale en colores",
+          "$ref": "#/$defs/textoOpcional"
+        },
+        "archivo": {
+          "description": "Nombre del archivo, por ejemplo Pila.java. Sale arriba, y la explicación pasa dentro del marco",
           "$ref": "#/$defs/textoOpcional"
         },
         "texto": {
-          "description": "Explicación",
+          "description": "Explicación. Admite las mismas marcas que texto",
           "$ref": "#/$defs/textoOpcional"
+        },
+        "notas": {
+          "description": "Cada una señala una línea y sale debajo con su número",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/vacio"
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "linea",
+                  "texto"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "linea": {
+                    "description": "Número de la línea, contando desde 1 la primera que no está en blanco",
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "texto": {
+                    "description": "Admite las mismas marcas que texto",
+                    "$ref": "#/$defs/textoObligatorio"
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -5826,6 +6006,43 @@
                     "$ref": "#/$defs/enlace"
                   }
                 ]
+              },
+              "icono": {
+                "description": "El de su tipo: libro, documento, prensa, mundo, video, birrete, balanza o datos, por ejemplo",
+                "enum": [
+                  "estrella",
+                  "atomo",
+                  "circulo",
+                  "rombo",
+                  "libro",
+                  "documento",
+                  "prensa",
+                  "mundo",
+                  "video",
+                  "birrete",
+                  "balanza",
+                  "datos",
+                  "bombilla",
+                  "aviso",
+                  "informacion",
+                  "chincheta",
+                  "matraz",
+                  "engranaje",
+                  "corazon",
+                  "hoja",
+                  "musica",
+                  "luna",
+                  "codigo",
+                  "check",
+                  "equis",
+                  "tijeras",
+                  "",
+                  null
+                ]
+              },
+              "colorIcono": {
+                "description": "Gris si falta",
+                "$ref": "#/$defs/color"
               }
             }
           },
