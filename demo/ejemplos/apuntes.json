@@ -80,6 +80,7 @@
             "id": "e4",
             "tipo": "titular",
             "datos": {
+              "forma": "marcador",
               "titulo": "Qué es"
             },
             "estilo": {
@@ -282,11 +283,11 @@
                 ],
                 [
                   "sen x",
-                  "cos x"
+                  "||cos x||"
                 ],
                 [
                   "cos x",
-                  "−sen x"
+                  "||−sen x||"
                 ]
               ]
             },

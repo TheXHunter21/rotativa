@@ -1,0 +1,376 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "colores": { "principal": "#1746c7", "secundario": "#ffe9a8", "papel": "#ffffff", "tinta": "#10182b" },
+  "fuentes": { "titulos": "schibsted", "textos": "atkinson" },
+  "cabecera": { "nombre": "Catálogo de diseños", "lema": "Todo lo que trae la versión 0.4", "edicion": "rotativa" },
+  "secciones": [
+    {
+      "id": "s1",
+      "columnas": [8, 4],
+      "centrado": true,
+      "contenido": [
+        [
+          { "id": "e1", "tipo": "titular", "datos": { "antetitulo": "Antes de empezar", "titulo": "Cada diseño, una vez" }, "estilo": { "tamano": 52 } },
+          { "id": "e2", "tipo": "texto", "datos": { "texto": "Aquí está cada forma nueva, para verla antes de elegirla. En una publicación de verdad bastan dos o tres." }, "estilo": { "tamano": 20 } }
+        ],
+        [
+          { "id": "e3", "tipo": "destacado", "datos": { "icono": "bombilla", "texto": "**Truco.** Abre `demo/ejemplos/catalogo.json` para copiar el bloque que te guste." } }
+        ]
+      ]
+    },
+    {
+      "id": "s2",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e4", "tipo": "titular", "datos": { "titulo": "Titulares", "subtitulos": ["El número de cada apartado lo escribe la librería."], "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s3",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e5", "tipo": "titular", "datos": { "titulo": "Marcador: subrayado con rotulador", "forma": "marcador" }, "estilo": { "tamano": 28 } },
+          { "id": "e6", "tipo": "titular", "datos": { "titulo": "Banda: sobre un color", "forma": "banda" }, "estilo": { "tamano": 28 } },
+          { "id": "e7", "tipo": "titular", "datos": { "titulo": "Línea a un lado", "forma": "linea" }, "estilo": { "tamano": 28 } }
+        ],
+        [
+          { "id": "e8", "tipo": "titular", "datos": { "titulo": "Numerado, en un apartado", "forma": "numerado", "nivel": 2 }, "estilo": { "tamano": 26 } },
+          { "id": "e9", "tipo": "titular", "datos": { "titulo": "Y en un subapartado", "forma": "numerado", "nivel": 3 }, "estilo": { "tamano": 22 } },
+          { "id": "e10", "tipo": "titular", "datos": { "antetitulo": "Antetítulo", "titulo": "Un tema encima del título" }, "estilo": { "tamano": 26 } }
+        ]
+      ]
+    },
+    {
+      "id": "s4",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e11", "tipo": "titular", "datos": { "titulo": "Letras", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s5",
+      "columnas": [4, 4, 4],
+      "fondo": "secundario",
+      "contenido": [
+        [
+          { "id": "e12", "tipo": "titular", "datos": { "antetitulo": "Lexend", "titulo": "Leer sin cansarse" }, "estilo": { "fuente": "lexend", "tamano": 30 } },
+          { "id": "e13", "tipo": "titular", "datos": { "antetitulo": "Space Mono", "titulo": "Registro de vuelo" }, "estilo": { "fuente": "space-mono", "tamano": 30 } },
+          { "id": "e14", "tipo": "titular", "datos": { "antetitulo": "DM Serif", "titulo": "La vida lenta" }, "estilo": { "fuente": "dm-serif", "tamano": 30 } },
+          { "id": "e15", "tipo": "titular", "datos": { "antetitulo": "Righteous", "titulo": "Noche de discos" }, "estilo": { "fuente": "righteous", "tamano": 30 } },
+          { "id": "e16", "tipo": "titular", "datos": { "antetitulo": "Bungee Shade", "titulo": "Circo" }, "estilo": { "fuente": "bungee-shade", "tamano": 30 } }
+        ],
+        [
+          { "id": "e17", "tipo": "titular", "datos": { "antetitulo": "Patrick Hand", "titulo": "Apuntes a mano" }, "estilo": { "fuente": "patrick-hand", "tamano": 30 } },
+          { "id": "e18", "tipo": "titular", "datos": { "antetitulo": "Cutive Mono", "titulo": "Carta sin firmar" }, "estilo": { "fuente": "cutive-mono", "tamano": 30 } },
+          { "id": "e19", "tipo": "titular", "datos": { "antetitulo": "Bangers", "titulo": "¡Zas! ¡Pum!" }, "estilo": { "fuente": "bangers", "tamano": 30 } },
+          { "id": "e20", "tipo": "titular", "datos": { "antetitulo": "Cabin Sketch", "titulo": "En la pizarra" }, "estilo": { "fuente": "cabin-sketch", "tamano": 30 } },
+          { "id": "e21", "tipo": "titular", "datos": { "antetitulo": "Bungee Inline", "titulo": "Neón" }, "estilo": { "fuente": "bungee-inline", "tamano": 30 } }
+        ],
+        [
+          { "id": "e22", "tipo": "titular", "datos": { "antetitulo": "JetBrains Mono", "titulo": "int suma = 0;" }, "estilo": { "fuente": "jetbrains-mono", "tamano": 30 } },
+          { "id": "e23", "tipo": "titular", "datos": { "antetitulo": "Bebas", "titulo": "Gran final" }, "estilo": { "fuente": "bebas", "tamano": 30 } },
+          { "id": "e24", "tipo": "titular", "datos": { "antetitulo": "Stardos", "titulo": "Material frágil" }, "estilo": { "fuente": "stardos", "tamano": 30 } },
+          { "id": "e25", "tipo": "titular", "datos": { "antetitulo": "Press Start", "titulo": "Nivel 1" }, "estilo": { "fuente": "press-start", "tamano": 30 } },
+          { "id": "e26", "tipo": "titular", "datos": { "antetitulo": "Rampart", "titulo": "Bloques" }, "estilo": { "fuente": "rampart", "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s6",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e27", "tipo": "titular", "datos": { "titulo": "Filetes", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s7",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e28", "tipo": "filete", "datos": { "forma": "grueso" } },
+          { "id": "e29", "tipo": "filete", "datos": { "forma": "doble" } },
+          { "id": "e30", "tipo": "filete", "datos": { "forma": "puntos" } },
+          { "id": "e31", "tipo": "filete", "datos": { "forma": "guiones" } },
+          { "id": "e32", "tipo": "filete", "datos": { "forma": "onda" } },
+          { "id": "e33", "tipo": "filete", "datos": { "forma": "zigzag" } },
+          { "id": "e34", "tipo": "filete", "datos": { "forma": "triple" } },
+          { "id": "e35", "tipo": "filete", "datos": { "forma": "suave" } },
+          { "id": "e36", "tipo": "filete", "datos": { "forma": "asteriscos" } },
+          { "id": "e37", "tipo": "filete", "datos": { "forma": "recortable" } }
+        ],
+        [
+          { "id": "e38", "tipo": "filete", "datos": { "forma": "corto" } },
+          { "id": "e39", "tipo": "filete", "datos": { "forma": "adorno" } },
+          { "id": "e40", "tipo": "filete", "datos": { "forma": "texto", "texto": "Parte II" } },
+          { "id": "e41", "tipo": "filete", "datos": { "forma": "icono", "icono": "estrella", "linea": "sencilla" } },
+          { "id": "e42", "tipo": "filete", "datos": { "forma": "icono", "icono": "atomo", "linea": "doble" }, "estilo": { "colorIcono": "#0f8a6b" } },
+          { "id": "e43", "tipo": "filete", "datos": { "forma": "icono", "icono": "libro", "linea": "puntos" }, "estilo": { "colorIcono": "principal" } },
+          { "id": "e44", "tipo": "filete", "datos": { "forma": "icono", "icono": "luna", "linea": "suave" }, "estilo": { "alineacion": "izquierda" } }
+        ]
+      ]
+    },
+    {
+      "id": "s8",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e45", "tipo": "titular", "datos": { "titulo": "Listas", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s9",
+      "columnas": [4, 4, 4],
+      "contenido": [
+        [
+          { "id": "e46", "tipo": "titular", "datos": { "titulo": "Romanos" }, "estilo": { "tamano": 18 } },
+          { "id": "e47", "tipo": "lista", "datos": { "forma": "romanos", "cierre": "punto", "puntos": ["Leer el tema", "Hacer el esquema"] } },
+          { "id": "e48", "tipo": "titular", "datos": { "titulo": "Letras" }, "estilo": { "tamano": 18 } },
+          { "id": "e49", "tipo": "lista", "datos": { "forma": "letras", "cierre": "parentesis", "puntos": ["Con apuntes", "Sin apuntes"] } },
+          { "id": "e50", "tipo": "titular", "datos": { "titulo": "Números" }, "estilo": { "tamano": 18 } },
+          { "id": "e51", "tipo": "lista", "datos": { "forma": "numeros", "cierre": "parentesis", "puntos": ["Medir", "Anotar"] } }
+        ],
+        [
+          { "id": "e52", "tipo": "titular", "datos": { "titulo": "Círculos" }, "estilo": { "tamano": 18 } },
+          { "id": "e53", "tipo": "lista", "datos": { "forma": "circulos", "puntos": ["Entrar", "Buscar mesa", "Apagar el móvil"] } },
+          { "id": "e54", "tipo": "titular", "datos": { "titulo": "Estrellas" }, "estilo": { "tamano": 18 } },
+          { "id": "e55", "tipo": "lista", "datos": { "forma": "estrellas", "puntos": ["Lo que más cae", "Lo que más cuesta"] } }
+        ],
+        [
+          { "id": "e56", "tipo": "titular", "datos": { "titulo": "Check y equis" }, "estilo": { "tamano": 18 } },
+          { "id": "e57", "tipo": "lista", "datos": { "forma": "check", "puntos": ["Citar cada fuente", { "texto": "Copiar sin citar", "marca": "equis" }] } },
+          { "id": "e58", "tipo": "titular", "datos": { "titulo": "Equis" }, "estilo": { "tamano": 18 } },
+          { "id": "e59", "tipo": "lista", "datos": { "forma": "equis", "puntos": ["Dejarlo para el final"] } },
+          { "id": "e60", "tipo": "titular", "datos": { "titulo": "Casillas que se marcan" }, "estilo": { "tamano": 18 } },
+          { "id": "e61", "tipo": "lista", "datos": { "forma": "casillas", "marca": "check", "puntos": [{ "texto": "Repasar el tema 5", "marcada": true }, "Hacer los ejercicios"] } }
+        ]
+      ]
+    },
+    {
+      "id": "s10",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e62", "tipo": "titular", "datos": { "titulo": "Citas", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s11",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e63", "tipo": "cita", "datos": { "texto": "Estudiar de noche no debería ser un privilegio", "autor": "Delegación de estudiantes" }, "estilo": { "tamano": 24 } },
+          { "id": "e64", "tipo": "cita", "datos": { "forma": "comillas-grandes", "texto": "Estudiar de noche no debería ser un privilegio", "autor": "Comillas grandes" }, "estilo": { "tamano": 24 } },
+          { "id": "e65", "tipo": "cita", "datos": { "forma": "color", "texto": "Estudiar de noche no debería ser un privilegio", "autor": "Sobre un color" }, "estilo": { "tamano": 24 } }
+        ],
+        [
+          { "id": "e66", "tipo": "cita", "datos": { "forma": "globo", "texto": "Llegué a las nueve y ya no quedaba una mesa", "autor": "Una estudiante", "imagen": "img/retrato.svg", "alternativo": "Retrato dibujado" } },
+          { "id": "e67", "tipo": "cita", "datos": { "forma": "globo-borde", "texto": "Volveré mañana, pero antes", "autor": "Un estudiante", "imagen": "img/retrato.svg", "alternativo": "Retrato dibujado" } },
+          { "id": "e68", "tipo": "cita", "datos": { "forma": "lineas", "texto": "Estudiar de noche no debería ser un privilegio", "autor": "Entre líneas" }, "estilo": { "tamano": 24 } }
+        ]
+      ]
+    },
+    {
+      "id": "s12",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e69", "tipo": "titular", "datos": { "titulo": "Cifras", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s13",
+      "columnas": [4, 4, 4],
+      "contenido": [
+        [
+          { "id": "e70", "tipo": "cifra", "datos": { "valor": "9,81 m/s²", "forma": "decimales", "texto": "aceleración de la gravedad" } },
+          { "id": "e71", "tipo": "cifra", "datos": { "valor": "9", "segundo": "10", "forma": "proporcion", "texto": "repasan la noche anterior" } }
+        ],
+        [
+          { "id": "e72", "tipo": "cifra", "datos": { "valor": "1.240", "variacion": "+12 %", "texto": "más que el curso pasado" }, "estilo": { "colorVariacion": "#0b6646" } },
+          { "id": "e73", "tipo": "cifra", "datos": { "valor": "42", "segundo": "67", "forma": "cambio", "texto": "aprobados tras el taller" } }
+        ],
+        [
+          { "id": "e74", "tipo": "cifra", "datos": { "valor": "18", "segundo": "25", "forma": "rango", "texto": "años tienen la mayoría" } },
+          { "id": "e75", "tipo": "cifra", "datos": { "valor": "2,01", "margen": "0,02 s", "texto": "periodo medido" } }
+        ]
+      ]
+    },
+    {
+      "id": "s14",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e76", "tipo": "titular", "datos": { "titulo": "Texto secreto", "subtitulos": ["Se abre con un clic, con el dedo o con el teclado. En papel queda un hueco para escribir."], "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s15",
+      "columnas": [4, 4, 4],
+      "fondo": "secundario",
+      "contenido": [
+        [
+          { "id": "e77", "tipo": "titular", "datos": { "titulo": "Tapado" }, "estilo": { "tamano": 18 } },
+          { "id": "e78", "tipo": "texto", "datos": { "texto": "La capital de Australia es ||Canberra||. En Java, una pila usa `push()`." }, "estilo": { "secreto": "tapado" } }
+        ],
+        [
+          { "id": "e79", "tipo": "titular", "datos": { "titulo": "Difuminado" }, "estilo": { "tamano": 18 } },
+          { "id": "e80", "tipo": "texto", "datos": { "texto": "La capital de Australia es ||Canberra||. En Java, una pila usa `push()`." }, "estilo": { "secreto": "difuminado" } }
+        ],
+        [
+          { "id": "e81", "tipo": "titular", "datos": { "titulo": "Hueco" }, "estilo": { "tamano": 18 } },
+          { "id": "e82", "tipo": "texto", "datos": { "texto": "La capital de Australia es ||Canberra||. En Java, una pila usa `push()`." }, "estilo": { "secreto": "hueco" } }
+        ]
+      ]
+    },
+    {
+      "id": "s16",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e83", "tipo": "titular", "datos": { "titulo": "Recuadros", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s17",
+      "columnas": [4, 4, 4],
+      "contenido": [
+        [
+          { "id": "e84", "tipo": "recuadro", "datos": { "titulo": "Forma doble", "forma": "doble", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
+          { "id": "e85", "tipo": "recuadro", "datos": { "titulo": "Forma discontinuo", "forma": "discontinuo", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] }, "estilo": { "colorBorde": "principal", "grosor": 3 } },
+          { "id": "e86", "tipo": "recuadro", "datos": { "titulo": "Forma esquinas", "forma": "esquinas", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
+          { "id": "e87", "tipo": "recuadro", "datos": { "titulo": "Forma recortable", "forma": "recortable", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } }
+        ],
+        [
+          { "id": "e88", "tipo": "recuadro", "datos": { "titulo": "Forma fino", "forma": "fino", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] }, "estilo": { "colorBorde": "#0f8a6b", "grosor": 4 } },
+          { "id": "e89", "tipo": "recuadro", "datos": { "titulo": "Forma sombra", "forma": "sombra", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] }, "estilo": { "fondo": "papel" } },
+          { "id": "e90", "tipo": "recuadro", "datos": { "titulo": "Forma cuaderno", "forma": "cuaderno", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
+          { "id": "e91", "tipo": "recuadro", "datos": { "titulo": "Forma circular", "forma": "circular", "contenido": [{ "texto": "Abre a las ocho." }] } }
+        ],
+        [
+          { "id": "e92", "tipo": "recuadro", "datos": { "titulo": "Forma redondeado", "forma": "redondeado", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] }, "estilo": { "fondo": "secundario" } },
+          { "id": "e93", "tipo": "recuadro", "datos": { "titulo": "Forma titulo", "forma": "titulo", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
+          { "id": "e94", "tipo": "recuadro", "datos": { "titulo": "Forma doblada", "forma": "doblada", "contenido": [{ "texto": "La sala abre a las ocho durante los exámenes." }] } },
+          { "id": "e95", "tipo": "recuadro", "datos": { "titulo": "Forma cinta", "forma": "cinta", "contenido": [{ "texto": "Abre a las ocho." }] } }
+        ]
+      ]
+    },
+    {
+      "id": "s18",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e96", "tipo": "titular", "datos": { "titulo": "Destacados, preguntas y definiciones", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s19",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e97", "tipo": "destacado", "datos": { "icono": "bombilla", "texto": "**Truco.** Comprueba las unidades antes de sustituir." } },
+          { "id": "e98", "tipo": "destacado", "datos": { "icono": "aviso", "texto": "**Cuidado.** La pila vacía lanza una excepción." } },
+          { "id": "e99", "tipo": "destacado", "datos": { "icono": "informacion", "texto": "**Nota.** Los datos son del curso pasado." } },
+          { "id": "e100", "tipo": "destacado", "datos": { "icono": "chincheta", "texto": "**Recuerda.** Se entrega el viernes." } },
+          { "id": "e101", "tipo": "destacado", "datos": { "icono": "matraz", "texto": "**Otro icono,** con el color que quieras." }, "estilo": { "fondo": "#e3f4ee", "colorIcono": "#0b6646" } }
+        ],
+        [
+          { "id": "e102", "tipo": "definicion", "datos": { "termino": "Entropía", "detalle": "nombre, Física", "texto": "Medida del desorden de un sistema." } },
+          { "id": "e103", "tipo": "plegable", "datos": { "contenido": [{ "titulo": "¿Qué es una cola?", "texto": "Una lista en la que sale primero lo que entró primero.", "abierto": true }, { "titulo": "¿Y una pila?", "texto": "Una lista en la que sale primero lo **último** que entró." }] } }
+        ]
+      ]
+    },
+    {
+      "id": "s20",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e104", "tipo": "titular", "datos": { "titulo": "Tablas", "subtitulos": ["Cada ajuste es independiente."], "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s21",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e105", "tipo": "tabla", "datos": { "titulo": "Cabecera de color y filas alternas", "filas": [["Sala", "Mesas", "Horario"], ["Norte", "24", "8.00 a 21.00"], ["Sur", "18", "8.00 a 21.00\nSábados, cerrada"], ["Patio", "30", "9.00 a 14.00"]] }, "estilo": { "colorCabecera": "principal", "filasAlternas": true } },
+          { "id": "e106", "tipo": "tabla", "datos": { "titulo": "Con borde y líneas entre columnas", "filas": [["Sala", "Mesas", "Horario"], ["Norte", "24", "8.00 a 21.00"], ["Sur", "18", "8.00 a 21.00\nSábados, cerrada"], ["Patio", "30", "9.00 a 14.00"]] }, "estilo": { "borde": true, "lineasColumnas": true } }
+        ],
+        [
+          { "id": "e107", "tipo": "tabla", "datos": { "titulo": "Primera columna de color", "filas": [["Sala", "Mesas", "Horario"], ["Norte", "24", "8.00 a 21.00"], ["Sur", "18", "8.00 a 21.00\nSábados, cerrada"], ["Patio", "30", "9.00 a 14.00"]] }, "estilo": { "colorColumna": "secundario", "resaltarFila": true } },
+          { "id": "e108", "tipo": "tabla", "datos": { "titulo": "Solo cabecera de fila, sin líneas y con fondo", "cabeceras": "fila", "filas": [["Sala", "Mesas", "Horario"], ["Norte", "24", "8.00 a 21.00"], ["Sur", "18", "8.00 a 21.00\nSábados, cerrada"], ["Patio", "30", "9.00 a 14.00"]] }, "estilo": { "fondo": "secundario", "lineasFilas": false } }
+        ]
+      ]
+    },
+    {
+      "id": "s22",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e109", "tipo": "titular", "datos": { "titulo": "Código", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s23",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e110", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "public class Pila {\n    private int[] datos = new int[8];\n    private int total = 0;\n\n    /** Pone un número arriba. */\n    public void poner(int n) {\n        datos[total++] = n; // 7.5 no vale\n    }\n}", "texto": "El aspecto normal. La explicación admite `marcas`." } },
+          { "id": "e111", "tipo": "codigo", "datos": { "lenguaje": "SQL", "codigo": "SELECT nombre, AVG(nota)\nFROM alumnos -- los del grupo A\nWHERE grupo = 'A'\nGROUP BY nombre;" }, "estilo": { "fondo": "secundario", "cabecera": false } }
+        ],
+        [
+          { "id": "e112", "tipo": "codigo", "datos": { "archivo": "Pila.java", "codigo": "public class Pila {\n    private int[] datos = new int[8];\n    private int total = 0;\n\n    /** Pone un número arriba. */\n    public void poner(int n) {\n        datos[total++] = n; // 7.5 no vale\n    }\n}", "texto": "Una pila con sitio para 8 números.", "notas": [{ "linea": 2, "texto": "Sitio para 8 números." }, { "linea": 7, "texto": "`total++` guarda y luego suma uno." }] }, "estilo": { "tema": "oscuro", "numeros": true } }
+        ]
+      ]
+    },
+    {
+      "id": "s24",
+      "columnas": [12],
+      "espacio": "justo",
+      "contenido": [
+        [
+          { "id": "e113", "tipo": "titular", "datos": { "titulo": "Bibliografía", "forma": "numerado", "nivel": 1 }, "estilo": { "tamano": 30 } }
+        ]
+      ]
+    },
+    {
+      "id": "s25",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e114", "tipo": "referencias", "datos": { "lista": [{ "autor": "Alba, M.", "anio": "2021", "titulo": "Leer con poca luz", "editorial": "Revista de Ejemplo", "icono": "documento" }, { "autor": "Campos, L.", "anio": "2019", "titulo": "Apuntes sin icono", "editorial": "Editorial Inventada" }, { "autor": "Ruiz, A.", "anio": "2024", "titulo": "Estudiar de noche", "editorial": "Editorial Inventada", "icono": "libro" }] } }
+        ],
+        [
+          { "id": "e115", "tipo": "referencias", "datos": { "lista": [{ "autor": "Delegación de estudiantes", "anio": "2026", "titulo": "Horarios de sala", "enlace": "https://example.com", "icono": "mundo", "colorIcono": "#0b6646" }, { "autor": "Vega, T.", "anio": "2022", "titulo": "La biblioteca vacía", "editorial": "Tesis inventada", "icono": "birrete", "colorIcono": "principal" }] } }
+        ]
+      ]
+    }
+  ],
+  "pie": { "texto": "Textos inventados. Para usar un diseño, copia su bloque." }
+}
