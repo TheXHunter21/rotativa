@@ -41,7 +41,7 @@ test("la guía de secciones explica todos los bloques, campos y opciones", () =>
   const nombres = [
     ...["colores", "fuentes", "cabecera", "secciones", "pie", "titulos", "textos"],
     ...COLORES,
-    ...[ENCABEZADO, ENCABEZADO.aspecto.campos, PIE, SECCION, estiloDe("recuadro"), estiloDe("grafica"), ...Object.values(BLOQUES)].flatMap(Object.keys),
+    ...[ENCABEZADO, ENCABEZADO.aspecto.campos, PIE, SECCION, ...Object.keys(BLOQUES).map(estiloDe), ...Object.values(BLOQUES)].flatMap(Object.keys),
   ];
   const valores = [FUENTES, ALINEACIONES, IDIOMAS, PIEZAS].flatMap(Object.keys).concat(DISPOSICIONES, ESPACIOS);
   for (const tipo of Object.keys(BLOQUES)) assert.ok(guiaSecciones.includes(`### ${tipo}: `), `Falta "### ${tipo}: …"`);
@@ -60,7 +60,8 @@ test("los ejemplos sueltos de las dos guías son JSON", () => {
 test("las guías se publican con el paquete y la versión es la misma en todas partes", () => {
   const { files, version } = JSON.parse(leer("../package.json"));
   for (const archivo of ["GUIA-IA.md", "GUIA-IA-SECCIONES.md"]) assert.ok(files.includes(archivo), archivo);
-  assert.equal(leer("../CHANGELOG.md").match(/^## (.+)$/m)[1], version);
+  // Encima de la última versión puede haber cambios sin publicar, que aún no tienen número.
+  assert.equal(leer("../CHANGELOG.md").match(/^## (\d.+)$/m)[1], version);
   for (const ruta of ["../README.md", "../demo/pagina.html"]) {
     const versiones = [...leer(ruta).matchAll(/rotativa[@#]v([\d.]+)/g)].map(([, numero]) => numero);
     assert.ok(versiones.length > 0 && versiones.every((numero) => numero === version), ruta);

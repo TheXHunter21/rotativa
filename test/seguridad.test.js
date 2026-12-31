@@ -34,7 +34,7 @@ const escapado = (texto) => texto.replace(/[&<>"']/g, (c) => ESPECIALES[c]);
 /** Datos con todos los campos rellenos; cada campo de texto lleva el texto dado. */
 const EJEMPLOS = {
   texto: (_campo, texto) => texto,
-  textos: (_campo, texto) => [texto, texto],
+  textos: ({ campos }, texto) => [texto, texto, ...(campos ? [rellenar(campos, texto)] : [])],
   booleano: () => true,
   entero: () => 1,
   opcion: ({ opciones }) => opciones[0],
@@ -92,7 +92,7 @@ const sinForma = (html) =>
     .replace(/ rt-grafica--(tumbada|vertical)| class="rt-tabla__larga"/g, "")
     .replace(/;?--rt-letras:\d+(?=[";])| rt-seccion--larga/g, "")
     .replace(/ style=""/g, "")
-    .replace(/ style="--rt-(letras|total):[\d.]+"/g, "")
+    .replace(/ style="--rt-(letras|total|largo):[\d.]+"/g, "")
     .replace(/(class="rt-caja") tabindex="0" role="region" aria-label="[^"]*"/g, "$1");
 
 /** Rutas de todos los valores de un objeto, incluidos los intermedios. */
@@ -110,17 +110,18 @@ function cambiar(objeto, ruta, valor) {
 
 test("un ataque en todos los campos a la vez solo produce texto", () => {
   for (const crear of [edicionCon, seccionesCon]) {
-    const inofensivo = renderizar(crear("MARCA"));
-    assert.deepEqual(validar(crear("MARCA")), []);
+    // Con un número, porque una variación de cero no lleva flecha.
+    const inofensivo = renderizar(crear("MARCA1"));
+    assert.deepEqual(validar(crear("MARCA1")), []);
     assert.ok(!inofensivo.includes("rt-aviso"));
     for (const ataque of ATAQUES) {
-      // Con letras a los lados, los recortes y la puntuación automática no cambian el resultado.
-      const texto = `a${ataque}b`;
+      // Con una letra delante y una cifra detrás, los recortes y la puntuación automática no cambian el resultado.
+      const texto = `a${ataque}b1`;
       // La imagen no admite caracteres de control: ese campo se comprueba en test/foto.test.js.
       const html = renderizar(JSON.parse(JSON.stringify(crear(texto)).replaceAll("\\u0000", "")));
       const limpio = escapado(texto.replaceAll("\u0000", ""));
       const sinEspacios = limpio.replace(/\s/g, "");
-      assert.equal(sinForma(html.replaceAll(limpio, "MARCA").replaceAll(sinEspacios, "MARCA")), sinForma(inofensivo), ataque);
+      assert.equal(sinForma(html.replaceAll(limpio, "MARCA1").replaceAll(sinEspacios, "MARCA1")), sinForma(inofensivo), ataque);
     }
   }
 });
@@ -152,7 +153,7 @@ test("ningún color, fuente ni medida escribe CSS libre", () => {
     "schibsted;color:red", "Arial", "constructor", "__proto__", "12px", "1e3", -1, 1e9, NaN, Infinity,
   ];
   // Un número, un código de color, una familia de fuente o una palabra clave, o los anchos de las columnas.
-  const segura = /^--rt-[a-z-]+:(#[0-9a-f]{6}|[\w "',./%-]+|minmax\(0,[\d.]+fr\)( minmax\(0,[\d.]+fr\))*)$/i;
+  const segura = /^--rt-[a-z-]+:(#[0-9a-f]{6}([0-9a-f]{2})?|[\w "',./%-]+|minmax\(0,[\d.]+fr\)( minmax\(0,[\d.]+fr\))*)$/i;
   const edicion = seccionesCon("texto");
   for (const ruta of rutas(edicion)) {
     for (const ataque of ataques) {

@@ -1,0 +1,18 @@
+/* Opcional. Da a toda la hoja impresa los márgenes, el fondo y el número de página de la plantilla secciones.
+
+   rotativa.css ya lo hace, pero solo en las hojas de la publicación, con un @page con nombre. Firefox olvida ese
+   nombre en algunas hojas y pone en ellas sus propios márgenes. Esta regla sin nombre lo evita.
+
+   Cambia los márgenes de toda la página: cárgala solo si la página contiene nada más que una publicación de la
+   plantilla secciones. Con la plantilla clasica no la uses, porque quita los márgenes laterales. */
+@page {
+  size: A4 portrait;
+  margin: 12mm 0 14mm;
+  background: var(--rt-hoja, white);
+
+  @bottom-center {
+    content: counter(page);
+    color: var(--rt-numero-hoja);
+    font: 9pt var(--rt-fuente-datos);
+  }
+}

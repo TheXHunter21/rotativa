@@ -12,13 +12,23 @@
   body { margin: 0; background: var(--rt-papel); color: var(--rt-tinta); font-family: var(--rt-fuente-texto); }
   main { max-width: 1200px; margin: 0 auto; padding: 32px 24px; }
   h2 { margin: 48px 0 20px; font: 600 16px/1.3 var(--rt-fuente-datos); color: var(--rt-acento); }
+  main > [id] { scroll-margin-top: 60px; }
   .muestra + .muestra { margin-top: 32px; }
   .pareja { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
   .pareja .muestra { margin-top: 0; }
+  .nombre { margin: 0 0 10px; color: var(--rt-tinta-suave); font: 13px/1.4 ui-monospace, Consolas, monospace; }
+  nav { font: 14px/1.4 system-ui, sans-serif; }
+  nav a { display: inline-block; margin-right: 14px; padding: 5px 0; color: var(--rt-acento); }
+  @media print { nav { display: none; } }
 </style>
 </head>
 <body>
 <main>
+  <nav>
+    <a href="index.html">← Volver a la demo</a>
+    <div id="indice"></div>
+  </nav>
+
   <h2>cabecera</h2>
   <div id="cabecera"></div>
 
@@ -28,20 +38,29 @@
   <h2>pie</h2>
   <div id="pie"></div>
 
-  <h2>titular: niveles 1, 2 y 3</h2>
+  <h2>titular: niveles 1, 2 y 3, y sus formas</h2>
   <div id="titular"></div>
 
   <h2>foto: con imagen, pendiente de imagen, recortada, a la derecha y sin descripción</h2>
   <div id="foto" class="pareja"></div>
 
-  <h2>cita: con autor y sin autor</h2>
+  <h2>cita: con autor, sin autor y sus formas</h2>
   <div id="cita" class="pareja"></div>
 
   <h2>breve: con fuente y sin fuente</h2>
   <div id="breve" class="pareja"></div>
 
-  <h2>recuadro: con marco y sin marco</h2>
+  <h2>recuadro: con marco, sin marco y sus demás formas</h2>
   <div id="recuadro" class="pareja"></div>
+
+  <h2>destacado: los cuatro iconos con su color</h2>
+  <div id="destacado" class="pareja"></div>
+
+  <h2>plegable</h2>
+  <div id="plegable"></div>
+
+  <h2>definicion</h2>
+  <div id="definicion" class="pareja"></div>
 
   <h2>palabra: completa y con lo mínimo</h2>
   <div id="palabra" class="pareja"></div>
@@ -52,13 +71,13 @@
   <h2>texto: con marcas y letra capital, en dos columnas</h2>
   <div id="texto"></div>
 
-  <h2>lista: puntos, números y casillas</h2>
+  <h2>lista: todas sus formas</h2>
   <div id="lista" class="pareja"></div>
 
   <h2>cifra</h2>
   <div id="cifra" class="pareja"></div>
 
-  <h2>tabla</h2>
+  <h2>tabla: con las dos cabeceras y solo con la de la columna</h2>
   <div id="tabla"></div>
 
   <h2>grafica: barras, barras tumbadas y línea</h2>
@@ -67,23 +86,30 @@
   <h2>formula</h2>
   <div id="formula" class="pareja"></div>
 
-  <h2>codigo</h2>
+  <h2>codigo: claro, oscuro, con números y con notas</h2>
   <div id="codigo"></div>
 
-  <h2>referencias: ordenadas y con sangría francesa</h2>
+  <h2>referencias: ordenadas, con sangría francesa o con iconos</h2>
   <div id="referencias"></div>
 
   <h2>rejilla: proporciones 2, 5 y 2, con hilos</h2>
   <div id="rejilla"></div>
 
-  <h2>filete: fino, grueso, doble, corto y adorno</h2>
+  <h2>filete: todas sus formas y las cuatro líneas con icono</h2>
   <div id="filete"></div>
 </main>
 <script type="module">
-  import { articulo, breve, cabecera, cifra, cita, codigo, encabezado, filete, formula, foto, grafica, lista, palabra, pie, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
+  import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, palabra, pie, plegable, recuadro, referencias, rejilla, tabla, texto, titular } from "../src/rotativa.js";
 
+  /** Dibuja los ejemplos de un componente. Cada uno es su HTML o, si conviene saber cómo se pide, [nombre, HTML]. */
   const mostrar = (id, ejemplos) => {
-    document.getElementById(id).innerHTML = ejemplos.map((html) => `<div class="muestra">${html}</div>`).join("");
+    document.getElementById(id).innerHTML = ejemplos
+      .map((ejemplo) => {
+        const [nombre, html] = Array.isArray(ejemplo) ? ejemplo : ["", ejemplo];
+        return `<div class="muestra">${nombre && `<p class="nombre">${nombre}</p>`}${html}</div>`;
+      })
+      .join("");
+    document.querySelector("#indice").insertAdjacentHTML("beforeend", `<a href="#${id}">${id}</a>`);
   };
 
   mostrar("cabecera", [
@@ -99,7 +125,8 @@
     cabecera({ nombre: "El Faro", fecha: "2026-12-26" }),
   ]);
 
-  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) =>
+  mostrar("encabezado", ["linea", "izquierda", "centro"].map((disposicion) => [
+    disposicion,
     encabezado({
       nombre: "Cuaderno de Ciencias",
       lema: "Física I",
@@ -107,8 +134,8 @@
       edicion: "Curso 2026-27",
       logos: [{ imagen: "img/tierra.svg", alternativo: "Emblema del cuaderno" }],
       aspecto: { disposicion },
-    })
-  ));
+    }),
+  ]));
 
   mostrar("pie", [pie({ texto: "Facultad de Ciencias, Física I. Curso 2026-27." })]);
 
@@ -126,6 +153,9 @@
       nivel: 2,
     }),
     titular({ titulo: "Las muestras de roca viajan a Houston", nivel: 3 }),
+    ["antetitulo", titular({ antetitulo: "Carrera espacial", titulo: "Con antetítulo", nivel: 2 })],
+    ...["marcador", "banda", "linea"].map((forma) => [forma, titular({ forma, titulo: "La Luna, en directo", nivel: 2 })]),
+    ["numerado", titular({ forma: "numerado", numero: "2.1", titulo: "La Luna, en directo", nivel: 2 })],
   ]);
 
   mostrar("foto", [
@@ -158,11 +188,20 @@
   ]);
 
   mostrar("cita", [
-    cita({
+    ["normal", cita({
       texto: "Es un pequeño paso para un hombre, pero un gran salto para la humanidad",
       autor: "Neil Armstrong",
-    }),
-    cita({ texto: "La Tierra cabía detrás de un pulgar" }),
+    })],
+    ["normal, sin autor", cita({ texto: "La Tierra cabía detrás de un pulgar" })],
+    ...["comillas-grandes", "lineas", "color"].map((forma) => [
+      forma,
+      cita({ forma, texto: "Estudiar de noche no debería ser un privilegio", autor: "Delegación de estudiantes" }),
+    ]),
+    ...["globo", "globo-borde"].map((forma) => [
+      forma,
+      cita({ forma, texto: "Llegué a las nueve y ya no quedaba una mesa libre", autor: "Una estudiante de 2.º", imagen: "img/retrato.svg", alternativo: "Retrato dibujado" }),
+    ]),
+    ["globo, sin imagen", cita({ forma: "globo", texto: "Volveré mañana, pero antes", autor: "Un estudiante de 1.º" })],
   ]);
 
   mostrar("breve", [
@@ -182,7 +221,9 @@
     }),
   ]);
 
-  mostrar("recuadro", [true, false].map((marco) =>
+  const formas = ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "parche", "recortable"];
+  mostrar("recuadro", [true, false].map((marco) => [
+    marco ? "doble" : "doble, sin marco",
     recuadro({
       titulo: "Tal día como hoy",
       marco,
@@ -190,8 +231,33 @@
         { titulo: "1798", texto: "Napoleón vence en la batalla de las Pirámides." },
         { titulo: "1899", texto: "Nace en Oak Park el escritor Ernest Hemingway." },
       ],
-    })
-  ));
+    }),
+  ]).concat(formas.map((forma) => [
+    forma,
+    recuadro({ titulo: "Fechas clave", forma, contenido: [{ texto: "El 12 de enero empieza el horario nocturno." }] }),
+  ])));
+
+  mostrar("destacado", [
+    destacado({ icono: "bombilla", texto: "**Truco.** Comprueba las unidades antes de sustituir los números." }),
+    destacado({ icono: "aviso", texto: "**Cuidado.** La pila vacía lanza una excepción." }),
+    destacado({ icono: "informacion", texto: "**Nota.** Los datos son del curso pasado." }),
+    destacado({ icono: "chincheta", texto: "**Recuerda.** Se entrega el viernes a las 23:59." }),
+    destacado({ icono: "atomo", texto: "Con otro icono, el color es el de los fondos del tema." }),
+  ]);
+
+  mostrar("plegable", [
+    plegable({
+      contenido: [
+        { titulo: "¿Qué es una cola?", texto: "Una lista en la que sale primero lo que entró primero.", abierto: true },
+        { titulo: "¿Y una pila?", texto: "Una lista en la que sale primero lo **último** que entró. En Java se usa `push()`." },
+      ],
+    }),
+  ]);
+
+  mostrar("definicion", [
+    definicion({ termino: "Entropía", detalle: "nombre, Física", texto: "Medida del desorden de un sistema." }),
+    definicion({ termino: "Pila", texto: "Lista en la que sale primero lo último que entró." }),
+  ]);
 
   mostrar("palabra", [
     palabra({
@@ -229,15 +295,32 @@
       columnas: 2,
       capital: true,
     }),
+    texto({ texto: "La capital de Australia es ||Canberra||, no Sídney. En Java, `push()` añade un elemento a una pila." }),
   ]);
 
-  mostrar("lista", ["puntos", "numeros", "casillas"].map((forma) =>
-    lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] })
-  ));
+  mostrar("lista", [
+    ...["puntos", "numeros", "casillas"].map((forma) => [
+      forma,
+      lista({ forma, puntos: ["Busca un cielo **sin luces**", "Espera veinte minutos", "Apunta lo que veas"] }),
+    ]),
+    ...["romanos", "letras", "circulos", "estrellas"].map((forma) => [
+      forma,
+      lista({ forma, puntos: ["Leer el tema", "Hacer el esquema", "Repasar en grupo"] }),
+    ]),
+    ["check, con un punto en equis", lista({ forma: "check", puntos: ["Citar cada fuente", { texto: "Copiar sin citar", marca: "equis" }] })],
+    ["casillas, con marca check", lista({ forma: "casillas", marca: "check", puntos: [{ texto: "Leer el tema", marcada: true }, "Repasar ||las derivadas||"] })],
+    ["casillas, con marca equis", lista({ forma: "casillas", marca: "equis", puntos: [{ texto: "Dejarlo para el final", marcada: true }, "Olvidar las unidades"] })],
+  ]);
 
   mostrar("cifra", [
-    cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" }),
-    cifra({ valor: "27,3" }),
+    ["normal", cifra({ valor: "384.400 km", texto: "de distancia media entre la Tierra y la Luna" })],
+    ["normal, sin texto", cifra({ valor: "27,3" })],
+    ["decimales", cifra({ valor: "9,81 m/s²", forma: "decimales", texto: "aceleración de la gravedad" })],
+    ["proporcion", cifra({ valor: 9, segundo: 10, forma: "proporcion", texto: "estudiantes repasan la noche anterior" })],
+    ["normal, con variacion", cifra({ valor: 1240, variacion: "+12 %", texto: "más que el curso pasado" })],
+    ["cambio", cifra({ valor: 42, segundo: 67, forma: "cambio", texto: "aprobados antes y después del taller" })],
+    ["rango", cifra({ valor: 18, segundo: 25, forma: "rango", texto: "años tienen la mayoría" })],
+    ["normal, con margen", cifra({ valor: "2,01", margen: "0,02 s", texto: "periodo medido en el laboratorio" })],
   ]);
 
   mostrar("tabla", [
@@ -252,6 +335,7 @@
       ],
       nota: "Las filas cortas se completan con celdas vacías.",
     }),
+    tabla({ cabeceras: "columna", filas: [["Lunes", "Pilas\ny colas"], ["Martes", "Árboles"]] }),
   ]);
 
   mostrar("grafica", [
@@ -305,8 +389,21 @@
     codigo({
       lenguaje: "Java",
       codigo: "for (int dia = 1; dia <= 28; dia++) {\n    if (dia % 7 == 0) {\n        System.out.println(\"Cambia la fase: \" + dia);\n    }\n}",
-      texto: "Avisa cada siete días.",
+      texto: "Avisa **cada siete días**.",
     }),
+    codigo({
+      archivo: "fases.py",
+      codigo: "def fase(dia):\n    \"\"\"Nombre de la fase de la Luna.\"\"\"\n    nombres = [\"nueva\", \"creciente\", \"llena\", \"menguante\"]\n    return nombres[int(dia / 7.4)]  # 29,5 días en total",
+      tema: "oscuro",
+      numeros: true,
+      texto: "Cada fase dura unos `7,4` días.",
+      notas: [
+        { linea: 3, texto: "En orden, desde la luna nueva." },
+        { linea: 4, texto: "`int` quita los decimales." },
+        { linea: 4, texto: "Con más de 29 días, da un error." },
+      ],
+    }),
+    codigo({ codigo: "SELECT nombre FROM astros\nWHERE masa > 5.97 -- la Tierra", lenguaje: "SQL", cabecera: false }),
   ]);
 
   mostrar("referencias", [
@@ -318,6 +415,13 @@
         { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", editorial: "Johannes Petreius" },
       ],
     }),
+    referencias({
+      lista: [
+        { autor: "Copérnico, N.", anio: 1543, titulo: "De revolutionibus orbium coelestium", icono: "libro" },
+        { autor: "Galilei, G.", anio: 1610, titulo: "Sidereus nuncius", enlace: "https://es.wikipedia.org/wiki/Sidereus_nuncius", icono: "mundo", colorIcono: "#0b6646" },
+        { autor: "Newton, I.", anio: 1687, titulo: "Philosophiæ naturalis principia mathematica" },
+      ],
+    }),
   ]);
 
   const pieza = (titulo) => breve({ titulo, texto: "Cada pieza es el HTML de otro componente." });
@@ -326,8 +430,12 @@
   ]);
 
   mostrar("filete", [
-    ...["fino", "grueso", "doble", "corto", "adorno"].map((tipo) => filete({ tipo })),
-    filete({ grosor: 8 }),
+    ...["fino", "grueso", "doble", "corto", "adorno", "puntos", "guiones", "onda", "zigzag", "triple", "suave", "asteriscos", "recortable"]
+      .map((forma) => [forma, filete({ forma })]),
+    ["fino, con grosor 8", filete({ grosor: 8 })],
+    ["texto", filete({ forma: "texto", texto: "Parte II" })],
+    ...[["estrella", "sencilla"], ["atomo", "doble"], ["libro", "puntos"], ["luna", "suave"]]
+      .map(([icono, linea]) => [`icono, con ${icono} y línea ${linea}`, filete({ forma: "icono", icono, linea })]),
   ]);
 </script>
 </body>

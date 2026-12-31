@@ -25,11 +25,11 @@
       "contenido": [
         [
           { "id": "e4", "tipo": "titular", "datos": { "titulo": "Con for, si sabes cuántas veces" } },
-          { "id": "e5", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int suma = 0;\nfor (int i = 1; i <= 10; i++) {\n    suma += i;\n}\nSystem.out.println(suma);", "texto": "Suma los números del 1 al 10 y escribe 55." }, "estilo": { "fondo": "papel" } }
+          { "id": "e5", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int suma = 0;\nfor (int i = 1; i <= 10; i++) {\n    suma += i;\n}\nSystem.out.println(suma);", "texto": "Suma los números del 1 al 10 y escribe `55`.", "notas": [{ "linea": 2, "texto": "`i` vale 1, 2, 3… hasta 10." }] }, "estilo": { "numeros": true } }
         ],
         [
           { "id": "e6", "tipo": "titular", "datos": { "titulo": "Con while, si no lo sabes" } },
-          { "id": "e7", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int n = 100;\nint pasos = 0;\nwhile (n > 1) {\n    n = n / 2;\n    pasos++;\n}", "texto": "Cuenta cuántas veces se puede dividir 100 entre 2: son 6." }, "estilo": { "fondo": "papel" } }
+          { "id": "e7", "tipo": "codigo", "datos": { "lenguaje": "Java", "codigo": "int n = 100;\nint pasos = 0;\nwhile (n > 1) {\n    n = n / 2;\n    pasos++;\n}", "texto": "Cuenta cuántas veces se puede dividir 100 entre 2: son `6`." }, "estilo": { "numeros": true } }
         ]
       ]
     },

@@ -41,3 +41,40 @@ test("recuadro escapa el HTML malicioso", () => {
   assert.doesNotMatch(html, /<script/);
   assert.equal(html.split("&lt;script&gt;").length - 1, 3);
 });
+
+const NOTA = { titulo: "Idea clave", contenido: [{ texto: "Una pila devuelve lo último que entró." }] };
+const LARGA = { titulo: "Idea clave", contenido: [{ texto: "Una pila guarda datos y devuelve primero el último que entró. ".repeat(3) }] };
+
+test("recuadro sin forma, o con la doble, se dibuja como siempre", () => {
+  assert.equal(recuadro({ ...NOTA, forma: "doble" }), recuadro(NOTA));
+  assert.equal(recuadro({ ...NOTA, forma: "" }), recuadro(NOTA));
+  assert.doesNotMatch(recuadro(NOTA), /rt-recuadro--/);
+});
+
+test("recuadro cambia de forma, y sin marco conserva su silueta", () => {
+  for (const forma of ["fino", "redondeado", "discontinuo", "sombra", "titulo", "esquinas", "cuaderno", "doblada", "circular", "parche", "recortable"]) {
+    const html = recuadro({ ...NOTA, forma });
+    assert.match(html, new RegExp(`rt-recuadro--forma rt-recuadro--${forma}[ "]`));
+    assert.doesNotMatch(html, /sin-marco/);
+    assert.match(recuadro({ ...NOTA, forma, marco: false }), new RegExp(`rt-recuadro--${forma}[ "].*rt-recuadro--sin-marco|rt-recuadro--sin-marco.*rt-recuadro--${forma}`));
+  }
+  assert.throws(() => recuadro({ ...NOTA, forma: "nube" }), /forma/);
+});
+
+test("el recuadro con el título en el borde usa fieldset y legend, y solo el recortable lleva tijeras", () => {
+  assert.match(recuadro({ ...NOTA, forma: "titulo" }), /^<fieldset .*<legend .*Idea clave.*<\/legend>.*<\/fieldset>$/);
+  assert.match(recuadro({ ...NOTA, forma: "recortable" }), /<svg/);
+  assert.doesNotMatch(recuadro({ ...NOTA, forma: "recortable", marco: false }), /<svg/);
+  assert.doesNotMatch(recuadro({ ...NOTA, forma: "discontinuo" }), /<svg/);
+});
+
+test("un círculo crece con su texto y, si no cabe, no lleva tamaño: sale como un recuadro redondeado", () => {
+  const circulo = (datos, forma = "circular") => recuadro({ ...datos, forma }).match(/rt-recuadro--circulo-(\d)/)?.[1];
+  assert.equal(circulo({ titulo: "Tres", contenido: [{ texto: "Palabras justas" }] }), "1");
+  assert.equal(circulo(NOTA), "2");
+  assert.equal(circulo(NOTA, "parche"), "3");
+  assert.equal(circulo(LARGA), undefined);
+  assert.equal(circulo(LARGA, "parche"), undefined);
+  assert.equal(circulo({ titulo: "Electroencefalografista", contenido: [{ texto: "Una" }] }), undefined);
+  assert.equal(circulo(NOTA, "redondeado"), undefined);
+});

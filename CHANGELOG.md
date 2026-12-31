@@ -1,5 +1,49 @@
 # Cambios
 
+## 0.4.0
+
+Diseños nuevos para los bloques que ya había, y tres bloques más. Todos están en el «Catálogo de diseños» de la demo.
+
+### Qué cambia de aspecto
+
+Las ediciones de la 0.1, la 0.2 y la 0.3 siguen siendo válidas y no hay que tocar nada. Al actualizar, se ven igual salvo esto:
+
+| Qué cambia | Por qué | Cómo dejarlo como antes |
+|---|---|---|
+| Las **citas** llevan comillas « » y, en la plantilla `secciones`, van en cursiva. Si el texto ya traía comillas, no se repiten | Sin ellas, una cita podía confundirse con un título | `"comillas": false` y, en `estilo`, `"cursiva": false`. En un `articulo`, `comillas` va en su `cita` y `cursiva`, en el estilo del artículo |
+| El **código** sale en una caja con su nombre arriba y, en Java, C, C++, Python, JavaScript, SQL, HTML y CSS, con colores. Una sombra avisa de que una línea sigue a la derecha | Se lee mucho mejor, y en móvil no se veía que había más | La caja se queda. En `estilo`, `"cabecera": false` quita el nombre, y sin `lenguaje` ni `archivo` sale sin colores |
+| Un texto entre dos `` ` `` o entre `\|\|` en `texto`, `lista` y `tabla` se convierte en **código** o en **texto secreto** | Son las dos marcas nuevas | Quita esos signos del texto. También se leen ya las marcas en el `texto` de `codigo` |
+| En la **cabecera en línea**, los datos ocupan como mucho la mitad del ancho | Con muchos autores estrechaban el nombre | No se puede |
+
+Para que el código salga con su letra, JetBrains Mono, la página debe cargar las direcciones de `fuentesDe(edicion)`. Si no, usa la del sistema.
+
+### Bloques nuevos
+
+- `destacado`: un truco, un aviso o una nota, con su icono y su color.
+- `plegable`: preguntas que se abren al pulsarlas, sin JavaScript. En papel salen siempre abiertas.
+- `definicion`: un término y su significado.
+
+### Diseños nuevos
+
+- `titular`: `antetitulo` y `forma`, con `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados. Su `estilo` admite `fondo`. Con una fuente que es solo para títulos, el antetítulo usa la de los textos.
+- `cita`: `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
+- `lista`: seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
+- `cifra`: `forma`, `segundo`, `entre`, `variacion` y `margen`; en su `estilo`, `colorVariacion`.
+- `recuadro`: `forma`, con once dibujos nuevos; en su `estilo`, `colorBorde` y `grosor`. Un círculo en el que no cabe el texto sale como un recuadro redondeado.
+- `filete`: `forma`, con diez dibujos nuevos, `texto`, `icono` y `linea`; en su `estilo`, `colorIcono`. `tipo` sigue valiendo.
+- `tabla`: `cabeceras`; en su `estilo`, `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` y `fondo`.
+- `codigo`: `archivo` y `notas`, que señalan una línea; en su `estilo`, `tema`, `numeros` y `cabecera`. Su `texto` admite marcas. Al imprimir, una línea larga sigue debajo con un gancho.
+- `referencias`: `icono` y `colorIcono` en cada obra.
+- 26 iconos propios.
+- Quince fuentes: `jetbrains-mono`, `space-mono`, `lexend`, `patrick-hand`, `bungee-shade`, `bungee-inline`, `rampart`, `press-start`, `cutive-mono`, `cabin-sketch`, `bebas`, `dm-serif`, `bangers`, `stardos` y `righteous`. Con las de un solo grosor, `**negrita**` sale con un rotulador.
+
+### Lo demás
+
+- Dos marcas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. El campo `secreto` del `estilo` cambia cómo se tapa.
+- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`; los círculos en los que no cabe el texto y los campos que no se ven sin otra `forma`, con el tipo `forma`; y los colores nuevos que se ven mal.
+- `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
+- Las guías para IA son más compactas y resuelven las dudas que tenían los modelos al usarlas.
+
 ## 0.3.1
 
 - En móvil, una foto `rodeada` ocupa toda la columna aunque tenga `ancho`. Antes lo conservaba y quedaba diminuta, con el pie partido en varias líneas. En escritorio y al imprimir no cambia.

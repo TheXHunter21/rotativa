@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { generarEsquema } from "../herramientas/esquema.js";
 import * as componentes from "../src/componentes.js";
-import { ESTILOS, TEMAS, TIPOS_BLOQUE } from "../src/formato.js";
+import { BLOQUES, ESTILOS, TEMAS, TIPOS_BLOQUE } from "../src/formato.js";
+import { FUENTES } from "../src/fuentes.js";
 import * as rotativa from "../src/rotativa.js";
 
 const url = (ruta) => new URL(`../${ruta}`, import.meta.url);
@@ -37,6 +38,24 @@ test("cada componente es público y tiene pruebas, estilos y un ejemplo en la ga
   }
 });
 
+test("la galería dice cómo se llama cada forma", () => {
+  const galeria = leer("demo/componentes.html");
+  for (const tipo of ["titular", "cita", "recuadro", "lista", "cifra", "filete"]) {
+    const desde = galeria.indexOf(`mostrar("${tipo}"`);
+    // Las formas de un recuadro están en una lista, justo delante.
+    const ejemplos = galeria.slice(tipo === "recuadro" ? galeria.indexOf("const formas") : desde, galeria.indexOf("\n  mostrar(", desde + 1) >>> 0);
+    for (const forma of BLOQUES[tipo].forma.opciones) {
+      if (tipo === "titular" && forma === "normal") continue;
+      assert.match(ejemplos, new RegExp(`"${forma}[",]`), `Nombra ${tipo} con la forma ${forma} en demo/componentes.html`);
+    }
+  }
+});
+
+test("la demo enlaza el catálogo y los componentes sueltos, y desde ellos se vuelve", () => {
+  assert.match(leer("demo/index.html"), /href="#ejemplos\/catalogo".*\s+<a href="componentes\.html"/);
+  assert.match(leer("demo/componentes.html"), /<a href="index\.html">/);
+});
+
 test("cada componente es un tipo de bloque, y cada tipo de bloque un componente", () => {
   assert.deepEqual(
     [...TIPOS_BLOQUE, ...NO_SON_BLOQUES].sort(),
@@ -53,6 +72,18 @@ test("cada tipo de bloque sale en alguna publicación de la demo", () => {
   const publicaciones = ["demo/edicion.json", ...ejemplos.map((archivo) => `demo/ejemplos/${archivo}`)].map(leerJson);
   const usados = new Set(publicaciones.flatMap(bloquesDe).map(({ tipo }) => tipo));
   for (const tipo of TIPOS_BLOQUE) assert.ok(usados.has(tipo), `Añade un bloque ${tipo} a una publicación de demo/ejemplos`);
+});
+
+test("cada forma y cada fuente salen en el catálogo o en otra publicación de la demo", () => {
+  const publicaciones = ["demo/edicion.json", ...ejemplos.map((archivo) => `demo/ejemplos/${archivo}`)].map(leerJson);
+  const bloques = publicaciones.flatMap(bloquesDe);
+  for (const [tipo, { forma }] of Object.entries(BLOQUES)) {
+    for (const opcion of forma?.opciones.slice(1) ?? []) {
+      assert.ok(bloques.some((bloque) => bloque.tipo === tipo && bloque.datos.forma === opcion), `Añade ${tipo} con la forma ${opcion} a demo/ejemplos/catalogo.json`);
+    }
+  }
+  const texto = JSON.stringify(publicaciones);
+  for (const fuente of Object.keys(FUENTES)) assert.ok(texto.includes(`"${fuente}"`), `Añade la fuente ${fuente} a demo/ejemplos/catalogo.json`);
 });
 
 test("las publicaciones de ejemplo no tienen errores, sus imágenes existen y están en el selector", () => {

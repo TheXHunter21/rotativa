@@ -18,18 +18,23 @@ import {
 } from "../src/formato.js";
 import { MAX_NIVELES, PIEZAS } from "../src/formulas.js";
 
-const VACIOS = ["", null];
 const ref = (nombre) => ({ $ref: `#/$defs/${nombre}` });
 const oVacio = (regla) => ({ anyOf: [ref("vacio"), regla] });
 /** Una lista de piezas. Pasado el último nivel solo puede estar vacía. */
 const refPiezas = (nivel) => (nivel > MAX_NIVELES ? { type: "array", maxItems: 0 } : ref(`piezas${nivel}`));
-const opcional = (opciones) => ({ enum: [...opciones, ...VACIOS] });
+const opcional = (opciones) => oVacio({ enum: opciones });
 
 /** Regla de JSON Schema de cada clase de campo. Deben ser las mismas clases que en validar.js. */
 const CLASES = {
   texto: (campo) => ref(campo.obligatorio ? "textoObligatorio" : "textoOpcional"),
-  textos: (campo) =>
-    campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("textoOpcional") }),
+  textos: (campo) => {
+    if (campo.campos) {
+      const regla = reglaObjeto(campo.campos);
+      const lista = { type: "array", items: { anyOf: [ref("textoOpcional"), regla] } };
+      return campo.obligatorio ? { ...lista, contains: { anyOf: [ref("textoObligatorio"), regla] } } : oVacio(lista);
+    }
+    return campo.obligatorio ? ref("textosObligatorios") : oVacio({ type: "array", items: ref("textoOpcional") });
+  },
   booleano: (campo) => (campo.obligatorio ? { type: "boolean" } : opcional([true, false])),
   entero: (campo) => {
     const regla = { type: "integer", minimum: 1 };

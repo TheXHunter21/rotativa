@@ -1,0 +1,723 @@
+{
+  "version": 1,
+  "plantilla": "secciones",
+  "tema": "clasico",
+  "colores": {
+    "principal": "#1746c7",
+    "secundario": "#ffe9a8",
+    "papel": "#ffffff",
+    "tinta": "#10182b"
+  },
+  "fuentes": {
+    "titulos": "schibsted",
+    "textos": "stix"
+  },
+  "cabecera": {
+    "nombre": "El Cuaderno",
+    "lema": "Todo lo de la 0.3",
+    "autor": "Ana Ruiz",
+    "edicion": "Número 3",
+    "lugar": "Madrid",
+    "fecha": "2026-12-28",
+    "logos": [
+      {
+        "imagen": "img/tierra.svg",
+        "alternativo": "La Tierra"
+      }
+    ],
+    "aspecto": {
+      "disposicion": "centro",
+      "tamano": 60,
+      "color": "papel",
+      "fondo": "principal",
+      "linea": 4,
+      "altoLogos": 40
+    }
+  },
+  "secciones": [
+    {
+      "id": "s4",
+      "columnas": [
+        12
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b1",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "Una edición de la 0.3",
+              "subtitulos": [
+                "Debe verse siempre igual"
+              ]
+            },
+            "estilo": {
+              "tamano": 48,
+              "alineacion": "centro",
+              "color": "principal"
+            }
+          },
+          {
+            "id": "b2",
+            "tipo": "filete",
+            "datos": {
+              "tipo": "adorno",
+              "grosor": 2
+            },
+            "estilo": {
+              "color": "principal"
+            }
+          },
+          {
+            "id": "b3",
+            "tipo": "texto",
+            "datos": {
+              "texto": "Un texto con **negrita**, *cursiva* y un [enlace](https://ejemplo.es).\n\nOtro párrafo.",
+              "columnas": 2,
+              "capital": true
+            },
+            "estilo": {
+              "alineacion": "justificado"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s8",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b5",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg",
+              "alternativo": "La Tierra",
+              "pie": "Sin medidas",
+              "credito": "Ilustración: rotativa"
+            }
+          }
+        ],
+        [
+          {
+            "id": "b6",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg",
+              "alternativo": "La Tierra",
+              "pie": "Al 60 %",
+              "ancho": 60,
+              "recorte": "1:1",
+              "encuadre": [
+                65,
+                40
+              ]
+            },
+            "estilo": {
+              "alineacion": "derecha",
+              "color": "principal"
+            }
+          }
+        ],
+        [
+          {
+            "id": "b7",
+            "tipo": "foto",
+            "datos": {
+              "alternativo": "Una foto pendiente",
+              "ancho": 70
+            }
+          }
+        ]
+      ],
+      "espacio": "justo"
+    },
+    {
+      "id": "s18",
+      "columnas": [
+        8,
+        4
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b9",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg",
+              "alternativo": "La Tierra",
+              "ancho": 40,
+              "rodeada": "izquierda"
+            }
+          },
+          {
+            "id": "b10",
+            "tipo": "texto",
+            "datos": {
+              "texto": "El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto. El texto rodea la foto."
+            }
+          },
+          {
+            "id": "b11",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg",
+              "alternativo": "La Tierra",
+              "rodeada": "derecha"
+            }
+          },
+          {
+            "id": "b12",
+            "tipo": "texto",
+            "datos": {
+              "texto": "También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado. También por el otro lado."
+            }
+          },
+          {
+            "id": "b13",
+            "tipo": "filete",
+            "datos": {
+              "tipo": "doble"
+            }
+          }
+        ],
+        [
+          {
+            "id": "b14",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Agenda",
+              "contenido": [
+                {
+                  "titulo": "Lunes",
+                  "texto": "Examen"
+                }
+              ]
+            },
+            "estilo": {
+              "fondo": "principal"
+            }
+          },
+          {
+            "id": "b15",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "2,01 s",
+              "texto": "un periodo"
+            },
+            "estilo": {
+              "color": "principal"
+            }
+          },
+          {
+            "id": "b16",
+            "tipo": "cita",
+            "datos": {
+              "texto": "Una frase",
+              "autor": "Ana Ruiz"
+            },
+            "estilo": {
+              "cursiva": true
+            }
+          },
+          {
+            "id": "b17",
+            "tipo": "breve",
+            "datos": {
+              "titulo": "Breve",
+              "texto": "Una noticia corta.",
+              "fuente": "Agencia"
+            }
+          }
+        ]
+      ],
+      "linea": true
+    },
+    {
+      "id": "s22",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b19",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "Llueve el doble en mayo",
+              "forma": "barras",
+              "datos": [
+                {
+                  "nombre": "Abril",
+                  "valor": "12,5"
+                },
+                {
+                  "nombre": "Mayo",
+                  "valor": "25"
+                },
+                {
+                  "nombre": "Junio",
+                  "valor": "8"
+                }
+              ],
+              "nota": "Litros por metro cuadrado."
+            }
+          }
+        ],
+        [
+          {
+            "id": "b20",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "Llueve el doble en mayo",
+              "forma": "linea",
+              "datos": [
+                {
+                  "nombre": "Abril",
+                  "valor": "12,5"
+                },
+                {
+                  "nombre": "Mayo",
+                  "valor": "25"
+                },
+                {
+                  "nombre": "Junio",
+                  "valor": "8"
+                }
+              ],
+              "nota": "Litros por metro cuadrado."
+            },
+            "estilo": {
+              "color": "#8a3b12"
+            }
+          }
+        ],
+        [
+          {
+            "id": "b21",
+            "tipo": "grafica",
+            "datos": {
+              "titulo": "Llueve el doble en mayo",
+              "forma": "barras",
+              "datos": [
+                {
+                  "nombre": "Océano de las Tormentas",
+                  "valor": "2.592"
+                },
+                {
+                  "nombre": "Mar de las Lluvias",
+                  "valor": "1.146"
+                }
+              ],
+              "nota": "Litros por metro cuadrado."
+            },
+            "estilo": {
+              "tamano": 20,
+              "negrita": false
+            }
+          }
+        ]
+      ],
+      "fondo": "secundario",
+      "fondosColumnas": [
+        null,
+        null,
+        "principal"
+      ]
+    },
+    {
+      "id": "s29",
+      "columnas": [
+        6,
+        6
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b23",
+            "tipo": "tabla",
+            "datos": {
+              "titulo": "Tabla",
+              "filas": [
+                [
+                  "Mes",
+                  "Total"
+                ],
+                [
+                  "Mayo",
+                  "**25**"
+                ]
+              ],
+              "nota": "Una nota."
+            }
+          },
+          {
+            "id": "b24",
+            "tipo": "lista",
+            "datos": {
+              "puntos": [
+                "Uno",
+                "Dos"
+              ],
+              "forma": "casillas"
+            }
+          },
+          {
+            "id": "b25",
+            "tipo": "palabra",
+            "datos": {
+              "palabra": "moon",
+              "idioma": "en",
+              "pronunciacion": "mun",
+              "significado": "luna",
+              "ejemplo": "The moon."
+            }
+          }
+        ],
+        [
+          {
+            "id": "b26",
+            "tipo": "formula",
+            "datos": {
+              "piezas": [
+                {
+                  "pieza": "raiz",
+                  "dentro": [
+                    {
+                      "pieza": "texto",
+                      "texto": "x^2 + 1"
+                    }
+                  ]
+                }
+              ],
+              "texto": "Una raíz."
+            }
+          },
+          {
+            "id": "b27",
+            "tipo": "codigo",
+            "datos": {
+              "codigo": "int a = 1;\nint b = a;",
+              "lenguaje": "Java",
+              "texto": "Dos variables."
+            },
+            "estilo": {
+              "fondo": "tinta"
+            }
+          },
+          {
+            "id": "b28",
+            "tipo": "referencias",
+            "datos": {
+              "titulo": "Bibliografía",
+              "lista": [
+                {
+                  "autor": "Ruiz, A.",
+                  "anio": "2020",
+                  "titulo": "Un libro",
+                  "editorial": "Editorial",
+                  "enlace": "https://ejemplo.es"
+                }
+              ]
+            }
+          }
+        ]
+      ],
+      "espacio": "amplio",
+      "centrado": true
+    },
+    {
+      "id": "s31",
+      "columnas": [
+        12
+      ],
+      "contenido": [
+        [
+          {
+            "id": "b30",
+            "tipo": "articulo",
+            "datos": {
+              "titulo": "Un artículo",
+              "subtitulos": [
+                "Con todo"
+              ],
+              "foto": {
+                "imagen": "img/tierra.svg",
+                "alternativo": "La Tierra",
+                "pie": "Un pie"
+              },
+              "parrafos": [
+                "Primer párrafo.",
+                "Segundo párrafo."
+              ],
+              "cita": {
+                "texto": "Una cita",
+                "despuesDe": 1
+              },
+              "columnas": 2,
+              "capital": true,
+              "firma": "Ana Ruiz",
+              "fuentes": [
+                "Agencia"
+              ]
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "n-s1",
+      "columnas": [
+        6,
+        6
+      ],
+      "contenido": [
+        [
+          {
+            "id": "n1",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg",
+              "alternativo": "La Tierra",
+              "ancho": 50,
+              "posicion": "derecha"
+            }
+          },
+          {
+            "id": "n2",
+            "tipo": "foto",
+            "datos": {
+              "imagen": "img/tierra.svg"
+            }
+          }
+        ],
+        [
+          {
+            "id": "n3",
+            "tipo": "grafica",
+            "datos": {
+              "datos": [
+                {
+                  "nombre": "Mayo",
+                  "valor": "2"
+                },
+                {
+                  "nombre": "Junio",
+                  "valor": "4,5"
+                }
+              ],
+              "nota": "En litros."
+            },
+            "estilo": {
+              "colorDatos": "#b42318"
+            }
+          },
+          {
+            "id": "n4",
+            "tipo": "filete",
+            "datos": {
+              "tipo": "corto"
+            },
+            "estilo": {
+              "color": "#cccccc"
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "n-s2",
+      "columnas": [
+        4,
+        4,
+        4
+      ],
+      "contenido": [
+        [
+          {
+            "id": "n5",
+            "tipo": "lista",
+            "datos": {
+              "forma": "puntos",
+              "puntos": [
+                "Uno con **marcas**",
+                "Dos"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "id": "n6",
+            "tipo": "lista",
+            "datos": {
+              "forma": "numeros",
+              "puntos": [
+                "Uno con **marcas**",
+                "Dos"
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "id": "n7",
+            "tipo": "lista",
+            "datos": {
+              "forma": "casillas",
+              "puntos": [
+                "Uno con **marcas**",
+                "Dos"
+              ]
+            }
+          }
+        ]
+      ],
+      "fondo": "secundario"
+    },
+    {
+      "id": "n-s3",
+      "columnas": [
+        3,
+        6,
+        3
+      ],
+      "contenido": [
+        [
+          {
+            "id": "n8",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Con marco",
+              "contenido": [
+                {
+                  "titulo": "1844",
+                  "texto": "Un texto."
+                }
+              ]
+            }
+          }
+        ],
+        [
+          {
+            "id": "n9",
+            "tipo": "titular",
+            "datos": {
+              "titulo": "En la central",
+              "subtitulos": [
+                "Uno",
+                "Dos"
+              ],
+              "nivel": 2
+            },
+            "estilo": {
+              "fuente": "caslon",
+              "negrita": true
+            }
+          },
+          {
+            "id": "n10",
+            "tipo": "filete",
+            "datos": {
+              "tipo": "grueso",
+              "grosor": 6
+            }
+          }
+        ],
+        [
+          {
+            "id": "n11",
+            "tipo": "recuadro",
+            "datos": {
+              "titulo": "Sin marco",
+              "marco": false,
+              "contenido": [
+                {
+                  "texto": "Otro texto."
+                }
+              ]
+            },
+            "estilo": {
+              "fondo": "principal"
+            }
+          }
+        ]
+      ],
+      "linea": true
+    },
+    {
+      "id": "n-s4",
+      "columnas": [
+        12
+      ],
+      "contenido": [
+        [
+          {
+            "id": "n12",
+            "tipo": "tabla",
+            "datos": {
+              "titulo": "Tabla",
+              "filas": [
+                [
+                  "Mes",
+                  "Total"
+                ],
+                [
+                  "Mayo",
+                  "**12**"
+                ],
+                [
+                  "Junio"
+                ]
+              ],
+              "nota": "Nota."
+            },
+            "estilo": {
+              "tamano": 18
+            }
+          },
+          {
+            "id": "n13",
+            "tipo": "cifra",
+            "datos": {
+              "valor": "2,01 s",
+              "texto": "tarda"
+            }
+          },
+          {
+            "id": "n14",
+            "tipo": "codigo",
+            "datos": {
+              "codigo": "a = 1"
+            }
+          },
+          {
+            "id": "n15",
+            "tipo": "cita",
+            "datos": {
+              "texto": "Una frase",
+              "autor": "Ana Ruiz"
+            },
+            "estilo": {
+              "alineacion": "centro"
+            }
+          }
+        ]
+      ],
+      "fondo": "principal"
+    }
+  ],
+  "pie": {
+    "texto": "Fin de la edición",
+    "alineacion": "derecha",
+    "color": "papel",
+    "fondo": "tinta"
+  }
+}

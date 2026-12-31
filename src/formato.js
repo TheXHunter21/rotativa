@@ -10,25 +10,37 @@ import {
   ALINEACIONES,
   ALTOS_LOGO,
   ANCHOS_FOTO,
+  CABECERAS_TABLA,
+  CIERRES_LISTA,
   COLUMNAS_ARTICULO,
   COLUMNAS_TEXTO,
   DISPOSICIONES,
   ENCUADRE,
+  FORMAS_CIFRA,
+  FORMAS_CITA,
+  FORMAS_FILETE,
   FORMAS_GRAFICA,
   FORMAS_LISTA,
+  FORMAS_RECUADRO,
+  FORMAS_TITULAR,
+  GROSORES_BORDE,
   GROSORES_FILETE,
   GROSORES_LINEA,
   IDIOMAS,
   LADOS_FOTO,
+  LINEAS_FILETE,
+  MARCAS_LISTA,
   MAX_COLUMNAS_TABLA,
   NIVELES,
   POSICIONES_FOTO,
   RECORTES,
   TAMANOS,
+  TEMAS_CODIGO,
   TIPOS_FILETE,
 } from "./componentes.js";
 import { falta } from "./datos.js";
 import { FUENTES } from "./fuentes.js";
+import { ICONOS } from "./iconos.js";
 
 export const VERSION = 1;
 export const TEMAS = ["clasico"];
@@ -66,7 +78,14 @@ const FOTO = {
   credito: texto,
 };
 
-const CITA = { texto: obligatorio(texto), autor: texto };
+const CITA = {
+  texto: con("Sin comillas: se ponen solas", obligatorio(texto)),
+  autor: texto,
+  forma: con("globo y globo-borde admiten la imagen de quien habla", opcion(FORMAS_CITA)),
+  comillas: con("false las quita", booleano),
+  imagen: con("La de quien habla. Solo en los globos", imagen),
+  alternativo: con("Qué se ve en la imagen", texto),
+};
 
 export const CABECERA = {
   nombre: obligatorio(texto),
@@ -94,7 +113,13 @@ export const BLOQUES = {
     firma: texto,
     fuentes: con("Solo los nombres, sin la palabra Fuentes", textos),
   },
-  titular: { titulo: obligatorio(texto), subtitulos: textos, nivel: opcion(NIVELES) },
+  titular: {
+    titulo: obligatorio(texto),
+    antetitulo: con("Texto corto encima del título", texto),
+    subtitulos: textos,
+    nivel: con("Con la forma numerado decide el número: 1 es un capítulo, 2 un apartado y 3 un subapartado", opcion(NIVELES)),
+    forma: con("numerado escribe solo su número: 1, 1.1, 1.2, 2…", opcion(FORMAS_TITULAR)),
+  },
   // Estos cinco son solo del bloque: la foto de un artículo ocupa siempre su ancho.
   foto: {
     ...FOTO,
@@ -113,7 +138,26 @@ export const BLOQUES = {
   recuadro: {
     titulo: obligatorio(texto),
     contenido: obligatorio(objetos({ titulo: texto, texto: obligatorio(texto) })),
-    marco: booleano,
+    forma: con("circular y parche son para unas 20 palabras como mucho: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
+    marco: con("false quita la línea, pero conserva la silueta de la forma", booleano),
+  },
+  destacado: {
+    icono: con("informacion si falta. bombilla, aviso, informacion y chincheta traen su propio color", opcion(ICONOS)),
+    texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+  },
+  plegable: {
+    contenido: obligatorio(
+      objetos({
+        titulo: con("Lo que se pulsa, por ejemplo una pregunta", obligatorio(texto)),
+        texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+        abierto: con("true si sale ya abierto. En papel lo están todos", booleano),
+      })
+    ),
+  },
+  definicion: {
+    termino: obligatorio(texto),
+    detalle: con("Por ejemplo: nombre, Física", texto),
+    texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
   },
   palabra: {
     palabra: obligatorio(texto),
@@ -122,22 +166,40 @@ export const BLOQUES = {
     significado: obligatorio(texto),
     ejemplo: texto,
   },
-  filete: { tipo: opcion(TIPOS_FILETE), grosor: numero(GROSORES_FILETE) },
+  filete: {
+    forma: opcion(FORMAS_FILETE),
+    tipo: con("Nombre antiguo de forma. Si están los dos, vale forma", opcion(TIPOS_FILETE)),
+    grosor: numero(GROSORES_FILETE),
+    texto: con("El que va dentro. Solo con la forma texto", texto),
+    icono: con("Solo con la forma icono; estrella si falta", opcion(ICONOS)),
+    linea: con("La que va a los lados. Solo con la forma icono", opcion(LINEAS_FILETE)),
+  },
   texto: {
-    texto: con("Admite **negrita**, *cursiva* y [enlaces](https://…). Una línea en blanco separa párrafos", obligatorio(texto)),
+    texto: con("Admite **negrita**, *cursiva*, [enlaces](https://…), `código` y ||secreto||. Una línea en blanco separa párrafos", obligatorio(texto)),
     columnas: opcion(COLUMNAS_TEXTO),
     capital: con("Primera letra grande", booleano),
   },
   lista: {
-    puntos: con("Admite las mismas marcas que texto", obligatorio(textos)),
+    puntos: con("Textos, con las mismas marcas que texto, u objetos", {
+      clase: "textos",
+      obligatorio: true,
+      campos: {
+        texto: obligatorio(texto),
+        marca: con("La de este punto, con las formas check, equis y casillas", opcion(MARCAS_LISTA)),
+        marcada: con("Solo con la forma casillas: true si sale ya marcada", booleano),
+      },
+    }),
     forma: opcion(FORMAS_LISTA),
+    cierre: con("Lo que va tras el número o la letra. No se usa en circulos", opcion(CIERRES_LISTA)),
+    marca: con("Solo con la forma casillas: permite pulsarlas y dice con qué se marcan", opcion(MARCAS_LISTA)),
   },
   tabla: {
-    filas: con("Lista de filas; la primera es la cabecera. Cada celda admite las mismas marcas que texto", {
+    filas: con("Lista de filas; la primera es la cabecera, salvo que cabeceras diga otra cosa. Cada celda admite las mismas marcas que texto", {
       clase: "filas",
       maxColumnas: MAX_COLUMNAS_TABLA,
       obligatorio: true,
     }),
+    cabeceras: con("Qué celdas son cabecera: la primera fila, la primera columna, ambas o ninguna", opcion(CABECERAS_TABLA)),
     titulo: texto,
     nota: texto,
   },
@@ -158,8 +220,16 @@ export const BLOQUES = {
   },
   codigo: {
     codigo: con("Se respetan los espacios y los saltos de línea", obligatorio(texto)),
-    lenguaje: con("Rótulo, por ejemplo Java", texto),
-    texto: con("Explicación", texto),
+    lenguaje: con("Rótulo. Con Java, C, C++, Python, JavaScript, SQL, HTML o CSS, el código sale en colores", texto),
+    archivo: con("Nombre del archivo, por ejemplo Pila.java. Sale arriba, y la explicación pasa dentro del marco", texto),
+    texto: con("Explicación. Admite las mismas marcas que texto", texto),
+    notas: con(
+      "Cada una señala una línea y sale debajo con su número",
+      objetos({
+        linea: con("Número de la línea, contando desde 1 la primera que no está en blanco", obligatorio(entero)),
+        texto: con("Admite las mismas marcas que texto", obligatorio(texto)),
+      })
+    ),
   },
   referencias: {
     lista: obligatorio(
@@ -169,11 +239,21 @@ export const BLOQUES = {
         titulo: obligatorio(texto),
         editorial: con("Editorial, revista o web", texto),
         enlace: con("https://, http:// o mailto:", { clase: "enlace" }),
+        icono: con("El de su tipo: libro, documento, prensa, mundo, video, birrete, balanza o datos, por ejemplo", opcion(ICONOS)),
+        colorIcono: con("Gris si falta", color),
       })
     ),
     titulo: texto,
   },
-  cifra: { valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)), texto },
+  cifra: {
+    valor: con("Tal como debe verse, por ejemplo 2,01 s", obligatorio(texto)),
+    texto,
+    forma: opcion(FORMAS_CIFRA),
+    segundo: con("El otro número. Solo con las formas proporcion, rango y cambio", texto),
+    entre: con("Lo que va entre los dos números. Si falta, de cada en proporcion y a en rango", texto),
+    variacion: con("Cuánto cambia, con su signo: +12 %. Sale con una flecha", texto),
+    margen: con("Margen de error, sin el signo ±: 0,02 s", texto),
+  },
 };
 
 /** Campos de una pieza de fórmula que está en un nivel. Sus huecos son del nivel siguiente. */
@@ -196,7 +276,47 @@ export function camposDePieza(tipo, nivel) {
 export const TIPOS_BLOQUE = Object.keys(BLOQUES);
 
 /** Tipos de bloque que pueden llevar un color de fondo propio. */
-const CON_FONDO = ["recuadro", "codigo"];
+const CON_FONDO = ["recuadro", "codigo", "titular", "cita", "destacado", "definicion", "tabla"];
+
+/** Tipos en los que el fondo es solo el de su forma, no el de toda su caja. */
+const FONDO_DE_FORMA = {
+  titular: "El de la banda o el del rotulador. Solo con esas dos formas",
+  cita: "Solo con las formas globo, globo-borde y color",
+  codigo: "El del marco. Los colores del código se adaptan a él",
+};
+
+/** Indica si el fondo que elige un bloque es el de toda su caja. */
+export const tieneFondo = (tipo) => CON_FONDO.includes(tipo) && !Object.hasOwn(FONDO_DE_FORMA, tipo);
+
+/** Tipos cuyos textos admiten marcas, como la negrita. */
+export const CON_MARCAS = ["texto", "lista", "tabla", "destacado", "plegable", "definicion", "codigo"];
+
+/** Cómo se ve un texto secreto. La primera es la de por defecto. */
+export const SECRETOS = ["tapado", "difuminado", "hueco"];
+
+/** Tipos de bloque que llevan un icono con su propio color. */
+const CON_ICONO = ["filete", "destacado"];
+
+/** Tipos de bloque con un borde del que se eligen el color y el grosor. */
+const CON_BORDE = ["recuadro", "definicion"];
+
+/** Los ajustes de una tabla. Cada uno va por su cuenta. */
+const DE_TABLA = {
+  resaltarFila: con("Resalta la fila al pasar el ratón, al tocarla o al llegar con el teclado", booleano),
+  lineasFilas: con("false quita las líneas entre las filas", booleano),
+  lineasColumnas: con("Líneas entre las columnas", booleano),
+  borde: con("Línea alrededor de la tabla", booleano),
+  colorCabecera: con("Fondo de la primera fila, si es cabecera", color),
+  colorColumna: con("Fondo de la primera columna, si es cabecera", color),
+  filasAlternas: con("Un fondo suave en una de cada dos filas", booleano),
+};
+
+/** El aspecto de un código. */
+const DE_CODIGO = {
+  tema: con("claro si falta", opcion(TEMAS_CODIGO)),
+  numeros: con("Números de línea. No se copian con el código", booleano),
+  cabecera: con("false quita la franja de arriba, con el lenguaje o el archivo", booleano),
+};
 
 const FUENTE = opcion(Object.keys(FUENTES));
 const ALINEACION = opcion(Object.keys(ALINEACIONES));
@@ -208,8 +328,18 @@ export function estiloDe(tipo) {
     fuente: FUENTE,
     tamano: con("Afecta a la parte principal del bloque", numero(TAMANOS)),
     color: con("Si falta, se elige uno que se lea bien", color),
-    ...(CON_FONDO.includes(tipo) || desconocido ? { fondo: color } : {}),
+    ...(CON_FONDO.includes(tipo) || desconocido
+      ? { fondo: !desconocido && Object.hasOwn(FONDO_DE_FORMA, tipo) ? con(FONDO_DE_FORMA[tipo], color) : color }
+      : {}),
+    ...(CON_ICONO.includes(tipo) || desconocido ? { colorIcono: con("Si falta, se elige según el icono y el fondo", color) } : {}),
+    ...(CON_BORDE.includes(tipo) || desconocido
+      ? { colorBorde: con("El de la línea del marco", color), grosor: con("El de la línea del marco", numero(GROSORES_BORDE)) }
+      : {}),
+    ...(tipo === "tabla" || desconocido ? DE_TABLA : {}),
+    ...(tipo === "codigo" || desconocido ? DE_CODIGO : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),
+    ...(tipo === "cifra" || desconocido ? { colorVariacion: con("El de la variación y su flecha. Si falta, el del texto", color) } : {}),
+    ...(CON_MARCAS.includes(tipo) || desconocido ? { secreto: con("Cómo se ve lo que va entre barras dobles", opcion(SECRETOS)) } : {}),
     alineacion: ALINEACION,
     negrita: booleano,
     cursiva: booleano,

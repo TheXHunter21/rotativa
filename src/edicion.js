@@ -1,10 +1,10 @@
 // renderizar: convierte una edición completa en HTML.
 
-import { leerPaleta } from "./colores.js";
+import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
-import { ErrorRotativa, esObjeto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { letrasDe, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
-import { ESTILOS, plantillaDe, TEMAS, TIPOS_BLOQUE } from "./formato.js";
+import { ErrorRotativa, esObjeto, esTexto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
+import { ajustesDeTabla, temaDeCodigo, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
 
@@ -16,7 +16,6 @@ const PLANTILLAS = {
 /** Fichas de las plantillas disponibles, con sus distribuciones y zonas. */
 export const fichas = Object.values(PLANTILLAS).map(({ ficha }) => ficha);
 
-const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
 const conocida = (valor, opciones) => (opciones.includes(valor) ? valor : opciones[0]);
 
 /**
@@ -35,7 +34,53 @@ function intentar(dibujar) {
 /** Atributo data- con el id de un bloque o de una sección, para saber qué se ha pulsado. */
 const marcar = (atributo, id) => (!falta(id) && esTexto(id) ? ` ${atributo}="${escapar(String(id))}"` : "");
 
-function dibujarBloque(bloque, aspecto, separado = false, variables = {}) {
+/**
+ * Lleva la cuenta de los titulares numerados de una edición. Un componente es puro y no conoce a los demás, así
+ * que el número lo calcula renderizar() y se lo pasa.
+ *
+ * Cuenta lo que hay, no lo que falta: el primero es siempre 1 y un salto de nivel no deja ceros. Los niveles
+ * 2, 2, 3, 1 dan 1, 2, 2.1 y 3; los niveles 1, 3, 2 dan 1, 1.1 y 1.2.
+ *
+ * @returns {(nivel: number) => string}
+ */
+function crearNumeracion() {
+  const abiertos = [];
+  return (nivel) => {
+    let anterior = 0;
+    while (abiertos.length > 0 && abiertos.at(-1).nivel >= nivel) anterior = abiertos.pop().cuenta;
+    abiertos.push({ nivel, cuenta: anterior + 1 });
+    return abiertos.map(({ cuenta }) => cuenta).join(".");
+  };
+}
+
+/** Lado de un titular con línea en la plantilla secciones: el de la alineación del bloque. */
+const ladoDe = ({ estilo }) => (componentes.LADOS_TITULAR.includes(estilo?.alineacion) ? estilo.alineacion : "izquierda");
+
+/** Lo que el estilo de un código cambia en su HTML. Con un fondo propio, el tema no se usa. */
+function aspectoDeCodigo(estilo, paleta) {
+  const si = (campo) => (typeof estilo?.[campo] === "boolean" ? { [campo]: estilo[campo] } : {});
+  return { tema: temaDeCodigo(estilo, paleta) ?? "", ...si("numeros"), ...si("cabecera") };
+}
+
+/** Datos de una bibliografía con el color de cada icono ya convertido en su código: un componente no conoce la paleta. */
+function conColores(datos, paleta) {
+  if (!Array.isArray(datos?.lista)) return datos;
+  const lista = datos.lista.map((obra) => (obra?.colorIcono ? { ...obra, colorIcono: resolverColor(obra.colorIcono, paleta) ?? obra.colorIcono } : obra));
+  return { ...datos, lista };
+}
+
+/** Clases de un bloque según su estilo: cómo se ven sus secretos y los ajustes de una tabla. */
+function clasesDeEstilo(bloque, variables) {
+  const { tipo, estilo } = bloque;
+  const conSecreto = CON_MARCAS.includes(tipo) && SECRETOS.indexOf(estilo?.secreto) > 0;
+  return [...(conSecreto ? [estilo.secreto] : []), ...ajustesDeTabla(bloque, variables)].map((nombre) => ` rt-bloque--${nombre}`).join("");
+}
+
+/**
+ * @param {(nivel: number) => string} numerar la cuenta de los titulares de esta edición
+ * @param {object|null} [variables] las del estilo del bloque, o null en una plantilla que no lo admite
+ */
+function dibujarBloque(numerar, bloque, aspecto, separado = false, variables = null) {
   const html = intentar(() => {
     if (falta(bloque.tipo)) throw new ErrorRotativa("A este bloque le falta el tipo.");
     if (!TIPOS_BLOQUE.includes(bloque.tipo)) {
@@ -45,11 +90,15 @@ function dibujarBloque(bloque, aspecto, separado = false, variables = {}) {
     for (const [campo, valor] of Object.entries(aspecto)) {
       if (falta(datos[campo])) datos[campo] = valor;
     }
+    if (bloque.tipo === "titular" && datos.forma === "numerado") {
+      const nivel = datos.nivel ?? componentes.NIVELES[0];
+      datos.numero = componentes.NIVELES.includes(nivel) ? numerar(nivel) : "";
+    }
     return componentes[bloque.tipo](datos);
   });
   const id = marcar("data-rt-bloque", bloque.id);
-  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables.papel ? " rt-bloque--fondo" : ""}`;
-  return `<div class="${clases}"${id}${escribirEstilo(variables)}>${html}</div>`;
+  const clases = `rt-bloque${separado ? " rt-bloque--separado" : ""}${variables?.papel ? " rt-bloque--fondo" : ""}${variables ? clasesDeEstilo(bloque, variables) : ""}`;
+  return `<div class="${clases}"${id}${escribirEstilo(variables ?? {})}>${html}</div>`;
 }
 
 function dibujarClasica(edicion) {
@@ -65,7 +114,7 @@ function dibujarClasica(edicion) {
     },
     {
       cabecera: () => intentar(() => componentes.cabecera(edicion.cabecera ?? {})),
-      bloque: dibujarBloque,
+      bloque: dibujarBloque.bind(null, crearNumeracion()),
       texto: (valor) => (!falta(valor) && esTexto(valor) ? escapar(String(valor).trim()) : ""),
     }
   );
@@ -74,6 +123,7 @@ function dibujarClasica(edicion) {
 
 function dibujarSecciones(edicion) {
   const paleta = leerPaleta(edicion.colores);
+  const numerar = crearNumeracion();
 
   /** Cabecera y pie: opcionales, y con una caja que lleva sus colores. */
   const parte = (nombre, datos, dibujar, variables) =>
@@ -95,8 +145,16 @@ function dibujarSecciones(edicion) {
           ...variablesColor({ fondo }, paleta),
         }),
       fondo: (color) => escribirEstilo(variablesColor({ fondo: color }, paleta)),
-      bloque: (bloque, aspecto) =>
-        dibujarBloque(bloque, aspecto, false, { ...variablesBloque(bloque, paleta, edicion.fuentes), ...letrasDe(bloque) }),
+      bloque: (bloque, aspecto, fondos) => {
+        const detras = fondos.map((color) => resolverColor(color, paleta)).find(Boolean) ?? paleta.papel;
+        const segunEstilo = {
+          ...(bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {}),
+          ...(bloque.tipo === "tabla" && bloque.estilo?.resaltarFila === true ? { resaltable: true } : {}),
+          ...(bloque.tipo === "codigo" ? aspectoDeCodigo(bloque.estilo, paleta) : {}),
+        };
+        const pintado = bloque.tipo === "referencias" ? { ...bloque, datos: conColores(bloque.datos, paleta) } : bloque;
+        return dibujarBloque(numerar, pintado, { ...aspecto, ...segunEstilo }, false, variablesBloque(bloque, detras, paleta, edicion.fuentes));
+      },
     }
   );
   return { atributos: escribirEstilo(variablesPagina(edicion.fuentes, paleta)), cuerpo };

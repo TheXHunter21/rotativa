@@ -11,14 +11,22 @@
   form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; padding: 10px 24px; background: #161616; color: #fff; font: 14px/1.4 system-ui, sans-serif; }
   fieldset { display: contents; }
   form [hidden] { display: none; }
-  form a { margin-left: auto; color: inherit; }
-  details { padding: 10px 24px; background: #fff3cd; color: #161616; font: 14px/1.5 system-ui, sans-serif; }
+  form header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; flex-basis: 100%; }
+  form header p { flex: 1 1 20em; margin: 0; font-size: 16px; }
+  form select { min-height: 32px; font: inherit; }
+  form a { padding: 5px 0; color: inherit; }
+  details { padding: 10px 24px; background: #ececec; color: #161616; font: 14px/1.5 system-ui, sans-serif; }
   summary { cursor: pointer; }
   @media print { form, details { display: none; } }
 </style>
 </head>
 <body>
 <form id="opciones">
+  <header>
+    <p>rotativa convierte un JSON en una publicación: periódicos, revistas, informes y apuntes.</p>
+    <a href="#ejemplos/catalogo">Ver todos los diseños</a>
+    <a href="componentes.html">Componentes sueltos</a>
+  </header>
   <label>Publicación <select name="publicacion">
     <option value="ejemplos/periodico">Periódico
     <option value="ejemplos/revista">Revista
@@ -26,6 +34,7 @@
     <option value="ejemplos/debate">Debate
     <option value="ejemplos/apuntes">Apuntes
     <option value="ejemplos/programacion">Apuntes de programación
+    <option value="ejemplos/catalogo">Catálogo de diseños
     <option value="edicion">Portada clásica
   </select></label>
   <fieldset id="clasica" hidden>
@@ -35,7 +44,6 @@
     <label>Separador <select name="separador"><option>grueso<option>fino<option>doble</select></label>
     <label>Rótulo <select name="rotulo"><option>gotica<option>clasica<option>moderna</select></label>
   </fieldset>
-  <a href="componentes.html">Ver los componentes sueltos</a>
 </form>
 <details id="avisos" hidden><summary></summary><ul></ul></details>
 <div id="publicacion"></div>
@@ -61,7 +69,7 @@
   function mostrarAvisos(edicion) {
     const lista = avisos(edicion);
     panel.hidden = lista.length === 0;
-    panel.querySelector("summary").textContent = `Por revisar: ${lista.length}`;
+    panel.querySelector("summary").textContent = `Qué señala avisos() en este ejemplo: ${lista.length}`;
     panel.querySelector("ul").replaceChildren(
       ...lista.map(({ id, mensaje }) => {
         const punto = document.createElement("li");
@@ -86,8 +94,19 @@
     mostrarAvisos(completa);
   }
 
-  formulario.addEventListener("change", dibujar);
-  dibujar();
+  /** La publicación va también en la dirección, detrás de #, para enlazarla. */
+  function leerDireccion() {
+    const pedida = location.hash.slice(1);
+    if ([...formulario.publicacion.options].some(({ value }) => value === pedida)) formulario.publicacion.value = pedida;
+    dibujar();
+  }
+
+  formulario.addEventListener("change", () => {
+    history.replaceState(null, "", `#${formulario.publicacion.value}`);
+    dibujar();
+  });
+  addEventListener("hashchange", leerDireccion);
+  leerDireccion();
 </script>
 </body>
 </html>

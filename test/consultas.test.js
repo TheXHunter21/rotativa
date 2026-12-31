@@ -33,6 +33,8 @@ test("avisa de un color que se lee mal sobre el fondo que tiene detrás", () => 
   const codigo = (estilo) => tipos([bloque("codigo", { codigo: "a" }, estilo)]);
   assert.deepEqual(codigo({ color: "principal", fondo: "principal" }), ["b contraste"]);
   assert.deepEqual(codigo({ fondo: "principal" }), []);
+  assert.deepEqual(codigo({ color: "papel" }), []);
+  assert.deepEqual(codigo({ color: "papel", tema: "claro" }), ["b contraste"]);
 });
 
 test("la letra grande necesita menos contraste", () => {
@@ -135,8 +137,142 @@ test("fuentesDe devuelve solo las fuentes que se usan, sin repetir", () => {
   assert.deepEqual(nombres(edicion([breve({ fuente: "https://x.es/a.css" })], {}, { fuentes: { titulos: "constructor" } })), ["Old+Standard+TT", "Source+Serif+4"]);
 });
 
+test("fuentesDe pide la letra del código si hay alguno, en un bloque o en una frase", () => {
+  const pide = (...contenido) => fuentesDe(edicion(contenido)).some((direccion) => direccion.includes("JetBrains+Mono"));
+  assert.equal(pide(breve()), false);
+  assert.equal(pide(bloque("texto", { texto: "Un `texto`." })), true);
+  assert.equal(pide(bloque("codigo", { codigo: "a" })), true);
+});
+
+test("avisa del color del icono de una obra", () => {
+  const obra = (cambios) => tipos([bloque("referencias", { lista: [{ titulo: "T", ...cambios }] })]);
+  assert.deepEqual(obra({ icono: "libro", colorIcono: "secundario" }), ["b contraste"]);
+  assert.deepEqual(obra({ icono: "libro", colorIcono: "principal" }), []);
+  assert.deepEqual(obra({ colorIcono: "secundario" }), []);
+});
+
 test("fuentesDe incluye las del tema en la plantilla clasica", () => {
   const familias = (rotulo) => fuentesDe({ ...demo, estilo: { rotulo } }).join(" ");
   assert.match(familias("gotica"), /Unifraktur.*Old\+Standard.*Source\+Serif.*Archivo\+Narrow/);
   assert.doesNotMatch(familias("moderna"), /Unifraktur/);
+});
+
+test("avisa de una fuente que es solo para títulos en un texto largo", () => {
+  const mensaje = "La fuente bungee-shade es solo para títulos: en un texto largo cansa.";
+  assert.deepEqual(avisos(edicion([breve({ fuente: "bungee-shade" })])), [{ id: "b", tipo: "fuente", mensaje }]);
+  assert.deepEqual(avisos(edicion([breve()], {}, { fuentes: { titulos: "press-start", textos: "bungee-shade" } })), [
+    { id: "fuentes", tipo: "fuente", mensaje },
+  ]);
+  assert.deepEqual(tipos([bloque("titular", { titulo: "T" }, { fuente: "bungee-shade" }), breve({ fuente: "patrick-hand" })]), []);
+});
+
+test("el color de un titular con banda o rotulador se compara con ese fondo", () => {
+  const titular = (forma, estilo) => tipos([bloque("titular", { titulo: "T", forma }, estilo)]);
+  assert.deepEqual(titular("banda", { color: "papel" }), []);
+  assert.deepEqual(titular("normal", { color: "papel" }), ["b contraste"]);
+  assert.deepEqual(titular("banda", { color: "principal" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { color: "papel", fondo: "secundario" }), ["b contraste"]);
+  // El rotulador solo tapa media letra: tiene que leerse también sobre la página.
+  assert.deepEqual(titular("marcador", { fondo: "tinta" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { fondo: "tinta", color: "#ffffff" }), ["b contraste"]);
+  assert.deepEqual(titular("marcador", { fondo: "secundario" }), []);
+  // Sin esas formas, el fondo no se dibuja y no cuenta.
+  assert.deepEqual(titular("normal", { color: "papel", fondo: "principal" }), ["b contraste"]);
+});
+
+test("el color elegido para una banda o un globo también se mira en lo que va fuera de ellos", () => {
+  const con = (tipo, datos) => avisos(edicion([bloque(tipo, datos, { color: "#ffffff", fondo: "tinta" })])).map(({ mensaje }) => mensaje.split(":")[0]);
+  const banda = { titulo: "T", forma: "banda" };
+  assert.deepEqual(con("titular", { ...banda, subtitulos: [""], antetitulo: "" }), []);
+  assert.deepEqual(con("titular", { ...banda, subtitulos: ["S"] }), ["Lo que va fuera de la banda se lee mal"]);
+  assert.deepEqual(con("titular", { ...banda, antetitulo: "A" }), ["Lo que va fuera de la banda se lee mal"]);
+  const globo = { texto: "T", autor: "A", forma: "globo" };
+  assert.deepEqual(con("cita", globo), ["El nombre, que va fuera del globo, se lee mal"]);
+  assert.deepEqual(con("cita", { ...globo, imagen: "img/a.svg", alternativo: "R" }), []);
+});
+
+test("en un filete se miran por separado la línea, el texto y el icono", () => {
+  const filete = (datos, estilo) => avisos(edicion([bloque("filete", datos, estilo)])).map(({ mensaje }) => mensaje.slice(0, 8));
+  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "secundario" }), ["El icono"]);
+  // Un gris a 2:1 basta para una línea suave, pero no para reconocer un dibujo.
+  assert.deepEqual(filete({ forma: "icono" }, { color: "#b4b4b4", colorIcono: "#b4b4b4" }), ["El icono"]);
+  // Sin icono, su color no se usa.
+  assert.deepEqual(filete({ forma: "onda" }, { colorIcono: "secundario" }), []);
+  assert.deepEqual(filete({ forma: "icono" }, { colorIcono: "principal" }), []);
+  assert.deepEqual(filete({ forma: "texto", texto: "T" }, { color: "#bbbbbb" }), ["El texto"]);
+  assert.deepEqual(filete({ forma: "onda" }, { color: "#bbbbbb" }), []);
+});
+
+test("la forma de una cita pone un fondo, y el color se compara con él", () => {
+  const con = (forma, estilo) => tipos([bloque("cita", { texto: "T", forma }, estilo)]);
+  assert.deepEqual(con("color", { color: "#ffffff" }), []);
+  assert.deepEqual(con("normal", { color: "#ffffff" }), ["b contraste"]);
+  assert.deepEqual(con("globo", { color: "tinta", fondo: "tinta" }), ["b contraste"]);
+  assert.deepEqual(con("lineas", { color: "tinta", fondo: "tinta" }), []);
+});
+
+test("la imagen de una cita es opcional, pero si está necesita descripción", () => {
+  const con = (datos) => tipos([bloque("cita", { texto: "T", forma: "globo", ...datos })]);
+  assert.deepEqual(con({}), []);
+  assert.deepEqual(con({ imagen: "" }), []);
+  assert.deepEqual(con({ imagen: "img/a.svg" }), ["b imagen"]);
+  assert.deepEqual(con({ imagen: "img/a.svg", alternativo: "Retrato" }), []);
+});
+
+test("avisa del color de la variación de una cifra", () => {
+  const con = (colorVariacion, variacion = "+2", seccion) => tipos([bloque("cifra", { valor: 1, variacion }, { colorVariacion })], seccion);
+  assert.deepEqual(con("secundario"), ["b contraste"]);
+  assert.deepEqual(con("principal"), []);
+  assert.deepEqual(con("#b42318", "-4 %"), []);
+  assert.deepEqual(con("#b42318", "-4 %", { fondo: "#0f8a6d" }), ["b contraste"]);
+  assert.deepEqual(con("secundario", ""), []);
+});
+
+test("los corchetes de un código dentro de una frase no son un hueco", () => {
+  assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]` y sigue" })]), []);
+  assert.deepEqual(tipos([bloque("texto", { texto: "Lee `a[i]`, [tu nombre]" })]), ["b hueco"]);
+});
+
+test("avisa del icono de un destacado y del borde de un recuadro o de una definición", () => {
+  const destacado = (estilo, icono) => tipos([bloque("destacado", { texto: "T", icono }, estilo)]);
+  assert.deepEqual(destacado(), []);
+  assert.deepEqual(destacado({ fondo: "principal" }, "aviso"), []);
+  assert.deepEqual(destacado({ colorIcono: "secundario" }), ["b contraste"]);
+  assert.deepEqual(destacado({ colorIcono: "secundario", fondo: "tinta" }), []);
+  assert.deepEqual(destacado({ color: "secundario" }, "atomo"), ["b contraste"]);
+  const contenido = [{ texto: "T" }];
+  for (const [tipo, datos] of [["recuadro", { titulo: "T", contenido }], ["definicion", { termino: "T", texto: "T" }]]) {
+    const con = (estilo) => tipos([bloque(tipo, datos, estilo)]);
+    assert.deepEqual(con({ colorBorde: "secundario" }), ["b contraste"]);
+    assert.deepEqual(con({ colorBorde: "secundario", fondo: "tinta" }), []);
+    assert.deepEqual(con({ colorBorde: "principal" }), []);
+  }
+});
+
+test("avisa de un círculo que no cabe, por su texto o por su columna", () => {
+  const circulo = (texto, estilo, forma = "circular") => bloque("recuadro", { titulo: "Idea clave", contenido: [{ texto }], forma }, estilo);
+  const mensajes = (datos, seccion) => avisos(edicion([datos], seccion)).map(({ tipo, mensaje }) => [tipo, mensaje]);
+  const corto = "Una pila devuelve lo último que entró.";
+  const largo = "Una pila guarda datos y devuelve primero el último que entró. ".repeat(3);
+  const cuatro = { columnas: [3, 3, 3, 3] };
+  assert.deepEqual(mensajes(circulo(corto)), []);
+  assert.deepEqual(mensajes(circulo(largo, undefined, "redondeado")), []);
+  assert.match(String(mensajes(circulo(largo))), /^forma,El texto no cabe en un círculo/);
+  assert.match(String(mensajes(circulo(corto), cuatro)), /^forma,En papel, el círculo no cabe en su columna/);
+  assert.match(String(mensajes(circulo(corto, { tamano: 24 }), cuatro)), /^forma,El círculo no cabe en su columna/);
+  assert.match(String(mensajes(circulo(corto, undefined, "parche"), cuatro)), /^forma,El círculo no cabe en su columna/);
+  assert.deepEqual(avisos({ version: 1, cabecera: { nombre: "N" }, bloques: [{ ...circulo(largo), zona: "principal" }] }).map(({ tipo }) => tipo), ["forma"]);
+});
+
+test("avisos señala los campos que no se ven porque les falta su forma", () => {
+  const de = (tipo, datos) =>
+    avisos({ version: 1, plantilla: "secciones", cabecera: { nombre: "P" }, secciones: [{ id: "s1", columnas: [12], contenido: [[{ id: "e1", tipo, datos }]] }] })
+      .filter((aviso) => aviso.tipo === "forma")
+      .map(({ mensaje }) => mensaje);
+  assert.deepEqual(de("cifra", { valor: "9", segundo: "10" }), ["El campo segundo no se ve: solo sale con la forma proporcion, rango o cambio."]);
+  assert.deepEqual(de("filete", { texto: "Parte II" }), ["El campo texto no se ve: solo sale con la forma texto."]);
+  assert.equal(de("cita", { texto: "Hola", imagen: "img/a.svg", alternativo: "Retrato" }).length, 1);
+  assert.equal(de("articulo", { parrafos: ["Hola"], cita: { texto: "Hola", imagen: "img/a.svg" } }).length, 1);
+  assert.deepEqual(de("cifra", { valor: "9", segundo: "10", forma: "rango" }), []);
+  assert.deepEqual(de("filete", { texto: "Parte II", forma: "texto" }), []);
 });

@@ -35,6 +35,7 @@
             "id": "e1",
             "tipo": "titular",
             "datos": {
+              "antetitulo": "Vida universitaria",
               "titulo": "La biblioteca abrirá de noche durante los exámenes"
             },
             "estilo": {
@@ -91,7 +92,7 @@
             "id": "e5",
             "tipo": "filete",
             "datos": {
-              "grosor": 1
+              "forma": "puntos"
             }
           },
           {
@@ -154,7 +155,7 @@
             "id": "e11",
             "tipo": "filete",
             "datos": {
-              "grosor": 1
+              "forma": "puntos"
             }
           },
           {
@@ -326,7 +327,8 @@
             "id": "e21",
             "tipo": "titular",
             "datos": {
-              "titulo": "Opinión: el silencio también se estudia"
+              "antetitulo": "Opinión",
+              "titulo": "El silencio también se estudia"
             },
             "estilo": {
               "tamano": 30

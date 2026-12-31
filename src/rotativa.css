@@ -10,6 +10,9 @@
 .rt-articulo,
 .rt-breve,
 .rt-recuadro,
+.rt-destacado,
+.rt-plegable,
+.rt-definicion,
 .rt-palabra,
 .rt-foto,
 .rt-cita,
@@ -44,6 +47,8 @@
 .rt-titular__titulo,
 .rt-breve__titulo,
 .rt-recuadro__titulo,
+.rt-plegable__titulo,
+.rt-definicion__termino,
 .rt-palabra__rotulo,
 .rt-tabla__titulo,
 .rt-grafica__titulo,
@@ -54,6 +59,15 @@
   border: 0;
   letter-spacing: normal;
   text-transform: none;
+}
+
+/* icono
+   Toma el color y el tamaño del texto donde está. */
+.rt-icono {
+  display: block;
+  flex: none;
+  width: 1.5em;
+  height: 1.5em;
 }
 
 /* filete
@@ -110,6 +124,119 @@
   width: var(--rt-filete-adorno);
   height: auto;
   fill: currentColor;
+}
+
+/* Los que son un dibujo continuo: un SVG sin escala, que se recorta por los lados. */
+.rt-filete__trazo {
+  display: block;
+  width: 100%;
+}
+
+/* El ancho justo para que el último punto o la última raya salgan enteros. Lo que sobra se reparte a los lados. */
+@supports (width: round(down, 1px, 1px)) {
+  .rt-filete--puntos > .rt-filete__trazo {
+    width: calc(round(down, 100% + 8px, (var(--rt-grosor, 5) + 8) * 1px) - 8px);
+    margin-inline: auto;
+  }
+
+  .rt-filete--guiones > .rt-filete__trazo {
+    --rt-entre: calc((var(--rt-grosor, 3) + 5) * 1px);
+    width: calc(round(down, 100% + var(--rt-entre), (var(--rt-grosor, 3) * 2 + 18) * 1px) - var(--rt-entre));
+    margin-inline: auto;
+  }
+}
+
+/* Con algo en medio: una línea a cada lado. --rt-antes y --rt-despues quitan una según la alineación. */
+.rt-filete--texto,
+.rt-filete--icono,
+.rt-filete--recortable {
+  --rt-trazo: calc(var(--rt-grosor, 2) * 1px);
+  display: flex;
+  align-items: center;
+}
+
+.rt-filete--texto::before,
+.rt-filete--texto::after,
+.rt-filete--icono::before,
+.rt-filete--icono::after {
+  content: "";
+  box-sizing: border-box;
+  flex: var(--rt-antes, 1) 1 0;
+  min-width: calc(var(--rt-antes, 1) * 1.5em);
+  margin-right: calc(var(--rt-antes, 1) * 14px);
+  border: 0 solid currentColor;
+  border-top-width: calc(var(--rt-antes, 1) * var(--rt-trazo));
+}
+
+.rt-filete--texto::after,
+.rt-filete--icono::after {
+  flex-grow: var(--rt-despues, 1);
+  min-width: calc(var(--rt-despues, 1) * 1.5em);
+  margin: 0 0 0 calc(var(--rt-despues, 1) * 14px);
+  border-top-width: calc(var(--rt-despues, 1) * var(--rt-trazo));
+}
+
+.rt-filete__texto {
+  min-width: 0;
+  color: inherit;
+  font: 700 calc(17 * var(--rt-unidad)) / 1.25 var(--rt-fuente-titular);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.rt-filete .rt-icono {
+  width: calc(28 * var(--rt-unidad));
+  height: calc(28 * var(--rt-unidad));
+  color: var(--rt-color-icono, inherit);
+}
+
+.rt-filete--linea-doble::before,
+.rt-filete--linea-doble::after {
+  height: calc(3 * var(--rt-trazo));
+  border-bottom-width: var(--rt-trazo);
+}
+
+.rt-filete--linea-puntos::before,
+.rt-filete--linea-puntos::after {
+  border-top-style: dotted;
+}
+
+.rt-filete--linea-puntos {
+  --rt-trazo: calc(var(--rt-grosor, 4) * 1px);
+}
+
+/* Lo que se desvanece es un fondo: sin exact, el navegador no lo imprimiría. */
+.rt-filete--suave,
+.rt-filete--linea-suave::before,
+.rt-filete--linea-suave::after {
+  height: calc(var(--rt-grosor, 3) * 1px);
+  border: 0;
+  background: linear-gradient(90deg, transparent, currentColor, transparent);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-filete--linea-suave::before {
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+
+.rt-filete--linea-suave::after {
+  background: linear-gradient(-90deg, transparent, currentColor);
+}
+
+.rt-filete--recortable {
+  gap: var(--rt-espacio-s);
+}
+
+.rt-filete--recortable::after {
+  content: "";
+  flex: 1;
+  border-top: var(--rt-trazo) dashed currentColor;
+}
+
+.rt-filete--recortable .rt-icono {
+  width: calc(22 * var(--rt-unidad));
+  height: calc(22 * var(--rt-unidad));
 }
 
 /* cabecera
@@ -224,7 +351,7 @@
   --rt-base: var(--rt-tamano, 30);
   margin: 0;
   color: inherit;
-  font: var(--rt-peso-cabecera) calc(var(--rt-base) * var(--rt-unidad)) / 1.05 var(--rt-fuente-cabecera);
+  font: var(--rt-peso-cabecera) calc(var(--rt-base) * var(--rt-unidad)) / max(1.05, var(--rt-interlineado, 0)) var(--rt-fuente-cabecera);
 }
 
 .rt-encabezado__lema,
@@ -312,6 +439,163 @@
 
 .rt-titular--1 .rt-filete ~ .rt-filete {
   --rt-filete-corto: var(--rt-filete-minimo);
+}
+
+.rt-titular__antetitulo {
+  margin: 0 0 var(--rt-espacio-s);
+  color: var(--rt-acento);
+  font: 700 var(--rt-tamano-subtitulo-3) / 1.3 var(--rt-fuente-antetitulo, var(--rt-fuente-titular));
+  overflow-wrap: break-word;
+}
+
+/* Formas del título. En una edición, los colores llegan ya elegidos para que se lean sobre lo que hay detrás. */
+.rt-titular--marcador .rt-titular__texto,
+.rt-titular--banda .rt-titular__texto {
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Un degradado de un solo color, para poder darle medidas: cubre la parte de abajo de cada línea. */
+.rt-titular--marcador .rt-titular__texto {
+  --rt-rotulador: var(--rt-forma-fondo, color-mix(in srgb, var(--rt-acento) 22%, var(--rt-papel)));
+  background: linear-gradient(var(--rt-rotulador), var(--rt-rotulador)) 0 88% / 100% 38% no-repeat;
+}
+
+/* Con una forma, una palabra que no cabe encoge la letra antes de partirse. Solo se parte la que no cabe ni con la
+   letra mínima. --rt-letras es el ancho de la palabra más larga. */
+.rt-titular--forma {
+  container-type: inline-size;
+}
+
+.rt-titular.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-2);
+  --rt-letra-minima: calc(12 * var(--rt-unidad));
+  font-size: clamp(min(var(--rt-letra-minima), var(--rt-elegido)), 100cqi / (var(--rt-letras) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
+}
+
+.rt-titular--1.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-1);
+}
+
+.rt-titular--3.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: var(--rt-tamano-titular-3);
+}
+
+/* Lo justo para que la banda de cada línea toque la siguiente. */
+.rt-titular--banda .rt-titular__titulo {
+  line-height: 1.1;
+}
+
+.rt-titular--banda .rt-titular__texto {
+  padding: calc(var(--rt-relleno-banda, 0.06) * 1em) 0.3em;
+  color: var(--rt-forma-tinta, var(--rt-papel));
+  background: var(--rt-forma-fondo, var(--rt-acento));
+}
+
+/* Las letras, por encima de todas las bandas: si no, la de cada línea taparía lo que baja la g de la anterior. */
+.rt-titular__letras {
+  position: relative;
+}
+
+.rt-titular--numerado .rt-titular__titulo {
+  display: flex;
+  gap: 0.35em;
+  justify-content: var(--rt-alineacion, flex-start);
+}
+
+/* El de nivel 1 va centrado. */
+.rt-titular--1.rt-titular--numerado .rt-titular__titulo {
+  justify-content: center;
+}
+
+.rt-titular--numerado .rt-titular__texto {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.rt-titular__numero {
+  flex: none;
+  color: var(--rt-acento);
+}
+
+/* La línea va en el mismo renglón que la última palabra y sigue hasta el borde, que la corta. Reserva 2.5em: si no
+   hay tanto sitio, baja entera al renglón siguiente. */
+.rt-titular--linea .rt-titular__titulo {
+  position: relative;
+  overflow: hidden;
+  overflow: clip visible;
+  text-wrap: wrap;
+}
+
+.rt-titular--izquierda .rt-titular__titulo::after {
+  content: "";
+  display: inline-block;
+  width: 100%;
+  margin-right: calc(2.5em - 100%);
+  vertical-align: 0.27em;
+  border-top: 3px solid;
+}
+
+/* Un espacio ancho: al final de un renglón desaparece, y un margen no. */
+.rt-titular--izquierda .rt-titular__texto::after {
+  content: " ";
+  word-spacing: 0.25em;
+}
+
+/* En el centro hay una línea a cada lado, y a la derecha, solo delante. Si el título ocupa varios renglones, se
+   cambian por una debajo. El alto de cada línea sale de comparar el del título con el de un renglón, y así una de
+   las dos opciones siempre mide cero. */
+.rt-titular--centro {
+  --rt-reserva: 5em;
+  text-align: center;
+}
+
+.rt-titular--derecha {
+  --rt-reserva: 2.5em;
+  text-align: right;
+}
+
+/* Sitio para la línea de debajo: la rejilla de la portada corta lo que sobresale de una columna. */
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo {
+  --rt-sitio: 0.3em;
+  padding-bottom: var(--rt-sitio);
+}
+
+/* El sitio de las líneas se reserva solo si el título puede caber en un renglón. --rt-largo es lo que ocupa entero,
+   en letras, y 0.8 corrige que esa cuenta va por lo alto. */
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__texto {
+  --rt-ancho: calc(var(--rt-ancho-letra, 0.62) * 1em);
+  display: inline-block;
+  position: relative;
+  max-width: min(100%, max(100% - var(--rt-reserva), var(--rt-letras) * var(--rt-ancho), (var(--rt-largo) * 0.8 * var(--rt-ancho) - 100%) * 999));
+  text-wrap: balance;
+}
+
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__texto::before,
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo::after,
+.rt-titular--centro .rt-titular__texto::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 1px);
+  right: calc(100% + 0.5em);
+  width: 100cqi;
+  height: clamp(0px, (1.7em - 100%) * 999, 3px);
+  background: currentColor;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-titular--centro .rt-titular__texto::after {
+  right: auto;
+  left: calc(100% + 0.5em);
+}
+
+:is(.rt-titular--centro, .rt-titular--derecha) .rt-titular__titulo::after {
+  top: calc(100% + 0.2em - var(--rt-sitio));
+  right: 0;
+  height: clamp(0px, (100% - 1.7em) * 999, 3px);
 }
 
 /* foto
@@ -407,7 +691,10 @@
   .rt-bloque > .rt-codigo,
   .rt-bloque > .rt-filete,
   .rt-bloque > .rt-palabra,
-  .rt-bloque > .rt-recuadro {
+  .rt-bloque > .rt-recuadro,
+  .rt-bloque > .rt-destacado,
+  .rt-bloque > .rt-plegable,
+  .rt-bloque > .rt-definicion {
     clear: both;
   }
 }
@@ -448,6 +735,204 @@
   overflow-wrap: anywhere;
 }
 
+/* Formas de la cita. En una edición, los colores llegan ya elegidos para que el texto se lea. */
+.rt-cita--lineas,
+.rt-cita--comillas-grandes,
+.rt-cita--color,
+.rt-cita--globo,
+.rt-cita--globo-borde {
+  border: 0;
+}
+
+.rt-cita--lineas {
+  padding: var(--rt-espacio-l) 0;
+  border-top: var(--rt-filete-medio) solid var(--rt-tinta);
+  border-bottom: var(--rt-filete-medio) solid var(--rt-tinta);
+}
+
+:is(.rt-cita--lineas, .rt-cita--comillas-grandes) .rt-cita__texto {
+  color: var(--rt-tinta);
+}
+
+.rt-cita--comillas-grandes {
+  display: flow-root;
+  position: relative;
+  padding: 0 0 0 var(--rt-comillas-hueco, min(4.4em, 22%));
+  text-align: var(--rt-alineacion, left);
+}
+
+.rt-cita__comillas {
+  position: var(--rt-comillas-posicion, absolute);
+  top: 0;
+  left: 0;
+  width: min(3.4em, 17%);
+  height: auto;
+  margin-bottom: 0.4em;
+  color: var(--rt-acento);
+}
+
+.rt-cita--color {
+  padding: var(--rt-espacio-xl);
+  text-align: left;
+}
+
+.rt-cita--color,
+.rt-cita__globo {
+  color: var(--rt-forma-tinta, var(--rt-papel));
+  background: var(--rt-forma-fondo, var(--rt-acento));
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-cita--globo,
+.rt-cita--globo-borde {
+  container-type: inline-size;
+  padding: 0;
+  font-size: calc(16 * var(--rt-unidad));
+  text-align: left;
+}
+
+:is(.rt-cita--color, .rt-cita__globo) :is(.rt-cita__texto, .rt-cita__autor) {
+  color: inherit;
+}
+
+.rt-cita__escena {
+  display: grid;
+  gap: 22px;
+}
+
+.rt-cita__imagen {
+  display: block;
+  width: 6.9em;
+  height: 6.9em;
+  object-fit: cover;
+}
+
+/* La cola es un triángulo que sale del borde del globo: hacia arriba si la imagen está encima y hacia su lado si está
+   al lado. Sin imagen, baja hacia el nombre. Con borde son dos triángulos, uno dentro de otro. */
+.rt-cita__globo {
+  --rt-cola: polygon(0 100%, 100% 100%, 38% 0);
+  position: relative;
+  min-width: 0;
+  padding: 18px 20px;
+  color: var(--rt-forma-tinta, var(--rt-tinta));
+  background: var(--rt-forma-fondo, var(--rt-papel-fondo));
+  border-radius: 18px;
+}
+
+.rt-cita--globo-borde .rt-cita__globo {
+  background: var(--rt-forma-fondo, var(--rt-papel));
+  border: 2px solid var(--rt-forma-tinta, var(--rt-tinta));
+}
+
+.rt-cita__globo::before,
+.rt-cita--globo-borde .rt-cita__globo::after {
+  content: "";
+  position: absolute;
+  bottom: calc(100% - 1px);
+  left: 42px;
+  width: 26px;
+  height: 20px;
+  background: inherit;
+  clip-path: var(--rt-cola);
+}
+
+.rt-cita--globo-borde .rt-cita__globo::before {
+  bottom: 100%;
+  background: var(--rt-forma-tinta, var(--rt-tinta));
+}
+
+.rt-cita--globo-borde .rt-cita__globo::after {
+  left: 46.3px;
+  width: 18px;
+  height: 15px;
+}
+
+.rt-cita__escena:not(.rt-cita__escena--imagen) {
+  padding-bottom: 20px;
+}
+
+.rt-cita__escena:not(.rt-cita__escena--imagen) .rt-cita__globo {
+  --rt-cola: polygon(0 0, 100% 0, 38% 100%);
+}
+
+.rt-cita__escena:not(.rt-cita__escena--imagen) .rt-cita__globo::before {
+  top: calc(100% - 1px);
+  bottom: auto;
+}
+
+.rt-cita--globo-borde .rt-cita__escena:not(.rt-cita__escena--imagen) .rt-cita__globo::before {
+  top: 100%;
+}
+
+.rt-cita--globo-borde .rt-cita__escena:not(.rt-cita__escena--imagen) .rt-cita__globo::after {
+  top: calc(100% - 1px);
+  bottom: auto;
+}
+
+/* Sin imagen, el nombre va bajo la punta de la cola. */
+.rt-cita__escena + .rt-cita__autor {
+  padding-left: 42px;
+}
+
+/* En em, para que en papel, donde todo es más pequeño, quepa también al lado. Con poco sitio, la imagen encoge. */
+@container (min-width: 19em) {
+  .rt-cita__escena--imagen {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 26px;
+    align-items: center;
+  }
+
+  .rt-cita__escena--imagen .rt-cita__globo {
+    --rt-cola: polygon(100% 0, 100% 100%, 0 62%);
+  }
+
+  .rt-cita__escena--imagen .rt-cita__globo::before {
+    top: calc(50% - 13px);
+    right: calc(100% - 1px);
+    bottom: auto;
+    left: auto;
+    width: 22px;
+    height: 26px;
+  }
+
+  .rt-cita--globo-borde .rt-cita__escena--imagen .rt-cita__globo::before {
+    right: 100%;
+  }
+
+  .rt-cita--globo-borde .rt-cita__escena--imagen .rt-cita__globo::after {
+    top: calc(50% - 8.7px);
+    right: calc(100% - 1px);
+    bottom: auto;
+    left: auto;
+    width: 17px;
+    height: 18px;
+  }
+}
+
+@container (min-width: 19em) and (max-width: 23.49em) {
+  .rt-cita__escena--imagen > .rt-cita__imagen {
+    width: 4em;
+    height: 4em;
+  }
+
+  .rt-cita__escena--imagen .rt-cita__globo {
+    padding: 14px 16px;
+  }
+}
+
+.rt-cita__globo .rt-cita__texto {
+  font-size: var(--rt-tamano-entrada);
+  font-family: var(--rt-fuente-texto);
+  line-height: 1.5;
+  text-wrap: wrap;
+}
+
+.rt-cita__globo .rt-cita__autor {
+  margin-bottom: 0;
+  font-weight: 700;
+}
+
 /* breve */
 .rt-breve {
   color: var(--rt-tinta);
@@ -457,7 +942,7 @@
 .rt-breve__titulo {
   margin: 0;
   color: inherit;
-  font: 700 var(--rt-tamano-breve) / 1.12 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-breve) / max(1.12, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   text-wrap: balance;
 }
 
@@ -470,10 +955,11 @@
 /* Marco doble, común a recuadro y palabra.
    El margen deja sitio a la línea exterior, que es un outline y no ocupa espacio. */
 .rt-marco {
-  margin: calc(var(--rt-filete-hueco) + var(--rt-filete-fino));
+  --rt-linea: var(--rt-grosor-borde, var(--rt-filete-fino));
+  margin: calc(var(--rt-filete-hueco) + var(--rt-linea));
   padding: var(--rt-espacio-m) var(--rt-espacio-l) var(--rt-espacio-l);
-  border: var(--rt-filete-fino) solid var(--rt-tinta);
-  outline: var(--rt-filete-fino) solid var(--rt-tinta);
+  border: var(--rt-linea) solid var(--rt-color-borde, var(--rt-tinta));
+  outline: var(--rt-linea) solid var(--rt-color-borde, var(--rt-tinta));
   outline-offset: var(--rt-filete-hueco);
 }
 
@@ -486,7 +972,7 @@
 .rt-recuadro__titulo {
   margin: 0;
   color: inherit;
-  font: 700 var(--rt-tamano-recuadro) / 1.1 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-recuadro) / max(1.1, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   text-align: center;
   text-wrap: balance;
 }
@@ -512,6 +998,459 @@
   font: 700 var(--rt-tamano-entrada) / 1 var(--rt-fuente-titular);
 }
 
+/* Formas del recuadro. Todas parten de una línea alrededor. Sin marco, la línea se queda transparente para que la
+   silueta sea la misma. */
+.rt-recuadro--forma {
+  --rt-linea: var(--rt-grosor-borde, 2px);
+  --rt-tono: var(--rt-color-borde, var(--rt-tinta));
+  position: relative;
+  padding: var(--rt-espacio-l);
+  border: var(--rt-linea) solid var(--rt-tono);
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-recuadro--fino {
+  --rt-linea: var(--rt-grosor-borde, 1px);
+}
+
+.rt-recuadro--redondeado,
+.rt-recuadro--circular,
+.rt-recuadro--parche {
+  --rt-tono: var(--rt-color-borde, var(--rt-acento));
+  border-radius: 18px;
+}
+
+.rt-recuadro--discontinuo,
+.rt-recuadro--recortable {
+  border-style: dashed;
+}
+
+.rt-recuadro--sombra {
+  margin: 0 7px 7px 0;
+  box-shadow: 7px 7px 0 var(--rt-color-sombra, var(--rt-acento));
+}
+
+.rt-recuadro--sin-marco {
+  --rt-tono: transparent;
+}
+
+/* Título en el borde. El navegador corta la línea de un fieldset donde está su leyenda. */
+.rt-recuadro--titulo {
+  min-width: 0;
+  padding-top: var(--rt-espacio-s);
+}
+
+.rt-recuadro__leyenda {
+  box-sizing: border-box;
+  max-width: 100%;
+  margin: 0;
+  padding: 0 var(--rt-espacio-s);
+  color: inherit;
+}
+
+.rt-recuadro--titulo > .rt-recuadro__leyenda + .rt-recuadro__texto {
+  margin-top: 0;
+}
+
+/* Solo las esquinas: la de arriba a la izquierda y la de abajo a la derecha. */
+.rt-recuadro--esquinas {
+  --rt-linea: var(--rt-grosor-borde, 3px);
+  border: 0;
+}
+
+.rt-recuadro--esquinas::before,
+.rt-recuadro--esquinas::after {
+  content: "";
+  position: absolute;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  border: 0 solid var(--rt-tono);
+}
+
+.rt-recuadro--esquinas::before {
+  top: 0;
+  left: 0;
+  border-width: var(--rt-linea) 0 0 var(--rt-linea);
+}
+
+.rt-recuadro--esquinas::after {
+  right: 0;
+  bottom: 0;
+  border-width: 0 var(--rt-linea) var(--rt-linea) 0;
+}
+
+/* Hoja de cuaderno. El renglón mide lo mismo en todo el recuadro para que las letras caigan sobre las líneas. */
+.rt-recuadro.rt-recuadro--forma.rt-recuadro--cuaderno {
+  --rt-renglon: 1.75em;
+  --rt-linea: var(--rt-grosor-borde, 1px);
+  --rt-raya: var(--rt-color-borde, color-mix(in srgb, var(--rt-acento) 40%, transparent));
+  padding: 0 var(--rt-espacio-l) 0 38px;
+  background-image:
+    linear-gradient(90deg, transparent 27px, color-mix(in srgb, var(--rt-mal) 55%, transparent) 27px 28px, transparent 28px),
+    linear-gradient(to top, var(--rt-raya) 1px, transparent 1px);
+  background-size: auto, 100% var(--rt-renglon);
+  font-size: var(--rt-tamano-texto-menor);
+  line-height: var(--rt-renglon);
+}
+
+/* En píxeles enteros. Si no, al imprimir desaparece alguna raya. */
+@supports (line-height: round(up, 1em, 1px)) {
+  .rt-recuadro.rt-recuadro--forma.rt-recuadro--cuaderno {
+    --rt-renglon: round(up, 1.75em, 1px);
+  }
+}
+
+.rt-recuadro--cuaderno:not(.rt-recuadro--sin-marco) {
+  border-color: var(--rt-raya);
+}
+
+.rt-recuadro.rt-recuadro--cuaderno :is(.rt-recuadro__titulo, .rt-recuadro__texto) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  line-height: inherit;
+  text-align: inherit;
+}
+
+/* Con marco, la última raya sería doble: la del renglón y la del borde. Un píxel menos de alto deja fuera la primera. */
+.rt-recuadro.rt-recuadro--cuaderno:not(.rt-recuadro--sin-marco) {
+  background-clip: padding-box;
+}
+
+.rt-recuadro.rt-recuadro--cuaderno:not(.rt-recuadro--sin-marco) > :last-child {
+  margin-bottom: -1px;
+}
+
+/* Esquina doblada: se recorta la caja y encima se dibuja el papel que se dobla. */
+.rt-recuadro--doblada {
+  --rt-doblez: 22px;
+  padding-right: 32px;
+  background: var(--rt-papel-fondo);
+  border: 0;
+  clip-path: polygon(0 0, calc(100% - var(--rt-doblez)) 0, 100% var(--rt-doblez), 100% 100%, 0 100%);
+}
+
+.rt-recuadro--doblada:not(.rt-recuadro--sin-marco)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--rt-doblez);
+  height: var(--rt-doblez);
+  background: var(--rt-color-borde, color-mix(in srgb, var(--rt-papel-fondo), var(--rt-tinta) 25%));
+  clip-path: polygon(0 0, 100% 100%, 0 100%);
+}
+
+/* Entrada recortable. La línea de arriba deja sitio a las tijeras. */
+.rt-recuadro--recortable {
+  margin-top: 0.6em;
+  border-top: 0;
+}
+
+.rt-recuadro--recortable::before,
+.rt-recuadro--recortable::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: calc(-1 * var(--rt-linea));
+  left: 42px;
+  border-top: var(--rt-linea) dashed var(--rt-tono);
+}
+
+.rt-recuadro--recortable::after {
+  right: auto;
+  left: calc(-1 * var(--rt-linea));
+  width: 10px;
+}
+
+.rt-recuadro--recortable > .rt-icono {
+  position: absolute;
+  top: calc(var(--rt-linea) / 2 - 11px);
+  left: 14px;
+  width: 22px;
+  height: 22px;
+  color: var(--rt-tono);
+}
+
+/* Círculos. El círculo es la pieza de dentro: la de fuera mide la columna. Si no cabe en ella, o si el texto es largo y
+   no lleva una clase de tamaño, se queda como un recuadro redondeado. */
+.rt-recuadro.rt-recuadro--circular,
+.rt-recuadro.rt-recuadro--parche {
+  container-type: inline-size;
+  padding: 0;
+  background: none;
+  border: 0;
+  font-size: var(--rt-tamano-texto-menor);
+}
+
+.rt-recuadro__disco {
+  position: relative;
+  box-sizing: border-box;
+  padding: var(--rt-espacio-l);
+  background: var(--rt-papel);
+  border: var(--rt-linea) solid var(--rt-tono);
+  border-radius: 18px;
+}
+
+.rt-recuadro--circular {
+  --rt-linea: var(--rt-grosor-borde, 3px);
+}
+
+.rt-recuadro--parche {
+  --rt-tono: var(--rt-color-borde, var(--rt-tinta));
+}
+
+.rt-recuadro--sin-marco:is(.rt-recuadro--circular, .rt-recuadro--parche) {
+  --rt-tono: transparent;
+}
+
+.rt-recuadro--parche > .rt-recuadro__disco {
+  --rt-aire-parche: 24px;
+  padding: var(--rt-aire-parche);
+  background: var(--rt-papel-fondo);
+  border: 0;
+}
+
+.rt-recuadro--parche > .rt-recuadro__disco::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  pointer-events: none;
+  border: var(--rt-linea) dashed var(--rt-tono);
+  border-radius: var(--rt-parche, 12px);
+}
+
+.rt-recuadro__disco > .rt-recuadro__texto + .rt-recuadro__texto {
+  margin-top: 0.3em;
+  padding-top: 0;
+  border-top: 0;
+}
+
+/* Un cuadrado inscrito mide 0,707 veces el ancho del círculo: ese es el sitio del texto, y por eso no toca la línea. Si
+   una letra muy ancha ocupa más de lo previsto, el círculo se alarga en vez de cortarla. Los anchos son los de
+   CIRCULOS, en medidas.js.
+   El círculo es lo normal y la consulta lo quita, no al revés: al imprimir, Firefox no recoloca lo que cambia una
+   consulta. */
+.rt-recuadro[class*="--circulo-"] > .rt-recuadro__disco {
+  --rt-parche: 50%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: min(100%, var(--rt-diametro));
+  aspect-ratio: 1;
+  margin-inline: auto;
+  padding: calc(var(--rt-diametro) * 0.1465);
+  border-radius: 50%;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.rt-recuadro--circulo-1 {
+  --rt-diametro: 9.5em;
+}
+
+.rt-recuadro--circulo-2 {
+  --rt-diametro: 11.5em;
+}
+
+.rt-recuadro--circulo-3 {
+  --rt-diametro: 13.5em;
+}
+
+.rt-recuadro--circulo-4 {
+  --rt-diametro: 16em;
+}
+
+@container (width < 9.5em) {
+  .rt-recuadro.rt-recuadro--circulo-1 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+@container (width < 11.5em) {
+  .rt-recuadro.rt-recuadro--circulo-2 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+@container (width < 13.5em) {
+  .rt-recuadro.rt-recuadro--circulo-3 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+@container (width < 16em) {
+  .rt-recuadro.rt-recuadro--circulo-4 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+/* destacado */
+.rt-destacado {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--rt-espacio-m);
+  padding: 14px 16px;
+  color: var(--rt-tinta);
+  background: var(--rt-papel-fondo);
+  border-radius: 6px;
+  outline: 1px solid transparent;
+  outline-offset: -1px;
+  font: 400 var(--rt-tamano-texto-medio) / 1.5 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+/* Con una letra muy grande, el icono no crece igual: le quitaría el sitio al texto. */
+.rt-destacado > .rt-icono {
+  width: min(1.5em, 40px);
+  color: var(--rt-color-icono, var(--rt-tono-icono, var(--rt-acento)));
+}
+
+.rt-destacado--bombilla {
+  --rt-tono-icono: var(--rt-idea-icono);
+  background: var(--rt-idea);
+}
+
+.rt-destacado--aviso {
+  --rt-tono-icono: var(--rt-aviso-icono);
+  background: var(--rt-aviso);
+}
+
+.rt-destacado--informacion {
+  --rt-tono-icono: var(--rt-informacion-icono);
+  background: var(--rt-informacion);
+}
+
+.rt-destacado--chincheta {
+  --rt-tono-icono: var(--rt-recordatorio-icono);
+  background: var(--rt-recordatorio);
+}
+
+:is(.rt-destacado, .rt-plegable, .rt-definicion) p {
+  margin: 0;
+  color: inherit;
+}
+
+:is(.rt-destacado, .rt-plegable, .rt-definicion) p + p {
+  margin-top: 0.75em;
+}
+
+/* plegable
+   El texto va detrás de su <details>. Se oculta aquí, y solo en pantalla: en papel sale siempre. */
+.rt-plegable {
+  color: var(--rt-tinta);
+  border-bottom: var(--rt-filete-fino) solid currentColor;
+  font: 400 var(--rt-tamano-texto-medio) / 1.5 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.rt-plegable__parte {
+  border-top: var(--rt-filete-fino) solid currentColor;
+}
+
+.rt-plegable__llave {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.rt-plegable__titulo {
+  display: flex;
+  gap: 0.45em;
+  align-items: baseline;
+  margin: 0;
+  padding: 11px 0;
+  color: inherit;
+  font: 700 1.05em / max(1.3, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
+  list-style: none;
+  cursor: pointer;
+}
+
+.rt-plegable__titulo::-webkit-details-marker {
+  display: none;
+}
+
+.rt-plegable__titulo:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.rt-plegable__titulo > span {
+  min-width: 0;
+}
+
+.rt-plegable__flecha {
+  flex: none;
+  width: 0.7em;
+  height: 0.7em;
+}
+
+.rt-plegable__llave[open] .rt-plegable__flecha {
+  transform: rotate(90deg);
+}
+
+.rt-plegable__contenido {
+  padding-bottom: var(--rt-espacio-m);
+}
+
+@media not print {
+  .rt-plegable__llave:not([open]) + .rt-plegable__contenido {
+    display: none;
+  }
+}
+
+/* definicion */
+.rt-definicion {
+  padding: 16px var(--rt-espacio-l);
+  color: var(--rt-tinta);
+  border: var(--rt-grosor-borde, 2px) solid var(--rt-color-borde, var(--rt-tinta));
+  font: 400 var(--rt-tamano-texto-medio) / 1.5 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.rt-definicion :is(dt, dd) {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-definicion__termino {
+  font: 700 var(--rt-tamano-recuadro) / max(1.15, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
+}
+
+.rt-definicion__detalle {
+  padding-top: 2px;
+  font-style: italic;
+}
+
+.rt-definicion__contenido {
+  padding-top: var(--rt-espacio-s);
+}
+
 /* palabra */
 .rt-palabra {
   color: var(--rt-tinta);
@@ -528,7 +1467,7 @@
 .rt-palabra__termino {
   margin: var(--rt-espacio-xs) 0;
   color: inherit;
-  font: italic 400 var(--rt-tamano-palabra) / 1.1 var(--rt-fuente-titular);
+  font: italic 400 var(--rt-tamano-palabra) / max(1.1, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
 }
 
 .rt-palabra__idioma {
@@ -662,6 +1601,119 @@
   text-underline-offset: 0.15em;
 }
 
+/* Código dentro de una frase */
+.rt-codigo-en-linea {
+  padding: 0.05em 0.3em;
+  color: inherit;
+  background: none;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  border-radius: 4px;
+  font-family: var(--rt-fuente-codigo);
+  font-size: max(0.88em, var(--rt-minimo, 0px));
+  font-variant-ligatures: none;
+  overflow-wrap: anywhere;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Texto secreto. La casilla no se ve, pero recibe el teclado. Mientras está cerrado, visibility oculta el texto también a
+   los lectores de pantalla, y lo que se ve es la tapa. */
+.rt-secreto {
+  --rt-dedo: 6px;
+  position: relative;
+  margin-inline: -4px;
+  padding: var(--rt-dedo) 4px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Se puede pulsar un poco más allá de la tapa. Ese margen no se ve ni mueve el texto, y queda debajo de lo demás que se
+   pulsa. isolation evita que ese orden afecte al resto de la página. */
+:is(.rt-texto, .rt-lista, .rt-tabla, .rt-destacado, .rt-plegable, .rt-codigo) {
+  isolation: isolate;
+}
+
+:is(.rt-texto, .rt-lista, .rt-tabla, .rt-destacado, .rt-plegable, .rt-codigo) :is(.rt-secreto__tapa, .rt-enlace),
+.rt-plegable__titulo,
+label.rt-casilla,
+.rt-casilla__zona {
+  position: relative;
+  z-index: 1;
+}
+
+.rt-secreto__llave {
+  appearance: none;
+  -webkit-appearance: none;
+  position: absolute;
+  bottom: var(--rt-dedo);
+  left: 4px;
+  width: 1em;
+  height: 1em;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.rt-secreto__tapa {
+  padding: 0.05em 0.25em;
+  border-radius: 4px;
+  outline: 1px solid transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.rt-secreto__llave:not(:checked) + .rt-secreto__tapa {
+  background: currentColor;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.rt-secreto__llave:not(:checked) + .rt-secreto__tapa > .rt-secreto__texto,
+.rt-secreto__llave:not(:checked) + .rt-secreto__tapa > .rt-secreto__texto * {
+  visibility: hidden;
+}
+
+.rt-secreto__llave:checked + .rt-secreto__tapa {
+  border-bottom: 2px dotted;
+  border-radius: 0;
+}
+
+.rt-secreto__llave:focus-visible + .rt-secreto__tapa {
+  outline: 2px solid var(--rt-tinta);
+  outline-offset: 2px;
+}
+
+/* Las otras dos formas de un secreto. Son solo para pantalla: en papel todos son un hueco.
+   El difuminado son unas manchas del color del texto. El texto de verdad no está debajo. */
+@media screen {
+  .rt-bloque--difuminado .rt-secreto__llave:not(:checked) + .rt-secreto__tapa {
+    background:
+      repeating-linear-gradient(90deg, currentColor 0 0.3em, transparent 0.3em 0.43em, currentColor 0.43em 0.95em, transparent 0.95em 1.03em, currentColor 1.03em 1.2em, transparent 1.2em 1.37em) 0 62% / 100% 42% no-repeat,
+      repeating-linear-gradient(90deg, transparent 0 0.9em, currentColor 0.9em 1em, transparent 1em 2.3em, currentColor 2.3em 2.42em) 0 30% / 100% 40% no-repeat;
+    opacity: 0.75;
+    filter: blur(0.16em);
+  }
+
+  .rt-bloque--difuminado .rt-secreto__llave:focus-visible + .rt-secreto__tapa {
+    opacity: 1;
+    filter: none;
+  }
+
+  .rt-bloque--hueco .rt-secreto__tapa {
+    border-bottom: 2px solid;
+    border-radius: 0;
+  }
+
+  .rt-bloque--hueco .rt-secreto__llave:not(:checked) + .rt-secreto__tapa {
+    background: none;
+  }
+
+  .rt-bloque--hueco .rt-secreto__llave:checked + .rt-secreto__tapa {
+    color: var(--rt-acento);
+    border-bottom-style: solid;
+  }
+}
+
 @media print, (min-width: 901px) {
   .rt-texto--2,
   .rt-texto--3 {
@@ -723,6 +1775,199 @@
   border: var(--rt-filete-fino) solid currentColor;
 }
 
+/* Números que escribe el CSS, para poder cerrarlos con un paréntesis. --rt-cifras es el ancho del más largo. */
+.rt-lista--contada {
+  padding-left: calc(var(--rt-cifras) * 1ch + 1.6em);
+  list-style: none;
+  counter-reset: rt-punto;
+}
+
+.rt-lista--contada > .rt-lista__punto {
+  position: relative;
+  counter-increment: rt-punto;
+}
+
+.rt-lista--contada > .rt-lista__punto::before {
+  --rt-cierre: "";
+  position: absolute;
+  right: 100%;
+  margin-right: 0.6em;
+  font-weight: 700;
+  white-space: nowrap;
+  content: counter(rt-punto) var(--rt-cierre);
+}
+
+.rt-lista--punto > .rt-lista__punto::before {
+  --rt-cierre: ".";
+}
+
+.rt-lista--parentesis > .rt-lista__punto::before {
+  --rt-cierre: ")";
+}
+
+.rt-lista--romanos > .rt-lista__punto::before {
+  content: counter(rt-punto, upper-roman) var(--rt-cierre);
+}
+
+.rt-lista--letras > .rt-lista__punto::before {
+  content: counter(rt-punto, lower-alpha) var(--rt-cierre);
+}
+
+.rt-lista--circulos {
+  padding-left: calc(max(1.6em, var(--rt-cifras) * 0.8ch + 0.8em) + 0.7em);
+}
+
+.rt-lista--circulos > .rt-lista__punto {
+  min-height: 1.6em;
+}
+
+.rt-lista--circulos > .rt-lista__punto + .rt-lista__punto {
+  margin-top: 0.5em;
+}
+
+.rt-lista--circulos > .rt-lista__punto::before {
+  box-sizing: border-box;
+  top: -0.1em;
+  min-width: 2em;
+  margin-right: 0.8em;
+  padding: 0 0.4em;
+  border-radius: 1em;
+  color: var(--rt-papel);
+  background: var(--rt-acento);
+  font-size: max(0.8em, var(--rt-minimo, 0px));
+  line-height: 2;
+  text-align: center;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-lista--dibujos,
+.rt-lista--pulsable {
+  padding-left: 0;
+  list-style: none;
+}
+
+.rt-lista--dibujos > .rt-lista__punto {
+  position: relative;
+  padding-left: 1.8em;
+}
+
+.rt-lista__marca {
+  position: absolute;
+  top: 0.18em;
+  left: 0;
+}
+
+.rt-lista__marca .rt-icono {
+  width: 1.15em;
+  height: 1.15em;
+}
+
+.rt-lista__marca--check {
+  color: var(--rt-bien);
+}
+
+.rt-lista__marca--equis {
+  color: var(--rt-mal);
+}
+
+.rt-lista__marca--estrella {
+  color: var(--rt-estrella);
+}
+
+.rt-lista__marca--estrella path {
+  fill: var(--rt-estrella-relleno);
+}
+
+.rt-lista--casillas.rt-lista--pulsable > .rt-lista__punto {
+  padding-left: 0;
+}
+
+.rt-lista--casillas.rt-lista--pulsable > .rt-lista__punto::before {
+  content: none;
+}
+
+/* Casilla que se marca. La marca es un recorte del color del papel sobre el cuadro relleno. */
+.rt-casilla {
+  display: flex;
+  gap: 0.6em;
+  align-items: flex-start;
+}
+
+label.rt-casilla,
+.rt-casilla__zona {
+  cursor: pointer;
+}
+
+.rt-lista--pulsable > .rt-lista__punto + .rt-lista__punto {
+  margin-top: 0.55em;
+}
+
+.rt-casilla__texto {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Alrededor del cuadro también se puede pulsar. */
+.rt-casilla__zona {
+  flex: none;
+  margin: -0.5em;
+  padding: 0.5em;
+}
+
+.rt-casilla__cuadro {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-content: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 1.25em;
+  height: 1.25em;
+  margin: 0.12em 0 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  font: inherit;
+  cursor: pointer;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-casilla__cuadro::before {
+  content: "";
+  width: 0.8em;
+  height: 0.8em;
+  background: var(--rt-papel);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0, 43% 62%);
+  transform: scale(0);
+}
+
+.rt-casilla__cuadro--equis::before {
+  clip-path: polygon(20% 0, 50% 30%, 80% 0, 100% 20%, 70% 50%, 100% 80%, 80% 100%, 50% 70%, 20% 100%, 0 80%, 30% 50%, 0 20%);
+}
+
+.rt-casilla__cuadro:checked {
+  background: var(--rt-acento);
+  border-color: var(--rt-acento);
+}
+
+.rt-casilla__cuadro--equis:checked {
+  background: var(--rt-mal);
+  border-color: var(--rt-mal);
+}
+
+.rt-casilla__cuadro:checked::before {
+  transform: none;
+}
+
+.rt-casilla__cuadro:focus-visible {
+  outline: 2px solid var(--rt-tinta);
+  outline-offset: 2px;
+}
+
 /* cifra */
 .rt-cifra {
   color: var(--rt-tinta);
@@ -734,6 +1979,50 @@
   margin: 0;
   color: var(--rt-acento);
   font: 700 calc(var(--rt-base) * var(--rt-unidad)) / 1 var(--rt-fuente-titular);
+}
+
+/* Con varias partes, la letra se encoge hasta que quepan en un renglón. Si ni con la mínima caben, siguen debajo. */
+.rt-cifra--compuesta {
+  container-type: inline-size;
+}
+
+.rt-cifra--compuesta .rt-cifra__valor {
+  --rt-elegido: calc(var(--rt-base) * var(--rt-unidad));
+  --rt-letra-minima: calc(24 * var(--rt-unidad));
+  font-size: clamp(min(var(--rt-letra-minima), var(--rt-elegido)), 100cqi / (var(--rt-largo) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
+}
+
+.rt-cifra__decimales {
+  font-size: 0.55em;
+}
+
+/* Lo que acompaña a un número: la unidad, el margen o las palabras entre dos números. */
+.rt-cifra__menor {
+  color: var(--rt-tinta);
+  font-size: max(0.36em, 12 * var(--rt-unidad));
+  letter-spacing: normal;
+}
+
+.rt-cifra__antes {
+  color: var(--rt-tinta-suave);
+}
+
+.rt-cifra__flecha {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+}
+
+.rt-cifra__flecha--pasa {
+  color: var(--rt-tinta);
+  vertical-align: -0.02em;
+}
+
+.rt-cifra__variacion {
+  display: inline-block;
+  max-width: 100%;
+  color: var(--rt-color-variacion, inherit);
+  font-weight: 700;
 }
 
 .rt-cifra__texto {
@@ -817,6 +2106,52 @@
   overflow-wrap: anywhere;
 }
 
+/* Ajustes de una tabla, que elige el estilo de su bloque. El orden importa: la fila señalada tapa los demás fondos. */
+.rt-bloque--celdas .rt-tabla__tabla :is(th, td) {
+  padding-inline: 10px;
+}
+
+.rt-bloque--sin-lineas .rt-tabla__tabla tbody :is(th, td),
+.rt-bloque--sin-lineas.rt-bloque--cabecera .rt-tabla__tabla thead :is(th, td) {
+  border-bottom: 0;
+}
+
+.rt-bloque--columnas .rt-tabla__tabla :is(th, td) + :is(th, td) {
+  border-left: var(--rt-filete-fino) solid currentColor;
+}
+
+.rt-bloque--borde .rt-tabla__tabla {
+  border: var(--rt-filete-fino) solid currentColor;
+}
+
+.rt-bloque--alternas .rt-tabla__tabla tbody tr:nth-child(even) > * {
+  background: var(--rt-fila-alterna);
+}
+
+.rt-bloque--cabecera .rt-tabla__tabla thead tr > * {
+  color: var(--rt-cabecera-tinta);
+  background: var(--rt-cabecera-fondo);
+  border-bottom-color: var(--rt-tinta);
+}
+
+.rt-bloque--columna .rt-tabla__tabla tbody tr > :first-child {
+  color: var(--rt-columna-tinta);
+  background: var(--rt-columna-fondo);
+  border-bottom-color: var(--rt-tinta);
+}
+
+@media screen {
+  .rt-bloque--resaltar .rt-tabla__tabla tbody tr:is(:hover, :focus, :focus-within) > :nth-child(n) {
+    color: var(--rt-tinta);
+    background: var(--rt-fila-resaltada);
+  }
+
+  .rt-bloque--resaltar .rt-tabla__tabla tr:focus-visible {
+    outline: 2px solid var(--rt-tinta);
+    outline-offset: -2px;
+  }
+}
+
 .rt-tabla__nota,
 .rt-grafica__nota {
   margin: 10px 0 0;
@@ -835,7 +2170,7 @@
 .rt-grafica__titulo {
   margin: 0 0 var(--rt-espacio-m);
   color: inherit;
-  font: 700 var(--rt-tamano-recuadro) / 1.15 var(--rt-fuente-titular);
+  font: 700 var(--rt-tamano-recuadro) / max(1.15, var(--rt-interlineado, 0)) var(--rt-fuente-titular);
   overflow-wrap: anywhere;
 }
 
@@ -1035,50 +2370,284 @@
   font-size: clamp(0.75 * var(--rt-letra), 100cqi / (var(--rt-total) * 0.56), var(--rt-letra));
 }
 
-.rt-formula__texto,
-.rt-codigo__texto {
+.rt-formula__texto {
   margin: 10px 0 0;
   color: inherit;
   font: 400 var(--rt-tamano-texto) / 1.45 var(--rt-fuente-texto);
   overflow-wrap: anywhere;
 }
 
-/* codigo */
+/* codigo
+   Una fila por línea. El margen, con los números y las notas, no se mueve al desplazar una línea larga. Todo lo que hay
+   en él lo escribe el CSS, para que no se copie con el código. */
 .rt-codigo {
   --rt-letra: calc(14 * var(--rt-unidad));
   color: var(--rt-tinta);
 }
 
-.rt-codigo__marco {
-  padding: var(--rt-espacio-m) 14px;
-  background: var(--rt-papel-fondo);
-  border: var(--rt-filete-fino) solid var(--rt-hilo);
+.rt-codigo--oscuro > .rt-codigo__marco {
+  --rt-codigo-fondo: var(--rt-oscuro-fondo);
+  --rt-codigo-franja: var(--rt-oscuro-franja);
+  --rt-codigo-borde: var(--rt-oscuro-borde);
+  --rt-codigo-resalte: var(--rt-oscuro-resalte);
+  --rt-codigo-velo: var(--rt-oscuro-velo);
+  --rt-codigo-sombra: var(--rt-oscuro-sombra);
+  --rt-codigo-tinta: var(--rt-oscuro-tinta);
+  --rt-codigo-suave: var(--rt-oscuro-suave);
+  --rt-codigo-marca: var(--rt-oscuro-marca);
+  --rt-codigo-comentario: var(--rt-oscuro-comentario);
+  --rt-codigo-texto: var(--rt-oscuro-texto);
+  --rt-codigo-numero: var(--rt-oscuro-numero);
+  --rt-codigo-clave: var(--rt-oscuro-clave);
+  --rt-codigo-metodo: var(--rt-oscuro-metodo);
+  --rt-codigo-clase: var(--rt-oscuro-clase);
 }
 
-.rt-codigo__lenguaje {
-  margin: 0 0 var(--rt-espacio-s);
-  color: inherit;
-  font: 700 var(--rt-tamano-datos) / 1.3 var(--rt-fuente-datos);
+/* Lo que va dentro, como la explicación de un archivo, toma los colores del marco. */
+.rt-codigo__marco {
+  --rt-tinta: var(--rt-codigo-letra, var(--rt-codigo-tinta));
+  --rt-acento: var(--rt-codigo-clave);
+  --rt-papel: var(--rt-codigo-fondo);
+  --rt-esquina: 9px;
+  color: var(--rt-tinta);
+  background: var(--rt-codigo-fondo);
+  border: 1px solid var(--rt-codigo-borde);
+  border-radius: 10px;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-codigo__franja {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 var(--rt-espacio-l);
+  margin: 0;
+  padding: 7px 14px;
+  color: var(--rt-codigo-tinta);
+  background: var(--rt-codigo-franja);
+  border-bottom: 1px solid var(--rt-codigo-borde);
+  border-radius: var(--rt-esquina) var(--rt-esquina) 0 0;
+  font: 600 var(--rt-tamano-datos) / 1.35 var(--rt-fuente-datos);
+  text-align: left;
   overflow-wrap: anywhere;
 }
 
+.rt-codigo__archivo {
+  display: flex;
+  gap: 0.4em;
+  min-width: 0;
+}
+
+.rt-codigo__archivo > .rt-icono {
+  width: 1.2em;
+  height: 1.35em;
+}
+
+.rt-codigo__cuenta {
+  color: var(--rt-codigo-suave);
+  font-weight: 400;
+}
+
+/* Una sombra avisa de que el código sigue a la derecha. Es el fondo de la caja, que no se mueve al desplazarla, y queda
+   detrás del texto. El fondo del código la tapa donde acaba: ni sale si todo cabe ni al llegar al final. Por eso las líneas
+   no llevan un fondo opaco. */
+.rt-codigo__marco > .rt-caja {
+  background:
+    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 5px 100% no-repeat,
+    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 20px 100% no-repeat;
+}
+
+.rt-codigo__marco > .rt-caja:first-child {
+  border-top-left-radius: var(--rt-esquina);
+  border-top-right-radius: var(--rt-esquina);
+}
+
+.rt-codigo__marco > .rt-caja:last-child {
+  border-bottom-right-radius: var(--rt-esquina);
+  border-bottom-left-radius: var(--rt-esquina);
+}
+
 .rt-codigo__lineas {
+  --rt-ancho-marcas: calc(var(--rt-marcas, 0) * 1.7em);
+  --rt-ancho-cifras: calc(var(--rt-cifras, 0) * 1ch);
+  --rt-margen: 14px;
   margin: 0;
   padding: 0;
   background: none;
   border: 0;
   color: inherit;
   font: 400 var(--rt-letra) / 1.5 var(--rt-fuente-codigo);
+  font-variant-ligatures: none;
   text-align: left;
   white-space: pre;
   tab-size: 4;
+  hyphens: none;
+}
+
+.rt-codigo__lineas--margen {
+  --rt-margen: calc(14px + var(--rt-ancho-marcas) + var(--rt-ancho-cifras) + 1.4ch);
+  /* Con una letra enorme en una columna estrecha, el margen taparía el código: la letra baja hasta dejarle sitio. */
+  font-size: min(var(--rt-letra), max(12px, (100cqi - 28px) / (8 + 1.7 * var(--rt-marcas, 0) + 0.6 * var(--rt-cifras, 0))));
 }
 
 .rt-codigo__lineas > code {
-  padding: 0;
-  background: none;
+  display: block;
+  box-sizing: border-box;
+  width: max-content;
+  min-width: 100%;
+  padding: var(--rt-espacio-m) 0;
+  counter-reset: rt-linea;
+  background: linear-gradient(to left, var(--rt-codigo-fondo) 20px, transparent) 100% 0 / 46px 100% no-repeat;
   color: inherit;
   font: inherit;
+}
+
+.rt-codigo__linea {
+  display: block;
+  position: relative;
+  padding: 0 14px;
+}
+
+.rt-codigo__linea--nota {
+  background: var(--rt-codigo-velo);
+}
+
+.rt-codigo__margen {
+  display: inline-block;
+  box-sizing: border-box;
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  width: var(--rt-margen);
+  min-height: 1.5em;
+  margin-left: -14px;
+  vertical-align: top;
+  padding-right: calc(var(--rt-ancho-cifras) + 1.4ch);
+  padding-left: 14px;
+  background: var(--rt-codigo-fondo);
+  text-indent: 0;
+  white-space: normal;
+}
+
+.rt-codigo__linea--nota > .rt-codigo__margen {
+  background: var(--rt-codigo-resalte);
+}
+
+.rt-codigo--numeros .rt-codigo__margen::after {
+  content: counter(rt-linea);
+  position: absolute;
+  top: 0;
+  right: 1.4ch;
+  counter-increment: rt-linea;
+  color: var(--rt-codigo-suave);
+  font-weight: 400;
+  font-style: normal;
+}
+
+.rt-codigo__marca::before {
+  content: attr(data-numero);
+  display: inline-block;
+  min-width: 1.55em;
+  margin-right: 0.35em;
+  position: relative;
+  top: -0.1em;
+  border-radius: 0.8em;
+  color: var(--rt-codigo-fondo);
+  background: var(--rt-codigo-marca);
+  font: 700 0.76em / 1.55 var(--rt-fuente-datos);
+  text-align: center;
+  text-indent: 0;
+  print-color-adjust: exact;
+  -webkit-print-color-adjust: exact;
+}
+
+.rt-c-comentario {
+  color: var(--rt-codigo-comentario);
+  font-style: italic;
+}
+
+.rt-c-texto {
+  color: var(--rt-codigo-texto);
+}
+
+.rt-c-numero {
+  color: var(--rt-codigo-numero);
+}
+
+.rt-c-clave {
+  color: var(--rt-codigo-clave);
+  font-weight: 700;
+}
+
+.rt-c-metodo {
+  color: var(--rt-codigo-metodo);
+}
+
+.rt-c-clase {
+  color: var(--rt-codigo-clase);
+}
+
+.rt-codigo__explicacion {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.6em;
+  padding: 11px 14px;
+  border-top: 1px solid var(--rt-codigo-borde);
+}
+
+.rt-codigo__explicacion > .rt-icono {
+  width: 1.3em;
+  height: 1.45em;
+  color: var(--rt-codigo-marca);
+}
+
+.rt-codigo__explicacion,
+.rt-codigo__pie {
+  font: 400 var(--rt-tamano-texto) / 1.45 var(--rt-fuente-texto);
+  overflow-wrap: anywhere;
+}
+
+.rt-codigo__pie {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-codigo__texto {
+  margin-top: 10px;
+}
+
+.rt-codigo__parrafo {
+  margin: 0;
+  color: inherit;
+}
+
+.rt-codigo__parrafo + .rt-codigo__parrafo {
+  margin-top: 0.75em;
+}
+
+.rt-codigo__notas {
+  margin: 10px 0 0;
+  padding: 0;
+  text-align: left;
+  list-style: none;
+}
+
+.rt-codigo__nota {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.3em;
+  margin: 0;
+}
+
+.rt-codigo__nota + .rt-codigo__nota {
+  margin-top: 0.4em;
+}
+
+/* Fuera del marco no valen sus colores: el círculo toma los de la página. */
+.rt-codigo__nota > .rt-codigo__marca::before {
+  color: var(--rt-papel);
+  background: var(--rt-acento);
 }
 
 /* referencias */
@@ -1110,6 +2679,31 @@
 
 .rt-referencias__obra:last-child {
   margin-bottom: 0;
+}
+
+/* Junto a una foto rodeada, el icono iría encima de ella. */
+.rt-referencias__lista--iconos {
+  display: flow-root;
+}
+
+/* Con iconos no hay sangría: todas las obras dejan el mismo hueco delante, lleven icono o no. */
+.rt-referencias__lista--iconos > .rt-referencias__obra {
+  position: relative;
+  min-height: 1.5em;
+  padding-left: 2.2em;
+  text-indent: 0;
+}
+
+.rt-referencias__icono {
+  position: absolute;
+  top: 0.02em;
+  left: 0;
+  color: var(--rt-color-icono, var(--rt-gris-icono));
+}
+
+.rt-referencias__icono > .rt-icono {
+  width: 1.4em;
+  height: 1.4em;
 }
 
 /* rejilla
@@ -1165,6 +2759,20 @@
   color: var(--rt-tinta);
   background: var(--rt-papel);
   font: 400 var(--rt-tamano-texto) / 1.5 var(--rt-fuente-texto);
+}
+
+/* Hay letras sin negrita: con ellas, el navegador no la inventa engordando el trazo. La cursiva sí la inclina. */
+.rt-pagina,
+.rt-parte,
+.rt-bloque {
+  font-synthesis-weight: var(--rt-sintesis, auto);
+}
+
+/* Y si esa letra es la de los textos, lo que iría en negrita se subraya con un rotulador. */
+.rt-bloque :is(.rt-texto, .rt-lista, .rt-tabla, .rt-destacado, .rt-plegable, .rt-definicion, .rt-codigo) strong {
+  background: linear-gradient(var(--rt-rotulador, transparent), var(--rt-rotulador, transparent)) 0 88% / 100% 42% no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* Aviso que ocupa el sitio de un bloque con errores */
@@ -1323,7 +2931,9 @@
     justify-content: space-between;
   }
 
+  /* Sin límite, una lista larga de autores aplastaría el nombre y el lema. */
   .rt-encabezado--linea > .rt-encabezado__datos {
+    max-width: 50%;
     text-align: right;
   }
 
@@ -1380,7 +2990,11 @@
 .rt-secciones .rt-cita__texto,
 .rt-secciones .rt-palabra__termino,
 .rt-secciones .rt-breve,
-.rt-secciones .rt-recuadro,
+.rt-secciones .rt-recuadro.rt-recuadro,
+.rt-secciones .rt-destacado,
+.rt-secciones .rt-plegable,
+.rt-secciones .rt-definicion__termino,
+.rt-secciones .rt-filete__texto,
 .rt-secciones .rt-foto__pie,
 .rt-secciones .rt-texto,
 .rt-secciones .rt-lista,
@@ -1394,6 +3008,19 @@
 .rt-secciones .rt-titular {
   --rt-base: var(--rt-tamano, 34);
   text-align: inherit;
+}
+
+.rt-secciones .rt-titular--1.rt-titular--numerado .rt-titular__titulo {
+  justify-content: var(--rt-alineacion, flex-start);
+}
+
+/* Entre bloques siempre hay hueco para la línea de debajo. */
+.rt-secciones .rt-titular--forma .rt-titular__titulo {
+  --rt-sitio: 0em;
+}
+
+.rt-secciones .rt-titular.rt-titular--forma .rt-titular__titulo {
+  --rt-elegido: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
 
 .rt-secciones .rt-titular--2 {
@@ -1412,7 +3039,7 @@
 .rt-secciones .rt-titular__titulo {
   font-weight: var(--rt-peso, var(--rt-peso-titular));
   font-style: var(--rt-inclinacion, normal);
-  line-height: 1.06;
+  line-height: max(1.06, var(--rt-interlineado, 0));
   letter-spacing: -0.015em;
   overflow-wrap: anywhere;
 }
@@ -1421,6 +3048,16 @@
   max-width: none;
   margin: var(--rt-espacio-m) 0 0;
   font: 400 calc(18 * var(--rt-paso)) / 1.4 var(--rt-fuente-texto);
+}
+
+.rt-secciones .rt-titular__antetitulo {
+  font-size: calc(18 * var(--rt-paso));
+}
+
+.rt-secciones .rt-filete__texto {
+  --rt-base: var(--rt-tamano, 17);
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
 }
 
 .rt-secciones .rt-foto__imagen {
@@ -1437,6 +3074,11 @@
 .rt-secciones .rt-cifra__valor {
   font-weight: var(--rt-peso, var(--rt-peso-titular));
   font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-cifra--compuesta .rt-cifra__valor {
+  --rt-elegido: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
+  font-size: clamp(min(var(--rt-letra-minima), var(--rt-elegido)), 100cqi / (var(--rt-largo) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
 }
 
 .rt-secciones .rt-cifra__texto {
@@ -1461,10 +3103,13 @@
   --rt-letra: max(var(--rt-minimo), min(var(--rt-base), 24 + (var(--rt-base) - 24) * var(--rt-reduccion)) * var(--rt-paso));
 }
 
-.rt-secciones .rt-formula__texto,
-.rt-secciones .rt-codigo__texto {
+.rt-secciones .rt-formula__texto {
   font-size: calc(16 * var(--rt-paso));
   white-space: pre-line;
+}
+
+.rt-secciones :is(.rt-codigo__pie, .rt-codigo__explicacion) {
+  font-size: max(var(--rt-minimo), 16 * var(--rt-paso));
 }
 
 .rt-secciones .rt-codigo__lineas,
@@ -1475,14 +3120,6 @@
 
 .rt-secciones .rt-referencias {
   --rt-base: var(--rt-tamano, 15);
-}
-
-.rt-secciones .rt-codigo__marco {
-  border-color: currentColor;
-}
-
-.rt-secciones .rt-bloque--fondo > .rt-codigo > .rt-codigo__marco {
-  border-color: transparent;
 }
 
 .rt-secciones .rt-tabla__tabla {
@@ -1516,24 +3153,57 @@
 }
 
 .rt-secciones .rt-cita {
-  padding: 0;
-  border: 0;
   color: var(--rt-acento);
   text-align: inherit;
+}
+
+.rt-secciones .rt-cita:not(.rt-cita--lineas, .rt-cita--comillas-grandes, .rt-cita--color) {
+  padding: 0;
+  border: 0;
+}
+
+.rt-secciones :is(.rt-cita--lineas, .rt-cita--comillas-grandes) {
+  color: var(--rt-tinta);
+}
+
+.rt-secciones .rt-cita--lineas {
+  text-align: var(--rt-alineacion, center);
+}
+
+.rt-secciones .rt-cita--color {
+  color: var(--rt-forma-tinta, var(--rt-papel));
+}
+
+.rt-secciones :is(.rt-cita--globo, .rt-cita--globo-borde) > .rt-cita__autor {
+  color: var(--rt-tinta);
 }
 
 .rt-secciones .rt-cita__texto {
   --rt-base: var(--rt-tamano, 26);
   font-weight: var(--rt-peso, var(--rt-peso-titular));
-  font-style: var(--rt-inclinacion, normal);
-  line-height: 1.16;
+  font-style: var(--rt-inclinacion, italic);
+  line-height: max(1.16, var(--rt-interlineado, 0));
   overflow-wrap: anywhere;
+}
+
+.rt-secciones :is(.rt-cita--globo, .rt-cita--globo-borde) {
+  font-size: calc(16 * var(--rt-paso));
+}
+
+.rt-secciones .rt-cita__globo .rt-cita__texto {
+  --rt-base: var(--rt-tamano, 19);
+  font-weight: var(--rt-peso, 400);
+  line-height: 1.5;
 }
 
 .rt-secciones .rt-cita__autor {
   color: inherit;
   font-weight: 400;
   font-size: calc(16 * var(--rt-paso));
+}
+
+.rt-secciones .rt-cita__globo .rt-cita__autor {
+  font-weight: 700;
 }
 
 /* En breve y recuadro, el título crece con el texto. */
@@ -1573,14 +3243,65 @@
   background: var(--rt-papel);
 }
 
-.rt-secciones .rt-bloque--fondo > .rt-recuadro {
-  padding: var(--rt-espacio-l) 20px;
+/* Con fondo, las dos líneas van por dentro: si se eligen gruesas, el texto se aparta. */
+.rt-secciones .rt-bloque--fondo > .rt-recuadro:not(.rt-recuadro--forma) {
+  --rt-lineas: calc(2 * var(--rt-grosor-borde, 0px) + var(--rt-filete-hueco) + var(--rt-espacio-s));
+  padding: max(var(--rt-espacio-l), var(--rt-lineas)) max(20px, var(--rt-lineas));
+}
+
+.rt-secciones :is(.rt-recuadro--circular, .rt-recuadro--parche) {
+  background: none;
+}
+
+.rt-secciones :is(.rt-recuadro--doblada, .rt-recuadro--parche > .rt-recuadro__disco) {
+  background: var(--rt-papel);
+}
+
+.rt-secciones .rt-recuadro__disco > .rt-recuadro__titulo {
+  text-wrap: balance;
+}
+
+/* Media leyenda queda fuera del recuadro: lleva su propio fondo para que se lea. */
+.rt-secciones .rt-bloque--fondo .rt-recuadro__leyenda {
+  padding-top: 3px;
+  background: var(--rt-papel);
+}
+
+.rt-secciones :is(.rt-destacado, .rt-plegable) {
+  --rt-base: var(--rt-tamano, 17);
+  font-weight: var(--rt-peso, 400);
+  font-style: var(--rt-inclinacion, normal);
+}
+
+.rt-secciones .rt-destacado {
+  background: var(--rt-papel);
+}
+
+.rt-secciones .rt-plegable__titulo {
+  font-weight: var(--rt-peso-titular);
+}
+
+.rt-secciones .rt-definicion {
+  background: var(--rt-papel);
+  font-size: calc(16.5 * var(--rt-paso));
+}
+
+.rt-secciones .rt-definicion__termino {
+  --rt-base: var(--rt-tamano, 23);
+  font-weight: var(--rt-peso, var(--rt-peso-titular));
+  font-style: var(--rt-inclinacion, normal);
+}
+
+/* El fondo de una tabla abarca también su título y su nota. */
+.rt-secciones .rt-bloque--fondo > .rt-tabla {
+  padding: 14px 16px;
+  background: var(--rt-papel);
 }
 
 /* Con fondo propio, el marco se dibuja por dentro: fuera quedaría sobre un color que no es el suyo. */
 .rt-secciones .rt-bloque--fondo > .rt-marco {
   margin: 0;
-  outline-offset: calc(-3 * var(--rt-filete-fino) - var(--rt-filete-hueco));
+  outline-offset: calc(-3 * var(--rt-linea) - var(--rt-filete-hueco));
 }
 
 .rt-secciones .rt-fuentes,
@@ -1615,6 +3336,10 @@
   --rt-inclinacion: initial;
 }
 
+.rt-secciones .rt-articulo__cuerpo > .rt-cita .rt-cita__texto {
+  font-style: var(--rt-cita-inclinacion, italic);
+}
+
 /* Impresión: los títulos no se separan de su contenido y las piezas pequeñas no se parten.
    El titular principal sí puede separarse de su foto: si no, dejaría la primera hoja casi vacía. */
 @page rt-secciones {
@@ -1643,6 +3368,9 @@
   .rt-foto,
   .rt-breve,
   .rt-recuadro,
+  .rt-destacado,
+  .rt-plegable__parte,
+  .rt-definicion,
   .rt-palabra,
   .rt-grafica,
   .rt-formula,
@@ -1652,7 +3380,7 @@
   }
 
   .rt-tabla__titulo,
-  .rt-codigo__lenguaje,
+  .rt-codigo__franja,
   .rt-referencias__titulo,
   .rt-tabla__tabla thead {
     break-after: avoid;
@@ -1681,10 +3409,51 @@
     display: inline math;
   }
 
-  /* Una línea de código que no cabe sigue en la de abajo. */
+  /* Una línea de código que no cabe sigue en la de abajo, metida hacia dentro y con un gancho en cada renglón que añade.
+     La letra baja, con 9 puntos como mínimo, si el margen no deja sitio para unas pocas letras.
+     Los ganchos son una tira de texto de la que solo asoman los que caben: ninguno si la línea ocupa un renglón. */
   .rt-codigo__lineas {
+    font-size: min(var(--rt-letra), max(9pt, (100cqi - 28px) / (8 + 1.7 * var(--rt-marcas, 0) + 0.6 * var(--rt-cifras, 0))));
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  .rt-codigo__lineas > code {
+    width: auto;
+    background: none;
+  }
+
+  .rt-codigo__marco > .rt-caja {
+    background: none;
+  }
+
+  .rt-codigo__linea {
+    padding-left: calc(var(--rt-margen) + 2.4ch);
+    text-indent: -2.4ch;
+    break-inside: avoid;
+  }
+
+  .rt-codigo__margen {
+    position: relative;
+    margin-left: calc(-1 * var(--rt-margen));
+  }
+
+  .rt-codigo__linea::after {
+    content: "└\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └\A └";
+    position: absolute;
+    top: 1.5em;
+    bottom: 0;
+    left: calc(var(--rt-margen) + 0.7ch);
+    overflow: hidden;
+    color: var(--rt-codigo-suave);
+    font-weight: 400;
+    font-style: normal;
+    text-indent: 0;
+    white-space: pre;
+  }
+
+  .rt-codigo__nota {
+    break-inside: avoid;
   }
 
   .rt-tabla__tabla :is(th, td) {
@@ -1693,13 +3462,21 @@
     overflow-wrap: anywhere;
   }
 
+  .rt-bloque--celdas .rt-tabla__tabla :is(th, td) {
+    padding-inline: 0.35em;
+  }
+
+  .rt-plegable__flecha {
+    transform: rotate(90deg);
+  }
+
   .rt-tabla__tabla th {
     hyphens: auto;
     hyphenate-limit-chars: 8;
   }
 
   /* Cada columna reserva sitio para su palabra más larga o, si no hay para todas, su parte del ancho. */
-  .rt-tabla__tabla thead :is(th, td) {
+  .rt-tabla__tabla :is(thead, .rt-tabla--sin-cabecera tr:first-child) :is(th, td) {
     min-width: min(var(--rt-letras) * 0.68em, 100cqi * var(--rt-letras) / var(--rt-total));
   }
 
@@ -1822,6 +3599,11 @@
     break-after: avoid;
   }
 
+  /* Al final de su columna no hay nada debajo a lo que unirse, y arrastraría la sección siguiente. */
+  .rt-secciones .rt-bloque:last-child > .rt-titular {
+    break-after: auto;
+  }
+
   .rt-parte--pie {
     break-before: avoid;
   }
@@ -1836,13 +3618,32 @@
     container-type: inline-size;
   }
 
-  .rt-secciones :is(.rt-titular__titulo, .rt-palabra__termino, .rt-cifra__valor, .rt-cita__texto, .rt-grafica__titulo) {
+  .rt-secciones :is(.rt-titular__titulo, .rt-palabra__termino, .rt-cifra__valor, .rt-cita__texto, .rt-grafica__titulo, .rt-definicion__termino) {
     --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
-    font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * 0.62), var(--rt-elegido));
+    font-size: clamp(max(9pt, 0.3 * var(--rt-elegido)), (100cqi - var(--rt-marco, 0px)) / (var(--rt-letras, 1) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
   }
 
-  .rt-secciones .rt-palabra {
+  .rt-secciones .rt-titular.rt-titular--forma .rt-titular__titulo {
+    --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
+    --rt-letra-minima: max(9pt, 0.3 * var(--rt-elegido));
+  }
+
+  .rt-secciones .rt-cifra--compuesta .rt-cifra__valor {
+    --rt-elegido: max(9pt, var(--rt-base) * var(--rt-paso));
+    --rt-letra-minima: max(9pt, 0.3 * var(--rt-elegido));
+    font-size: clamp(var(--rt-letra-minima), 100cqi / (var(--rt-largo) * var(--rt-ancho-letra, 0.62)), var(--rt-elegido));
+  }
+
+  .rt-secciones :is(.rt-palabra, .rt-cita__globo, .rt-definicion) {
     --rt-marco: 40px;
+  }
+
+  .rt-secciones .rt-cita--color {
+    --rt-marco: 48px;
+  }
+
+  .rt-secciones .rt-cita--comillas-grandes {
+    --rt-marco: 22cqi;
   }
 
   .rt-secciones :is(.rt-foto__imagen, .rt-foto__hueco) {
@@ -1850,7 +3651,85 @@
   }
 }
 
+/* En papel, un secreto es siempre un hueco vacío para escribir la respuesta, también si estaba abierto. La letra a mano
+   ocupa más: el texto oculto se ensancha, y uno corto deja 25 mm o, si la columna es más estrecha, lo que mida.
+   Una respuesta de varios renglones lleva una línea en cada uno. */
+@media print {
+  .rt-secreto-y-signo {
+    white-space: nowrap;
+  }
+
+  .rt-secreto .rt-secreto__llave + .rt-secreto__tapa {
+    display: inline-block;
+    box-sizing: border-box;
+    min-width: min(25mm, 100% - 0.5em);
+    max-width: calc(100% - 0.5em);
+    padding: 0 0.4em;
+    letter-spacing: 0.15em;
+    white-space: normal;
+    opacity: 1;
+    color: inherit;
+    background: none;
+    background: repeating-linear-gradient(to top, transparent 0 calc(1lh - 1px), currentColor calc(1lh - 1px) 1lh) 0 100% / 100% calc(100% - 3px) no-repeat;
+    border-bottom: 1px solid;
+    border-radius: 0;
+    outline: 0;
+    filter: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .rt-secreto .rt-secreto__llave + .rt-secreto__tapa > .rt-secreto__texto,
+  .rt-secreto .rt-secreto__llave + .rt-secreto__tapa > .rt-secreto__texto * {
+    visibility: hidden;
+  }
+
+  .rt-lista--pulsable > .rt-lista__punto {
+    break-inside: avoid;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rt-casilla__cuadro::before {
+    transition: transform 0.15s;
+  }
+
+  .rt-secreto__tapa {
+    transition: background-color 0.2s;
+  }
+
+  .rt-plegable__flecha,
+  .rt-bloque--resaltar .rt-tabla__tabla tbody tr > * {
+    transition: transform 0.15s, background-color 0.15s;
+  }
+}
+
+/* Con los colores del sistema, los fondos desaparecen: la marca toma el del texto. */
+@media (forced-colors: active) {
+  .rt-casilla__cuadro::before {
+    background: CanvasText;
+  }
+}
+
 /* Reglas con :has(), aparte por si el navegador no lo conoce. */
+@media screen {
+  /* Con el teclado, el difuminado sigue borroso y el contorno va en su etiqueta. En la tapa saldría borroso también. */
+  .rt-bloque--difuminado .rt-secreto:has(.rt-secreto__llave:focus-visible:not(:checked)) {
+    --rt-dedo: 0px;
+    margin-inline: 0;
+    padding: 0;
+    outline: 2px solid var(--rt-tinta);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  .rt-bloque--difuminado .rt-secreto:has(.rt-secreto__llave:focus-visible:not(:checked)) > .rt-secreto__tapa {
+    outline: 0;
+    opacity: 0.75;
+    filter: blur(0.16em);
+  }
+}
+
 @media print {
   /* El fondo de @page solo se imprime sin marcar «Gráficos de fondo» si lo pide la raíz. */
   :root:has(.rt-secciones) {
@@ -1858,8 +3737,8 @@
     -webkit-print-color-adjust: exact;
   }
 
-  /* Una sección que solo tiene un título va con la siguiente. */
-  .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete))) {
+  /* Una sección que solo tiene un título, y como mucho un filete, va con la siguiente. */
+  .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete), .rt-bloque + .rt-bloque + .rt-bloque)) {
     break-after: avoid;
   }
 }

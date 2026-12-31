@@ -46,6 +46,19 @@ test("referencias avisa de lo que está mal", () => {
   }
 });
 
+test("cada obra puede llevar un icono, y las que no lo llevan le dejan el hueco", () => {
+  const html = referencias({ lista: [{ titulo: "A", icono: "libro" }, { titulo: "B", icono: "mundo", colorIcono: "#0b6646" }, { titulo: "C" }] });
+  const [gris, verde, sin] = obras(html);
+  assert.match(html, /rt-referencias__lista--iconos/);
+  assert.match(gris, /^<span class="rt-referencias__icono"><svg [^>]*aria-hidden="true"/);
+  assert.doesNotMatch(gris, /style=/);
+  assert.match(verde, /style="--rt-color-icono:#0b6646"/);
+  assert.doesNotMatch(sin, /<svg/);
+  assert.doesNotMatch(referencias({ lista: [{ titulo: "A", icono: "", colorIcono: "#0b6646" }] }), /svg|iconos|style/);
+  assert.throws(() => referencias({ lista: [{ titulo: "A", icono: "cohete" }] }), /lista\[0\]\.icono "cohete" no existe/);
+  assert.throws(() => referencias({ lista: [{ titulo: "A", icono: "libro", colorIcono: '"><script>' }] }), /colorIcono .* no es un color admitido/);
+});
+
 test("referencias escapa el HTML malicioso", () => {
   const malo = '"><script>alert(1)</script>';
   const html = referencias({ titulo: malo, lista: [{ autor: malo, anio: malo, titulo: malo, editorial: malo, enlace: `https://a.es/${malo}` }] });

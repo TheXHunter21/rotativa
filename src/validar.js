@@ -10,6 +10,7 @@ import {
   escribirFecha,
   esImagenAdmitida,
   esObjeto,
+  esTexto,
   falta,
   leerCantidad,
   mostrar,
@@ -28,10 +29,10 @@ import {
   TOTAL_COLUMNAS,
 } from "./formato.js";
 import { MAX_NIVELES, PIEZAS } from "./formulas.js";
+import { separarLineas } from "./lexico.js";
 import { AYUDA_ENLACE, esEnlaceAdmitido } from "./marcas.js";
 
 const usa = (opciones) => `Usa uno de estos: ${opciones.join(", ")}.`;
-const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
 
 const AYUDA_CODIGO = "Usa un código como #1746c7.";
 const AYUDA_COLOR = `Usa ${COLORES.join(", ")} o un código como #1746c7.`;
@@ -50,7 +51,9 @@ const CLASES = {
       return;
     }
     valor.forEach((texto, i) => {
-      if (!falta(texto) && !esTexto(texto)) errores.push(`${ruta}[${i}]: debe ser un texto entre comillas.`);
+      // Algunas listas, como los puntos de lista, admiten también objetos.
+      if (campo.campos && esObjeto(texto)) revisarObjeto(texto, campo.campos, `${ruta}[${i}]`, errores);
+      else if (!falta(texto) && !esTexto(texto)) errores.push(`${ruta}[${i}]: debe ser un texto entre comillas.`);
     });
     if (campo.obligatorio && valor.every(falta)) errores.push(`${ruta}: necesita al menos un texto.`);
   },
@@ -172,7 +175,9 @@ const CLASES = {
   },
   objetos(valor, campo, ruta, errores) {
     if (!Array.isArray(valor)) {
-      errores.push(`${ruta}: debe ser una lista de objetos, por ejemplo [{ "texto": "…" }].`);
+      const campos = Object.entries(campo.campos);
+      const [ejemplo] = campos.find(([, { obligatorio }]) => obligatorio) ?? campos[0];
+      errores.push(`${ruta}: debe ser una lista de objetos, por ejemplo [{ "${ejemplo}": "…" }].`);
     } else if (valor.length === 0 && campo.obligatorio) {
       errores.push(`${ruta}: necesita al menos un elemento.`);
     } else {
@@ -258,6 +263,17 @@ function revisarSeccion(seccion, ruta, usados, errores) {
   }
 }
 
+/** Las notas de un código señalan una línea que existe. Se cuentan las que se ven: sin las que están en blanco al principio. */
+function revisarNotas({ codigo, notas }, ruta, errores) {
+  if (!esTexto(codigo) || falta(codigo) || !Array.isArray(notas)) return;
+  const cuantas = separarLineas(codigo).length;
+  notas.forEach((nota, i) => {
+    if (!Number.isInteger(nota?.linea) || nota.linea <= cuantas) return;
+    const hay = cuantas === 1 ? "tiene 1 línea" : `tiene ${cuantas} líneas`;
+    errores.push(`${ruta}.notas[${i}].linea: no hay una línea ${nota.linea}. El código ${hay}.`);
+  });
+}
+
 /** Sin zonas, el bloque es de la plantilla secciones: no tiene zona y admite estilo. */
 function revisarBloque(bloque, ruta, zonas, usados, errores) {
   const campos = {
@@ -275,6 +291,7 @@ function revisarBloque(bloque, ruta, zonas, usados, errores) {
   }
   revisarObjeto(bloque, campos, ruta, errores, usados, zonas ? { estilo: "secciones" } : { zona: "clasica" });
   if (!esObjeto(bloque)) return;
+  if (tipo === "codigo" && esObjeto(bloque.datos)) revisarNotas(bloque.datos, `${ruta}.datos`, errores);
 
   if (tipo && zonas && Object.keys(zonas).includes(bloque.zona) && !zonas[bloque.zona].includes(tipo)) {
     errores.push(`${ruta}.tipo: "${tipo}" no se admite en la zona "${bloque.zona}". ${usa(zonas[bloque.zona])}`);

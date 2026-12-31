@@ -36,7 +36,7 @@
             "id": "e1",
             "tipo": "titular",
             "datos": {
-              "titulo": "Derivadas en una página"
+              "titulo": "Derivadas de un vistazo"
             },
             "estilo": {
               "tamano": 60
@@ -59,9 +59,7 @@
             "tipo": "foto",
             "datos": {
               "imagen": "img/apuntes-tangente.svg",
-              "alternativo": "Curva con su recta tangente en un punto",
-              "ancho": 85,
-              "posicion": "derecha"
+              "alternativo": "Curva con su recta tangente en un punto"
             }
           }
         ]
@@ -80,6 +78,7 @@
             "id": "e4",
             "tipo": "titular",
             "datos": {
+              "forma": "marcador",
               "titulo": "Qué es"
             },
             "estilo": {
@@ -282,11 +281,11 @@
                 ],
                 [
                   "sen x",
-                  "cos x"
+                  "||cos x||"
                 ],
                 [
                   "cos x",
-                  "−sen x"
+                  "||−sen x||"
                 ]
               ]
             },
@@ -401,6 +400,57 @@
             "estilo": {
               "tamano": 18,
               "fondo": "principal"
+            }
+          },
+          {
+            "id": "e21",
+            "tipo": "destacado",
+            "datos": {
+              "icono": "bombilla",
+              "texto": "**Truco.** Deriva cada sumando por separado y junta los resultados al final."
+            }
+          }
+        ]
+      ]
+    },
+    {
+      "id": "s6",
+      "columnas": [
+        5,
+        7
+      ],
+      "espacio": "normal",
+      "contenido": [
+        [
+          {
+            "id": "e22",
+            "tipo": "definicion",
+            "datos": {
+              "termino": "Pendiente",
+              "detalle": "nombre, Matemáticas",
+              "texto": "Lo que sube una recta por cada unidad que avanza."
+            }
+          }
+        ],
+        [
+          {
+            "id": "e23",
+            "tipo": "plegable",
+            "datos": {
+              "contenido": [
+                {
+                  "titulo": "¿Cuánto vale la derivada de una constante?",
+                  "texto": "**Cero**: una constante no cambia."
+                },
+                {
+                  "titulo": "¿Qué significa una derivada negativa?",
+                  "texto": "Que la función baja en ese punto."
+                },
+                {
+                  "titulo": "¿Y si la derivada es cero?",
+                  "texto": "La recta tangente es horizontal. Puede haber un máximo o un mínimo."
+                }
+              ]
             }
           }
         ]

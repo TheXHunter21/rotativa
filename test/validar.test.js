@@ -72,6 +72,9 @@ const DATOS = {
   cita: { texto: "T" },
   breve: { titulo: "T", texto: "T" },
   recuadro: { titulo: "T", contenido: [{ texto: "T" }] },
+  destacado: { texto: "T" },
+  plegable: { contenido: [{ titulo: "T", texto: "T" }] },
+  definicion: { termino: "T", texto: "T" },
   palabra: { palabra: "moon", idioma: "en", significado: "luna" },
   filete: {},
   texto: { texto: "T" },
@@ -128,6 +131,13 @@ const VALIDAS = {
   }),
   "estilo vacío": suelto("titular", { estilo: { fuente: "", tamano: null, color: "", alineacion: "", negrita: null } }),
   "imagen jpg incrustada": bloque("foto", { imagen: "data:image/jpg;base64,AAAA" }),
+  "titular completo": suelto("titular", { datos: { titulo: "T", antetitulo: "A", forma: "banda" }, estilo: { fondo: "tinta" } }),
+  "titular con partes vacías": bloque("titular", { titulo: "T", antetitulo: "", forma: null }),
+  "filete con icono": suelto("filete", { datos: { forma: "icono", icono: "atomo", linea: "doble" }, estilo: { colorIcono: "principal" } }),
+  "filete con texto": bloque("filete", { forma: "texto", texto: "Parte II", grosor: 2 }),
+  "filete de texto sin texto": bloque("filete", { forma: "texto" }),
+  "filete con los dos nombres": bloque("filete", { forma: "onda", tipo: "doble" }),
+  "fuentes nuevas": conSecciones([], { fuentes: { titulos: "bungee-shade", textos: "patrick-hand" } }),
   demo,
   "mínima": base(),
   ...Object.fromEntries(Object.keys(DATOS).map((tipo) => [`${tipo} mínimo`, bloque(tipo)])),
@@ -161,12 +171,43 @@ const VALIDAS = {
   "cinco niveles": bloque("formula", { piezas: raices(5) }),
   "cinco niveles y huecos opcionales vacíos": conPiezas({ pieza: "raiz", dentro: raices(4), indice: [] }),
   "código completo": bloque("codigo", { codigo: "  if (a < b) {\n\t}", lenguaje: "Java", texto: "" }),
+  "código con todo": suelto("codigo", {
+    datos: { codigo: "\n\nint a;\nint b;", archivo: "a.c", notas: [{ linea: 2, texto: "**N**" }, { linea: 2, texto: "O" }] },
+    estilo: { tema: "oscuro", numeros: true, cabecera: false },
+  }),
+  "referencia con icono": bloque("referencias", { lista: [{ titulo: "T", icono: "libro", colorIcono: "principal" }, { titulo: "U", icono: "", colorIcono: "" }] }),
   "referencia completa": bloque("referencias", {
     titulo: "", lista: [{ autor: "A", anio: 1999, titulo: "T", editorial: "E", enlace: " https://a.es/x?y=1 " }, { titulo: 1984, enlace: "" }],
   }),
   "referencia con correo": bloque("referencias", { lista: [{ titulo: "T", enlace: "mailto:a@b.es" }] }),
   "filete con grosor": bloque("filete", { tipo: "doble", grosor: 12 }),
   "texto completo": bloque("texto", { columnas: 3, capital: true }),
+  "lista con objetos": bloque("lista", { puntos: ["a", { texto: 3, marca: "equis" }, { texto: "c", marcada: true, marca: "" }], forma: "casillas", marca: "check" }),
+  "lista con cierre": bloque("lista", { forma: "romanos", cierre: "parentesis" }),
+  "lista con vacíos": bloque("lista", { puntos: [null, { texto: "a", marcada: null }], cierre: "", marca: null }),
+  "cita completa": suelto("cita", {
+    datos: { texto: "T", autor: "A", forma: "globo", comillas: false, imagen: "img/a.svg", alternativo: "R" }, estilo: { fondo: "secundario", cursiva: false },
+  }),
+  "cita con vacíos": bloque("cita", { forma: "", comillas: null, imagen: "", alternativo: null }),
+  "cita con forma en un artículo": bloque("articulo", { cita: { texto: "T", forma: "color", despuesDe: 1 } }),
+  "cifra completa": suelto("cifra", {
+    datos: { valor: 9, segundo: 10, entre: "de", forma: "proporcion", variacion: "+2", margen: "1" }, estilo: { colorVariacion: "principal" },
+  }),
+  "secretos": suelto("tabla", { estilo: { secreto: "hueco" } }),
+  "recuadro completo": suelto("recuadro", {
+    datos: { ...DATOS.recuadro, forma: "circular", marco: false }, estilo: { colorBorde: "principal", grosor: 12, fondo: "tinta" },
+  }),
+  "recuadro con vacíos": suelto("recuadro", { datos: { ...DATOS.recuadro, forma: "" }, estilo: { colorBorde: "", grosor: null } }),
+  "destacado completo": suelto("destacado", { datos: { texto: "T", icono: "atomo" }, estilo: { fondo: "tinta", colorIcono: "papel", secreto: "hueco" } }),
+  "plegable completo": bloque("plegable", { contenido: [{ titulo: "T", texto: "T", abierto: true }, { titulo: 3, texto: 4, abierto: null }] }),
+  "definición completa": suelto("definicion", { datos: { termino: "T", detalle: "D", texto: "T" }, estilo: { fondo: "tinta", colorBorde: "#b42318", grosor: 3 } }),
+  "tabla con todos sus ajustes": suelto("tabla", {
+    datos: { ...DATOS.tabla, cabeceras: "columna" },
+    estilo: {
+      resaltarFila: true, lineasFilas: false, lineasColumnas: true, borde: true, colorCabecera: "principal", colorColumna: "", filasAlternas: null, fondo: "tinta",
+    },
+  }),
+  "tabla sin cabeceras": bloque("tabla", { cabeceras: "ninguna" }),
   "lista de números": bloque("lista", { puntos: [1984, "", null], forma: "casillas" }),
   "cifra que es un número": bloque("cifra", { valor: 0, texto: "" }),
   "imagen https": bloque("foto", { imagen: "https://ejemplo.es/a.jpg?x=1" }),
@@ -204,7 +245,14 @@ const INVALIDAS = {
   "color de la edición con nombre": conSecciones([], { colores: { papel: "tinta" } }),
   "fuente desconocida": conSecciones([], { fuentes: { titulos: "Arial" } }),
   "fuente heredada": conSecciones([], { fuentes: { titulos: "constructor" } }),
-  "fondo en un titular": suelto("titular", { estilo: { fondo: "principal" } }),
+  "fondo en una foto": suelto("foto", { estilo: { fondo: "principal" } }),
+  "color del icono en un titular": suelto("titular", { estilo: { colorIcono: "principal" } }),
+  "forma de titular desconocida": bloque("titular", { titulo: "T", forma: "subrayado" }),
+  "número escrito a mano": bloque("titular", { titulo: "T", forma: "numerado", numero: "1" }),
+  "forma de filete desconocida": bloque("filete", { forma: "curva" }),
+  "forma nueva en tipo": bloque("filete", { tipo: "onda" }),
+  "icono desconocido": bloque("filete", { forma: "icono", icono: "cohete" }),
+  "línea de filete desconocida": bloque("filete", { forma: "icono", linea: "fina" }),
   "tamaño de más": suelto("titular", { estilo: { tamano: 121 } }),
   "tamaño entre comillas": suelto("titular", { estilo: { tamano: "20" } }),
   "negrita entre comillas": suelto("titular", { estilo: { negrita: "true" } }),
@@ -253,6 +301,20 @@ const INVALIDAS = {
   "color de los datos en otro bloque": suelto("breve", { estilo: { colorDatos: "principal" } }),
   "color de los datos fuera del estilo": suelto("grafica", { datos: { ...DATOS.grafica, colorDatos: "principal" } }),
   "gráfica con fondo": suelto("grafica", { estilo: { fondo: "principal" } }),
+  "recuadro con forma desconocida": bloque("recuadro", { forma: "nube" }),
+  "borde sin grosor": suelto("recuadro", { estilo: { grosor: 0 } }),
+  "borde en otro bloque": suelto("cita", { estilo: { colorBorde: "principal" } }),
+  "destacado sin texto": bloque("destacado", { texto: "" }),
+  "destacado con icono desconocido": bloque("destacado", { icono: "nube" }),
+  "plegable vacío": bloque("plegable", { contenido: [] }),
+  "plegable sin texto": bloque("plegable", { contenido: [{ titulo: "T" }] }),
+  "plegable sin título": bloque("plegable", { contenido: [{ texto: "T" }] }),
+  "plegable abierto con un texto": bloque("plegable", { contenido: [{ titulo: "T", texto: "T", abierto: "sí" }] }),
+  "definición sin término": bloque("definicion", { termino: null }),
+  "cabeceras desconocidas": bloque("tabla", { cabeceras: "todas" }),
+  "ajuste de tabla con un texto": suelto("tabla", { estilo: { borde: "sí" } }),
+  "ajuste de tabla en otro bloque": suelto("lista", { estilo: { filasAlternas: true } }),
+  "resaltar en los datos": bloque("tabla", { resaltable: true }),
   "recuadro vacío": bloque("recuadro", { contenido: [] }),
   "recuadro con textos sueltos": bloque("recuadro", { contenido: ["T"] }),
   "recuadro con parte sin texto": bloque("recuadro", { contenido: [{ titulo: "T" }] }),
@@ -296,6 +358,12 @@ const INVALIDAS = {
   "matriz con textos sueltos": conPiezas({ pieza: "matriz", filas: [["1", "0"]] }),
   "matriz de veintiuna columnas": conPiezas({ pieza: "matriz", filas: [Array(21).fill(X)] }),
   "código vacío": bloque("codigo", { codigo: " \n " }),
+  "nota de código en la línea cero": bloque("codigo", { codigo: "a", notas: [{ linea: 0, texto: "N" }] }),
+  "nota de código sin texto": bloque("codigo", { codigo: "a", notas: [{ linea: 1 }] }),
+  "tema de código que no existe": suelto("codigo", { estilo: { tema: "azul" } }),
+  "tema en otro bloque": suelto("breve", { estilo: { tema: "oscuro" } }),
+  "icono de una obra que no existe": bloque("referencias", { lista: [{ titulo: "T", icono: "cohete" }] }),
+  "color de icono mal escrito": bloque("referencias", { lista: [{ titulo: "T", icono: "libro", colorIcono: "rojo" }] }),
   "código en lista": bloque("codigo", { codigo: ["a"] }),
   "referencias sin obras": bloque("referencias", { lista: [] }),
   "referencia sin título": bloque("referencias", { lista: [{ autor: "A" }] }),
@@ -308,7 +376,19 @@ const INVALIDAS = {
   "texto en lista": bloque("texto", { texto: ["P"] }),
   "texto en cuatro columnas": bloque("texto", { columnas: 4 }),
   "lista sin puntos": bloque("lista", { puntos: [] }),
-  "lista con forma desconocida": bloque("lista", { forma: "letras" }),
+  "lista con forma desconocida": bloque("lista", { forma: "griegas" }),
+  "lista con cierre desconocido": bloque("lista", { cierre: "coma" }),
+  "punto de lista sin texto": bloque("lista", { puntos: ["a", { marca: "check" }] }),
+  "punto de lista con un campo de más": bloque("lista", { puntos: [{ texto: "a", icono: "check" }] }),
+  "punto de lista con marcada en texto": bloque("lista", { puntos: [{ texto: "a", marcada: "true" }] }),
+  "punto de lista que es lista": bloque("lista", { puntos: [["a"]] }),
+  "cita con forma desconocida": bloque("cita", { forma: "comillas" }),
+  "cita con comillas en texto": bloque("cita", { comillas: "false" }),
+  "cita con mala imagen": bloque("cita", { imagen: "javascript:alert(1)" }),
+  "cifra con forma desconocida": bloque("cifra", { forma: "entero" }),
+  "secreto desconocido": suelto("texto", { estilo: { secreto: "borroso" } }),
+  "secreto en un titular": suelto("titular", { estilo: { secreto: "hueco" } }),
+  "colorVariacion en una lista": suelto("lista", { estilo: { colorVariacion: "tinta" } }),
   "cifra sin valor": bloque("cifra", { valor: "" }),
   "imagen javascript": bloque("foto", { imagen: "javascript:alert(1)" }),
   "imagen javascript con espacio": bloque("foto", { imagen: " javascript:alert(1)" }),
@@ -353,6 +433,13 @@ test("cada error dice dónde está, qué pasa y qué se admite", () => {
     assert.equal(errores.length, 1, errores.join("\n"));
     assert.match(errores[0], esperado);
   }
+});
+
+test("una nota no puede señalar una línea que no existe, y el error dice cuántas hay", () => {
+  const nota = (codigo, linea) => validar(bloque("codigo", { codigo, notas: [{ linea, texto: "N" }] }));
+  assert.deepEqual(nota("\n\na\nb\n\n", 2), []);
+  assert.deepEqual(nota("\n\na\nb\n\n", 3), ["bloques[0].datos.notas[0].linea: no hay una línea 3. El código tiene 2 líneas."]);
+  assert.deepEqual(nota("a", 2), ["bloques[0].datos.notas[0].linea: no hay una línea 2. El código tiene 1 línea."]);
 });
 
 test("los errores de una sección dicen dónde están y qué se esperaba", () => {
@@ -456,4 +543,19 @@ test("importar nunca ejecuta el texto", () => {
   delete globalThis.ejecutado;
   importar('{"__proto__": {"contaminado": true}}');
   assert.equal({}.contaminado, undefined);
+});
+
+test("el ejemplo de una lista de objetos enseña un campo que existe", () => {
+  const error = (tipo, datos) => validar({ version: 1, cabecera: { nombre: "P" }, bloques: [{ id: "b", tipo, zona: "principal", datos }] })[0];
+  assert.match(error("referencias", { lista: "x" }), /\[\{ "titulo": "…" \}\]/);
+  assert.match(error("grafica", { datos: "x" }), /\[\{ "nombre": "…" \}\]/);
+});
+
+test("un icono que no es un texto da un error y no impide dibujar la página", () => {
+  const edicion = {
+    version: 1, plantilla: "secciones", cabecera: { nombre: "P" },
+    secciones: [{ id: "s", columnas: [12], contenido: [[{ id: "e", tipo: "destacado", datos: { texto: "Hola", icono: { toString: null } } }]] }],
+  };
+  assert.equal(validar(edicion).length, 1);
+  assert.match(renderizar(edicion), /rt-aviso/);
 });

@@ -232,19 +232,10 @@
         [
           {
             "id": "e16",
-            "tipo": "recuadro",
+            "tipo": "definicion",
             "datos": {
-              "titulo": "Plagio",
-              "contenido": [
-                {
-                  "texto": "Presentar como propio el trabajo de otro, se haga con la herramienta que se haga."
-                }
-              ],
-              "marco": false
-            },
-            "estilo": {
-              "tamano": 16.5,
-              "fondo": "secundario"
+              "termino": "Plagio",
+              "texto": "Presentar como propio el trabajo de otro, se haga con la herramienta que se haga."
             }
           },
           {
@@ -280,6 +271,7 @@
             "id": "e18",
             "tipo": "cita",
             "datos": {
+              "forma": "lineas",
               "texto": "La pregunta es qué parte del esfuerzo nos hace mejores",
               "autor": "Conclusión"
             },

@@ -37,6 +37,9 @@ export function falta(valor) {
   return valor === undefined || valor === null || (typeof valor === "string" && EN_BLANCO.test(valor));
 }
 
+/** Lo que se puede escribir tal cual: un texto o un número. */
+export const esTexto = (valor) => typeof valor === "string" || typeof valor === "number";
+
 export function esObjeto(valor) {
   return valor !== null && typeof valor === "object" && !Array.isArray(valor);
 }

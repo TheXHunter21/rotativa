@@ -1,0 +1,12 @@
+{
+  "0.1-tres": [],
+  "0.1-dos": [],
+  "0.1-una": [],
+  "0.2": [
+    "<div class=\"rt-bloque\" data-rt-bloque=\"b27\" style=\"--rt-codigo-fondo:#10182b;--rt-codigo-franja:#1c2436;--rt-codigo-borde:#10182b;--rt-codigo-resalte:#403b2f;--rt-codigo-velo:#ffc83d33;--rt-codigo-sombra:#06060699;--rt-codigo-tinta:#ffffff;--rt-codigo-suave:#a3aec2;--rt-codigo-marca:#8fb4ff;--rt-codigo-comentario:#a3aec2;--rt-codigo-texto:#8fdcae;--rt-codigo-numero:#ff9f88;--rt-codigo-clave:#8fb4ff;--rt-codigo-metodo:#e3a3f2;--rt-codigo-clase:#f2bd7d\"><figure class=\"rt-codigo\"><div class=\"rt-codigo__marco\"><p class=\"rt-codigo__franja\">Java</p><div class=\"rt-caja\"><pre class=\"rt-codigo__lineas\"><code><span class=\"rt-codigo__linea\"><span class=\"rt-c-clave\">int</span> a = <span class=\"rt-c-numero\">1</span>;\n</span><span class=\"rt-codigo__linea\"><span class=\"rt-c-clave\">int</span> b = a;\n</span></code></pre></div></div><figcaption class=\"rt-codigo__pie\"><div class=\"rt-codigo__texto\"><p class=\"rt-codigo__parrafo\">Dos variables.</p></div></figcaption></figure>"
+  ],
+  "0.3": [
+    "<div class=\"rt-bloque\" data-rt-bloque=\"b27\" style=\"--rt-codigo-fondo:#10182b;--rt-codigo-franja:#1c2436;--rt-codigo-borde:#10182b;--rt-codigo-resalte:#403b2f;--rt-codigo-velo:#ffc83d33;--rt-codigo-sombra:#06060699;--rt-codigo-tinta:#ffffff;--rt-codigo-suave:#a3aec2;--rt-codigo-marca:#8fb4ff;--rt-codigo-comentario:#a3aec2;--rt-codigo-texto:#8fdcae;--rt-codigo-numero:#ff9f88;--rt-codigo-clave:#8fb4ff;--rt-codigo-metodo:#e3a3f2;--rt-codigo-clase:#f2bd7d\"><figure class=\"rt-codigo\"><div class=\"rt-codigo__marco\"><p class=\"rt-codigo__franja\">Java</p><div class=\"rt-caja\"><pre class=\"rt-codigo__lineas\"><code><span class=\"rt-codigo__linea\"><span class=\"rt-c-clave\">int</span> a = <span class=\"rt-c-numero\">1</span>;\n</span><span class=\"rt-codigo__linea\"><span class=\"rt-c-clave\">int</span> b = a;\n</span></code></pre></div></div><figcaption class=\"rt-codigo__pie\"><div class=\"rt-codigo__texto\"><p class=\"rt-codigo__parrafo\">Dos variables.</p></div></figcaption></figure>",
+    "<div class=\"rt-bloque\" data-rt-bloque=\"n14\"><figure class=\"rt-codigo\"><div class=\"rt-codigo__marco\"><div class=\"rt-caja\"><pre class=\"rt-codigo__lineas\"><code><span class=\"rt-codigo__linea\">a = 1\n</span></code></pre></div></div></figure>"
+  ]
+}

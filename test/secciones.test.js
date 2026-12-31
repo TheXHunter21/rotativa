@@ -118,7 +118,7 @@ test("la negrita, la cursiva y el texto en caslon usan su versión con negrita d
 
 test("cada fuente tiene familia con alternativas, peso y dirección de Google Fonts", () => {
   for (const [nombre, { familia, peso, direccion }] of Object.entries(FUENTES)) {
-    assert.match(familia, /, (serif|sans-serif)$/, nombre);
+    assert.match(familia, /, (serif|sans-serif|monospace|cursive)$/, nombre);
     assert.ok([400, 600, 700, 800].includes(peso), nombre);
     assert.match(direccion, /^https:\/\/fonts\.googleapis\.com\/css2\?family=[\w+:,;@.]+(&family=[\w+:,;@.]+)?&display=swap$/, nombre);
   }
@@ -152,4 +152,200 @@ test("colorDatos solo cambia las barras o la línea, y solo en una gráfica", ()
   assert.match(estiloDe("grafica", { colorDatos: "principal" }), /^--rt-color-datos:#[0-9a-f]{6}$/);
   for (const colorDatos of ["", null, "red"]) assert.equal(estiloDe("grafica", { colorDatos }), "");
   assert.equal(estiloDe("breve", { colorDatos: "#c2410c" }), "");
+});
+
+/** Variables que renderizar escribe en un bloque suelto. */
+function variablesDe(tipo, datos, estilo, cambios, cambiosSeccion) {
+  const bloque = { id: "a", tipo, datos, ...(estilo ? { estilo } : {}) };
+  const html = renderizar(edicion([seccion({ contenido: [[bloque]], ...cambiosSeccion })], cambios));
+  return /data-rt-bloque="a"(?: style="([^"]*)")?>/.exec(html)[1] ?? "";
+}
+
+test("con una fuente sin negrita, la página no deja que el navegador la invente y la cambia por un rotulador", () => {
+  const texto = { texto: "Hola **mundo**" };
+  assert.match(variablesDe("texto", texto, { fuente: "patrick-hand" }), /--rt-sintesis:none.*--rt-rotulador:#[0-9a-f]{6}/);
+  assert.doesNotMatch(variablesDe("texto", texto, { fuente: "lexend" }), /sintesis|rotulador/);
+  assert.doesNotMatch(variablesDe("texto", texto), /sintesis|rotulador/);
+  const aMano = { fuentes: { textos: "patrick-hand" } };
+  assert.match(renderizar(edicion([], aMano)), /--rt-sintesis:none/);
+  assert.match(variablesDe("texto", texto, undefined, aMano), /--rt-rotulador/);
+  assert.match(variablesDe("texto", texto, { fuente: "lexend" }, aMano), /--rt-sintesis:auto/);
+  assert.doesNotMatch(variablesDe("texto", texto, { fuente: "lexend" }, aMano), /rotulador/);
+});
+
+test("una fuente ancha dice cuánto ocupa, para que el título quepa en el papel", () => {
+  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "press-start" }), /--rt-ancho-letra:1.02/);
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { fuente: "lexend" }), /ancho-letra/);
+  assert.match(variablesDe("titular", { titulo: "T" }, { fuente: "lexend" }, { fuentes: { titulos: "press-start" } }), /--rt-ancho-letra:0.62/);
+});
+
+test("la banda y el rotulador toman su color del fondo que tienen detrás", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, fondo) => variablesDe("titular", { titulo: "T", forma }, estilo, { colores }, { fondo });
+  assert.match(con("banda"), /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+  assert.match(con("banda", null, "principal"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("banda", { fondo: "tinta", color: "secundario" }), /--rt-forma-fondo:#10182b;--rt-forma-tinta:#ffe9a8/);
+  assert.match(con("marcador"), /--rt-forma-fondo:#ffe9a8/);
+  // En un titular, el fondo nunca es el de toda la caja, y sin esas formas no se dibuja.
+  assert.doesNotMatch(con("banda", { fondo: "tinta" }), /--rt-papel/);
+  assert.doesNotMatch(con("normal", { fondo: "tinta" }), /forma-fondo|--rt-papel/);
+});
+
+test("la alineación decide a qué lados va la línea de un filete", () => {
+  const con = (alineacion) => variablesDe("filete", { forma: "texto", texto: "T" }, { alineacion });
+  assert.match(con("izquierda"), /--rt-antes:0;--rt-despues:1/);
+  assert.match(con("centro"), /--rt-antes:1;--rt-despues:1/);
+  assert.match(con("derecha"), /--rt-antes:1;--rt-despues:0/);
+});
+
+test("la alineación decide el lado de la línea de un titular, sea cual sea su nivel", () => {
+  const con = (alineacion, nivel) => {
+    const bloque = { id: "a", tipo: "titular", datos: { titulo: "T", forma: "linea", nivel }, estilo: { alineacion } };
+    return /rt-titular--linea rt-titular--(\w+)"/.exec(renderizar(edicion([seccion({ contenido: [[bloque]] })])))[1];
+  };
+  for (const nivel of [1, 2, 3]) {
+    for (const lado of ["izquierda", "centro", "derecha"]) assert.equal(con(lado, nivel), lado);
+    for (const otra of [undefined, "justificado", 5]) assert.equal(con(otra, nivel), "izquierda");
+  }
+});
+
+test("cada fuente nueva tiene su interlineado, y las de antes usan el de cada componente", () => {
+  const nuevas = Object.keys(FUENTES).slice(11);
+  assert.equal(nuevas.length, 15);
+  for (const [nombre, { interlineado }] of Object.entries(FUENTES)) {
+    if (!nuevas.includes(nombre)) assert.equal(interlineado, undefined, nombre);
+    else assert.ok(interlineado >= 1.1 && interlineado <= 1.4, nombre);
+  }
+  const titular = (fuente, titulos) => variablesDe("titular", { titulo: "T" }, { fuente }, titulos ? { fuentes: { titulos } } : {});
+  assert.match(titular("lexend"), /--rt-interlineado:1.24/);
+  assert.doesNotMatch(titular("bodoni"), /interlineado/);
+  // Un bloque con una fuente antigua no hereda el interlineado de la nueva de la página.
+  assert.match(titular("bodoni", "lexend"), /--rt-interlineado:0/);
+  assert.match(renderizar(edicion([], { fuentes: { titulos: "lexend" } })), /--rt-interlineado:1.24/);
+});
+
+test("colorIcono solo cambia el icono de un filete", () => {
+  assert.match(variablesDe("filete", { forma: "icono" }, { colorIcono: "#aa2211" }), /--rt-color-icono:#aa2211/);
+  assert.doesNotMatch(variablesDe("titular", { titulo: "T" }, { colorIcono: "#aa2211" }), /color-icono/);
+});
+
+test("la forma de una cita toma su color del fondo que tiene detrás, también dentro de un artículo", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, fondo) => variablesDe("cita", { texto: "T", forma }, estilo, { colores }, { fondo });
+  assert.match(con("color"), /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+  assert.match(con("color", null, "principal"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo-borde", null, "secundario"), /--rt-forma-fondo:#ffe9a8;--rt-forma-tinta:#10182b/);
+  assert.match(con("globo", { fondo: "tinta" }), /--rt-forma-fondo:#10182b;--rt-forma-tinta:#ffffff/);
+  assert.doesNotMatch(con("lineas", { fondo: "tinta" }), /forma-fondo|--rt-papel/);
+  const deArticulo = variablesDe("articulo", { parrafos: ["P"], cita: { texto: "T", forma: "color" } }, null, { colores }, {});
+  assert.match(deArticulo, /--rt-forma-fondo:#1746c7;--rt-forma-tinta:#ffffff/);
+});
+
+test("los colores de los signos solo se escriben en las listas que los usan", () => {
+  const con = (datos) => variablesDe("lista", { puntos: ["a"], ...datos }, null, {}, {}) ?? "";
+  assert.match(con({ forma: "check" }), /--rt-bien:#[0-9a-f]{6}$/);
+  assert.match(con({ forma: "check", puntos: ["a", { texto: "b", marca: "equis" }] }), /--rt-bien:#\w{6};--rt-mal:#\w{6}$/);
+  assert.match(con({ forma: "casillas", marca: "equis" }), /--rt-mal/);
+  assert.match(con({ forma: "estrellas" }), /--rt-estrella/);
+  assert.doesNotMatch(con({ forma: "romanos" }), /--rt-(bien|mal|estrella)/);
+  assert.doesNotMatch(con({ marca: "check" }), /--rt-(bien|mal|estrella)/);
+});
+
+test("secreto elige cómo se ve lo tapado, solo donde hay marcas", () => {
+  const clases = (tipo, datos, secreto) =>
+    renderizar(edicion([seccion({ contenido: [[{ id: "b", tipo, datos, estilo: { secreto } }]] })])).match(/<div class="(rt-bloque[^"]*)"/)[1];
+  assert.equal(clases("texto", { texto: "||a||" }, "hueco"), "rt-bloque rt-bloque--hueco");
+  assert.equal(clases("lista", { puntos: ["||a||"] }, "difuminado"), "rt-bloque rt-bloque--difuminado");
+  assert.equal(clases("tabla", { filas: [["||a||"]] }, "tapado"), "rt-bloque");
+  assert.equal(clases("texto", { texto: "a" }, "borroso"), "rt-bloque");
+  assert.equal(clases("titular", { titulo: "a" }, "hueco"), "rt-bloque");
+});
+
+test("colorVariacion solo cambia la variación de una cifra", () => {
+  assert.match(variablesDe("cifra", { valor: 1, variacion: "+2" }, { colorVariacion: "#0b6b55" }, {}, {}), /--rt-color-variacion:#0b6b55/);
+  assert.doesNotMatch(variablesDe("lista", { puntos: ["a"] }, { colorVariacion: "#0b6b55" }, {}, {}) ?? "", /variacion/);
+});
+
+test("un destacado toma el fondo y el color de su icono, salvo que el estilo diga otra cosa", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (icono, estilo) => variablesDe("destacado", { texto: "T", icono }, estilo, { colores }, {});
+  assert.match(con("aviso"), /--rt-color-icono:#b42318/);
+  assert.match(con("aviso"), /--rt-papel:#fde7e3/);
+  assert.match(con("atomo"), /--rt-color-icono:#1746c7.*--rt-papel:#ffe9a8|--rt-papel:#ffe9a8.*--rt-color-icono:#1746c7/);
+  assert.match(con("aviso", { fondo: "tinta", colorIcono: "secundario" }), /--rt-color-icono:#ffe9a8/);
+  assert.match(con("aviso", { fondo: "tinta" }), /--rt-papel:#10182b/);
+});
+
+test("el borde de un recuadro es el elegido o uno que se ve sobre lo que tiene detrás", () => {
+  const colores = { principal: "#1746c7", secundario: "#ffe9a8", papel: "#ffffff", tinta: "#10182b" };
+  const con = (forma, estilo, seccion = {}) =>
+    variablesDe("recuadro", { titulo: "T", contenido: [{ texto: "T" }], forma }, estilo, { colores }, seccion) ?? "";
+  assert.match(con("redondeado"), /--rt-color-borde:#1746c7/);
+  assert.match(con("fino"), /--rt-color-borde:#10182b/);
+  assert.match(con("fino", null, { fondo: "tinta" }), /--rt-color-borde:#ffffff/);
+  assert.match(con("fino", { colorBorde: "secundario", grosor: 4 }), /--rt-color-borde:#ffe9a8;--rt-grosor-borde:4px/);
+  assert.match(con("doblada"), /--rt-papel:#ffe9a8/);
+  assert.doesNotMatch(con("doble"), /borde/);
+  assert.doesNotMatch(con("doble", { grosor: 99 }), /borde/);
+});
+
+test("un código respeta su color y su fondo, y adapta los demás para que se lean", () => {
+  const con = (estilo, cambios) => renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo: "codigo", datos: { codigo: "a", texto: "T" }, estilo }]], ...cambios })]));
+  const marca = (html) => /data-rt-bloque="a"[^>]*>/.exec(html)[0];
+  assert.doesNotMatch(marca(con({})), /style=/);
+  assert.match(con({ tema: "oscuro" }), /rt-codigo--oscuro/);
+  assert.match(con({ color: "#ffffff" }), /rt-codigo--oscuro/);
+  const propio = con({ fondo: "#1746c7", tema: "claro" });
+  assert.match(marca(propio), /--rt-codigo-fondo:#1746c7/);
+  assert.match(marca(propio), /--rt-codigo-clave:#/);
+  assert.doesNotMatch(propio, /rt-codigo--oscuro/);
+  assert.match(marca(con({ color: "#8a4b00" })), /--rt-codigo-letra:#8a4b00/);
+  assert.match(con({ numeros: true, cabecera: false }), /rt-codigo--numeros/);
+});
+
+test("el gris de los iconos de una bibliografía depende del fondo, y un color puede ser de la edición", () => {
+  const con = (obra, cambios) => renderizar(edicion([seccion({ contenido: [[{ id: "a", tipo: "referencias", datos: { lista: [{ titulo: "T", ...obra }] } }]], ...cambios })]));
+  assert.doesNotMatch(con({}, { fondo: "tinta" }), /gris-icono/);
+  assert.match(con({ icono: "libro" }), /--rt-gris-icono:#596273/);
+  assert.doesNotMatch(con({ icono: "libro" }, { fondo: "tinta" }), /--rt-gris-icono:#596273/);
+  assert.match(con({ icono: "libro", colorIcono: "#0b6646" }), /--rt-color-icono:#0b6646/);
+  assert.doesNotMatch(con({ icono: "libro", colorIcono: "principal" }), /icono:principal/);
+});
+
+test("los ajustes de una tabla son independientes, y uno mal escrito no hace nada", () => {
+  const tabla = (estilo, datos = {}) =>
+    renderizar(edicion([seccion({ contenido: [[{ id: "b", tipo: "tabla", datos: { filas: [["A", "B"], ["1", "2"]], ...datos }, estilo }]] })]));
+  const clases = (...datos) => tabla(...datos).match(/<div class="rt-bloque([^"]*)"/)[1].replaceAll("rt-bloque--", "").trim();
+  assert.equal(clases({}), "");
+  assert.equal(clases({ lineasFilas: false }), "sin-lineas");
+  assert.equal(clases({ lineasColumnas: true }), "columnas celdas");
+  assert.equal(clases({ borde: true }), "borde celdas");
+  assert.equal(clases({ colorCabecera: "principal" }), "cabecera celdas");
+  assert.equal(clases({ colorColumna: "principal" }), "columna celdas");
+  assert.equal(clases({ filasAlternas: true }), "alternas celdas");
+  assert.equal(clases({ resaltarFila: true }), "resaltar celdas");
+  assert.equal(clases({ fondo: "secundario" }), "fondo");
+  assert.equal(clases({ lineasFilas: true, borde: "sí", colorCabecera: "red", resaltarFila: 1 }), "");
+  // Un color de cabecera no se pone en una fila que no lo es.
+  assert.equal(clases({ colorCabecera: "principal", colorColumna: "principal" }, { cabeceras: "fila" }), "cabecera celdas");
+  assert.equal(clases({ colorCabecera: "principal", colorColumna: "principal" }, { cabeceras: "ninguna" }), "");
+  assert.match(tabla({ resaltarFila: true }), /<thead><tr><th.*<tbody><tr tabindex="0">/);
+  assert.doesNotMatch(tabla({}), /tabindex/);
+  assert.equal(tabla({ lineasFilas: true }), tabla({}));
+});
+
+test("con una fuente solo para títulos, el antetítulo toma la de los textos, y con las demás no cambia", () => {
+  const titular = (estilo) => ({ id: "a", tipo: "titular", datos: { antetitulo: "Ciencia", titulo: "T" }, ...(estilo ? { estilo } : {}) });
+  const html = (fuentes, bloque) => renderizar(edicion([seccion({ contenido: [[bloque]] })], { fuentes }));
+  const antetitulos = (texto) => [...texto.matchAll(/--rt-fuente-antetitulo:([^;"]*)/g)].map(([, familia]) => familia.replaceAll("&quot;", '"'));
+  const textos = FUENTES.lexend.familia;
+
+  for (const [nombre, { soloTitulos }] of Object.entries(FUENTES)) {
+    assert.deepEqual(antetitulos(html({ titulos: nombre, textos: "lexend" }, titular())), soloTitulos ? [textos] : [], `edición con ${nombre}`);
+    assert.deepEqual(antetitulos(html({ textos: "lexend" }, titular({ fuente: nombre }))), soloTitulos ? [textos] : [], `bloque con ${nombre}`);
+  }
+  // Un bloque con una fuente normal en una edición de adorno vuelve a la suya, y uno que no es un titular no la escribe.
+  assert.deepEqual(antetitulos(html({ titulos: "bangers", textos: "lexend" }, titular({ fuente: "bodoni" }))), [textos, "initial"]);
+  assert.deepEqual(antetitulos(html({ textos: "lexend" }, { ...breve("a"), estilo: { fuente: "bangers" } })), []);
 });

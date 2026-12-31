@@ -95,10 +95,12 @@ export function clasica({ distribucion, titulosZona, bloques }, dibujar) {
   let columnas = [];
   let debajo = "";
   if (distribucion === "tres") {
+    // Se dibujan en el orden en que se leen, que es el de los titulares numerados.
+    const [ladoDerecho, ladoIzquierdo] = [columna(derecha), columna(izquierda)];
     columnas = [
-      { html: columna(izquierda), ancho: 22 },
+      { html: ladoIzquierdo, ancho: 22 },
       { html: principal, ancho: 61 },
-      { html: columna(derecha), ancho: 25 },
+      { html: ladoDerecho, ancho: 25 },
     ];
   } else if (distribucion === "dos") {
     columnas = [

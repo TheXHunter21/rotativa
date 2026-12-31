@@ -2,6 +2,7 @@
 
 import { esObjeto } from "../datos.js";
 import { ESPACIOS, MAX_COLUMNAS_SECCION } from "../formato.js";
+import { CIRCULARES } from "../medidas.js";
 
 export const ficha = {
   nombre: "secciones",
@@ -29,24 +30,30 @@ function leerAnchos(columnas, contenido) {
 /** Renglones que caben, más o menos, en media hoja A4, y letras en un renglón a todo el ancho. */
 const RENGLONES = 28;
 const LETRAS = 105;
+const LETRAS_CODIGO = 90;
 
 /** Renglones que ocupan las piezas que no son texto. */
-const ALTOS = { foto: 14, grafica: 13, formula: 4 };
+const ALTOS = { foto: 14, grafica: 13, formula: 4, circulo: 6 };
 
 /** Campos que no se ven, o que ocupan lo mismo digan lo que digan. */
-const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion"];
+const SIN_ALTO = ["imagen", "alternativo", "enlace", "piezas", "filas", "codigo", "posicion", "icono", "cierre", "marca", "cabeceras", "archivo"];
 
 /** Renglones que ocupa un bloque en papel, a ojo, en una columna con esa parte del ancho. */
 function contarRenglones({ tipo, datos }, parte) {
   if (!esObjeto(datos) || typeof tipo !== "string") return 1;
   let total = Object.hasOwn(ALTOS, tipo) ? ALTOS[tipo] : 1;
   if (tipo === "tabla") total += 1.8 * lista(datos.filas).length;
-  if (tipo === "codigo" && typeof datos.codigo === "string") total += datos.codigo.split("\n").length;
+  if (tipo === "codigo" && typeof datos.codigo === "string") {
+    // Una línea que no cabe sigue en las de abajo.
+    for (const linea of datos.codigo.split("\n")) total += Math.max(1, Math.ceil(linea.length / (LETRAS_CODIGO * parte)));
+  }
+  if (tipo === "recuadro" && CIRCULARES.includes(datos.forma)) total += ALTOS.circulo;
   if (esObjeto(datos.foto)) total += ALTOS.foto;
   const contar = (valor) => {
     if (typeof valor === "string") total += Math.max(1, valor.length / (LETRAS * parte));
   };
   for (const [campo, valor] of Object.entries(datos)) {
+    if (campo === "forma" && ["titular", "filete", "cita", "cifra", "recuadro"].includes(tipo)) continue;
     if (SIN_ALTO.includes(campo) || (tipo === "grafica" && campo === "datos")) continue;
     contar(valor);
     for (const elemento of lista(valor)) {
@@ -74,19 +81,24 @@ export function secciones({ secciones }, dibujar) {
     let larga = false;
     const fondos = anchos.map((_, i) => dibujar.fondo(lista(seccion.fondosColumnas)[i]));
 
-    const columnas = anchos.map((_, i) => {
+    // En el orden en que se leen, que es el de los titulares numerados.
+    const centralPrimero = anchos.length === 3 && anchos[1] > Math.max(anchos[0], anchos[2]);
+    const orden = centralPrimero ? [1, 0, 2] : anchos.map((_, i) => i);
+    const columnas = orden.map((i) => {
       // Si hay más listas que columnas, las que sobran van a la última: ningún bloque se pierde.
       const bloques = (i === ultima ? contenido.slice(i).flatMap(lista) : lista(contenido[i])).filter(esObjeto);
       const renglones = bloques.reduce((suma, bloque) => suma + contarRenglones(bloque, anchos[i] / ancho), 0);
       if (renglones > RENGLONES) larga = true;
       const html = bloques
-        .map((bloque) => dibujar.bloque(bloque, NIVELES.has(bloque.tipo) ? { nivel: NIVELES.get(bloque.tipo) } : {}))
+        .map((bloque) =>
+          dibujar.bloque(bloque, NIVELES.has(bloque.tipo) ? { nivel: NIVELES.get(bloque.tipo) } : {}, [
+            lista(seccion.fondosColumnas)[i],
+            seccion.fondo,
+          ])
+        )
         .join("");
       return `<div class="rt-seccion__columna"${fondos[i]}>${html}</div>`;
     });
-
-    const centralPrimero = anchos.length === 3 && anchos[1] > Math.max(anchos[0], anchos[2]);
-    if (centralPrimero) columnas.unshift(...columnas.splice(1, 1));
 
     const clases = [
       "rt-seccion",

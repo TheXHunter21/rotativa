@@ -109,19 +109,11 @@
         [
           {
             "id": "e7",
-            "tipo": "recuadro",
+            "tipo": "definicion",
             "datos": {
-              "titulo": "Patrona",
-              "contenido": [
-                {
-                  "texto": "La persona que gobierna una embarcación pequeña."
-                }
-              ],
-              "marco": false
-            },
-            "estilo": {
-              "tamano": 16.5,
-              "fondo": "secundario"
+              "termino": "Patrona",
+              "detalle": "nombre, náutica",
+              "texto": "La persona que gobierna una embarcación pequeña."
             }
           },
           {
@@ -157,6 +149,7 @@
             "id": "e9",
             "tipo": "cita",
             "datos": {
+              "forma": "comillas-grandes",
               "texto": "El mar avisa siempre; lo difícil es callarse a tiempo",
               "autor": "[Nombre], patrona"
             },

@@ -1,6 +1,6 @@
 {
   "name": "rotativa",
-  "version": "0.3.1",
+  "version": "0.4.0",
   "private": true,
   "description": "Convierte datos en publicaciones maquetadas: periódicos, revistas, informes, debates y apuntes. JavaScript y CSS sin dependencias.",
   "license": "MIT",
@@ -13,6 +13,7 @@
   "exports": {
     ".": "./src/rotativa.js",
     "./rotativa.css": "./src/rotativa.css",
+    "./papel.css": "./src/papel.css",
     "./temas/*.css": "./src/temas/*.css",
     "./esquema": "./esquema/edicion.schema.json"
   },
