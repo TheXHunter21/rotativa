@@ -27,7 +27,7 @@ Una edición es un objeto que se puede guardar como JSON. `renderizar(edicion)` 
 
 ## La plantilla `secciones`
 
-Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para periódicos, revistas, informes, debates o apuntes. Hay seis publicaciones completas en [`demo/ejemplos`](../demo/ejemplos).
+Secciones una debajo de otra, cada una con sus columnas y, en cada columna, los bloques que quieras. Sirve para periódicos, revistas, informes, debates o apuntes. En [`demo/ejemplos`](../demo/ejemplos) hay seis publicaciones completas y `catalogo.json`, con todos los diseños.
 
 ```json
 {
@@ -101,7 +101,7 @@ Con `caslon`, la negrita, la cursiva y los textos usan Libre Caslon Text: la ver
 
 Algunas fuentes nuevas tienen un solo grosor. Con ellas no se inventa la negrita: en los bloques con marcas, lo que va entre `**` sale con un rotulador. La cursiva sí se inclina.
 
-Una `cita` sale siempre en cursiva, salvo con `cursiva: false`.
+Una `cita` sale en cursiva, salvo con `cursiva: false`. La que va dentro de un `articulo` no tiene estilo propio: se quita con el `cursiva: false` del artículo.
 
 En un `filete` con texto o icono, y en un `titular` con la forma `linea`, la `alineacion` decide a qué lado va la línea.
 
@@ -114,7 +114,7 @@ La cabecera y el pie llevan `data-rt-parte="cabecera"` y `data-rt-parte="pie"`.
 Cada componente recibe un objeto y devuelve un texto con HTML. Puedes usarlos sin `renderizar`.
 
 ```js
-import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, plegable, recuadro, rejilla, tabla, texto, titular } from "rotativa";
+import { articulo, breve, cabecera, cifra, cita, codigo, definicion, destacado, encabezado, filete, formula, foto, grafica, lista, montar, palabra, pie, plegable, recuadro, referencias, rejilla, tabla, texto, titular } from "rotativa";
 
 filete({ forma: "adorno" });
 
@@ -253,6 +253,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | `tabla` | `filas` * | lista de filas, y cada fila una lista de textos con [marcas](#texto-con-marcas). Un `\n` empieza línea nueva dentro de la celda. Hasta 20 columnas; las filas cortas se completan con celdas vacías | |
 | | `cabeceras` | qué celdas son cabecera: `ambas`, `fila` (la primera fila), `columna` (la primera columna) o `ninguna`. Cambia también lo que dice un lector de pantalla | `ambas` |
 | | `titulo`, `nota` | textos | |
+| | `resaltable` | `true` permite llegar a cada fila con el teclado o el dedo. Solo al usar la función suelta: en una edición lo decide `resaltarFila` | `false` |
 | `grafica` | `datos` * | lista de `{ nombre, valor }`, los dos obligatorios. `valor` es una [cantidad](#cantidades) | |
 | | `forma` | `barras` o `linea` | `barras` |
 | | `titulo`, `nota` | textos | |
@@ -263,6 +264,7 @@ Las marcadas con * son obligatorias. Si falta una, o un valor no existe, la func
 | | `texto` | explicación, con [marcas](#texto-con-marcas) | |
 | | `archivo` | nombre del archivo. Va en lugar del lenguaje, con el número de líneas, y la explicación pasa dentro de la caja | |
 | | `notas` | lista de `{ linea, texto }`, con [marcas](#texto-con-marcas) en `texto` | |
+| | `tema`, `numeros`, `cabecera` | `claro` u `oscuro`; `true` numera las líneas; `false` quita la franja. Solo al usar la función suelta: en una edición van en el `estilo` | `claro`, `false`, `true` |
 | `referencias` | `lista` * | lista de `{ autor, anio, titulo, editorial, enlace, icono, colorIcono }`; solo `titulo` es obligatorio. `enlace` empieza por `https://`, `http://` o `mailto:`. Se ordena por autor o, si no hay, por título. `icono` es uno de [los iconos](#los-iconos) y sale gris, salvo que `colorIcono` diga otro color. Si alguna obra lo lleva, las demás le dejan el hueco | |
 | | `titulo` | texto | |
 | `cifra` | `valor` * | texto, tal como debe verse | |
@@ -410,7 +412,7 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 | `tipo` | Qué avisa |
 |---|---|
 | `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono`, también el de una obra, o un `colorDatos` con menos de 3:1 y un `filete` o un `colorBorde` que casi no se ven, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
-| `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel |
+| `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel; o un campo que no se ve porque necesita otra `forma`, como `segundo` en `cifra` |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |

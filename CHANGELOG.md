@@ -1,28 +1,48 @@
 # Cambios
 
-## Sin publicar
+## 0.4.0
 
-- Quince fuentes nuevas: `jetbrains-mono`, `space-mono`, `lexend`, `patrick-hand`, `bungee-shade`, `bungee-inline`, `rampart`, `press-start`, `cutive-mono`, `cabin-sketch`, `bebas`, `dm-serif`, `bangers`, `stardos` y `righteous`. Con las de un solo grosor, `**negrita**` sale con un rotulador.
-- `titular` admite `antetitulo` y `forma`: `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados.
-- `filete` admite `forma`, con diez dibujos nuevos, `texto`, `icono` y `linea`. `tipo` sigue valiendo.
+Diseños nuevos para los bloques que ya había, y tres bloques más. Todos están en el «Catálogo de diseños» de la demo.
+
+### Qué cambia de aspecto
+
+Las ediciones de la 0.1, la 0.2 y la 0.3 siguen siendo válidas y no hay que tocar nada. Al actualizar, se ven igual salvo esto:
+
+| Qué cambia | Por qué | Cómo dejarlo como antes |
+|---|---|---|
+| Las **citas** llevan comillas « » y, en la plantilla `secciones`, van en cursiva. Si el texto ya traía comillas, no se repiten | Sin ellas, una cita podía confundirse con un título | `"comillas": false` y, en `estilo`, `"cursiva": false`. En un `articulo`, `comillas` va en su `cita` y `cursiva`, en el estilo del artículo |
+| El **código** sale en una caja con su nombre arriba y, en Java, C, C++, Python, JavaScript, SQL, HTML y CSS, con colores. Una sombra avisa de que una línea sigue a la derecha | Se lee mucho mejor, y en móvil no se veía que había más | La caja se queda. En `estilo`, `"cabecera": false` quita el nombre, y sin `lenguaje` ni `archivo` sale sin colores |
+| Un texto entre dos `` ` `` o entre `\|\|` en `texto`, `lista` y `tabla` se convierte en **código** o en **texto secreto** | Son las dos marcas nuevas | Quita esos signos del texto. También se leen ya las marcas en el `texto` de `codigo` |
+| En la **cabecera en línea**, los datos ocupan como mucho la mitad del ancho | Con muchos autores estrechaban el nombre | No se puede |
+
+Para que el código salga con su letra, JetBrains Mono, la página debe cargar las direcciones de `fuentesDe(edicion)`. Si no, usa la del sistema.
+
+### Bloques nuevos
+
+- `destacado`: un truco, un aviso o una nota, con su icono y su color.
+- `plegable`: preguntas que se abren al pulsarlas, sin JavaScript. En papel salen siempre abiertas.
+- `definicion`: un término y su significado.
+
+### Diseños nuevos
+
+- `titular`: `antetitulo` y `forma`, con `marcador`, `banda`, `linea` y `numerado`, que numera solo los apartados. Su `estilo` admite `fondo`.
+- `cita`: `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
+- `lista`: seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
+- `cifra`: `forma`, `segundo`, `entre`, `variacion` y `margen`; en su `estilo`, `colorVariacion`.
+- `recuadro`: `forma`, con once dibujos nuevos; en su `estilo`, `colorBorde` y `grosor`. Un círculo en el que no cabe el texto sale como un recuadro redondeado.
+- `filete`: `forma`, con diez dibujos nuevos, `texto`, `icono` y `linea`; en su `estilo`, `colorIcono`. `tipo` sigue valiendo.
+- `tabla`: `cabeceras`; en su `estilo`, `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` y `fondo`.
+- `codigo`: `archivo` y `notas`, que señalan una línea; en su `estilo`, `tema`, `numeros` y `cabecera`. Su `texto` admite marcas. Al imprimir, una línea larga sigue debajo con un gancho.
+- `referencias`: `icono` y `colorIcono` en cada obra.
 - 26 iconos propios.
-- **Cambia el aspecto de las citas ya publicadas:** llevan comillas « » y, en la plantilla `secciones`, van en cursiva. Si el texto ya trae sus comillas, no se repiten. Para dejarlas como antes, `comillas: false` y, en `estilo`, `cursiva: false`.
-- `cita` admite `forma`, con comillas grandes, dos globos con la imagen de quien habla, líneas y fondo de color.
-- `lista` admite seis formas más, `cierre` y puntos con su propia `marca`. Con `marca`, las casillas se pueden marcar.
-- `cifra` admite `forma`, `segundo`, `entre`, `variacion` y `margen`.
-- `recuadro` admite `forma`, con once dibujos nuevos, y en su `estilo`, `colorBorde` y `grosor`. Un círculo en el que no cabe el texto sale como un recuadro redondeado.
-- Tres bloques nuevos: `destacado`, con cuatro iconos que traen su color; `plegable`, que se abre sin JavaScript y en papel sale siempre abierto; y `definicion`.
-- `tabla` admite `cabeceras` y, en su `estilo`, `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` y `fondo`.
-- **Cambia el aspecto del código ya publicado:** sale con colores en Java, C, C++, Python, JavaScript, SQL, HTML y CSS, en una caja blanca y con la letra JetBrains Mono, si la página la carga. Su `texto` admite marcas. Al imprimir, una línea larga sigue debajo con un gancho.
-- `codigo` admite `archivo` y `notas`, que señalan una línea, y en su `estilo`, `tema`, `numeros` y `cabecera`.
-- Las obras de `referencias` admiten `icono` y `colorIcono`.
-- Dos marcas nuevas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. **Un texto ya publicado que tuviera algo escrito así cambia.**
-- El `estilo` admite `secreto` y, en `cifra`, `colorVariacion`; el de `cita`, `fondo`.
-- El `estilo` de `titular` admite `fondo`, y el de `filete`, `colorIcono`.
-- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`; los círculos que no caben, con el tipo `forma`; y los colores nuevos que se ven mal.
+- Quince fuentes: `jetbrains-mono`, `space-mono`, `lexend`, `patrick-hand`, `bungee-shade`, `bungee-inline`, `rampart`, `press-start`, `cutive-mono`, `cabin-sketch`, `bebas`, `dm-serif`, `bangers`, `stardos` y `righteous`. Con las de un solo grosor, `**negrita**` sale con un rotulador.
+
+### Lo demás
+
+- Dos marcas en `texto`, `lista` y `tabla`: `` `código` `` y `||secreto||`, que tapa un texto hasta que se pulsa y en papel deja un hueco para escribir. El campo `secreto` del `estilo` cambia cómo se tapa.
+- `avisos` señala las fuentes que son solo para títulos en un texto largo, con el tipo `fuente`; los círculos en los que no cabe el texto y los campos que no se ven sin otra `forma`, con el tipo `forma`; y los colores nuevos que se ven mal.
 - `papel.css`, opcional, arregla los márgenes al imprimir desde Firefox.
-- En la cabecera en línea, los datos ocupan como mucho la mitad del ancho. Antes, con muchos autores, estrechaban el nombre.
-- Las ediciones anteriores siguen siendo válidas y se ven igual, salvo esas cabeceras, las citas, el código y las marcas nuevas.
+- Las guías para IA son más compactas y resuelven las dudas que tenían los modelos al usarlas.
 
 ## 0.3.1
 
