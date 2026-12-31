@@ -1210,6 +1210,7 @@
   padding: calc(var(--rt-diametro) * 0.1465);
   border-radius: 50%;
   text-align: center;
+  text-wrap: balance;
 }
 
 .rt-recuadro--circulo-1 {
