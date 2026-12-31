@@ -2338,6 +2338,8 @@ label.rt-casilla,
   --rt-codigo-franja: var(--rt-oscuro-franja);
   --rt-codigo-borde: var(--rt-oscuro-borde);
   --rt-codigo-resalte: var(--rt-oscuro-resalte);
+  --rt-codigo-velo: var(--rt-oscuro-velo);
+  --rt-codigo-sombra: var(--rt-oscuro-sombra);
   --rt-codigo-tinta: var(--rt-oscuro-tinta);
   --rt-codigo-suave: var(--rt-oscuro-suave);
   --rt-codigo-marca: var(--rt-oscuro-marca);
@@ -2395,6 +2397,25 @@ label.rt-casilla,
   font-weight: 400;
 }
 
+/* Una sombra avisa de que el código sigue a la derecha. Es el fondo de la caja, que no se mueve al desplazarla, y queda
+   detrás del texto. El fondo del código la tapa donde acaba: ni sale si todo cabe ni al llegar al final. Por eso las líneas
+   no llevan un fondo opaco. */
+.rt-codigo__marco > .rt-caja {
+  background:
+    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 5px 100% no-repeat,
+    linear-gradient(to left, var(--rt-codigo-sombra), transparent) 100% 0 / 26px 100% no-repeat;
+}
+
+.rt-codigo__marco > .rt-caja:first-child {
+  border-top-left-radius: var(--rt-esquina);
+  border-top-right-radius: var(--rt-esquina);
+}
+
+.rt-codigo__marco > .rt-caja:last-child {
+  border-bottom-right-radius: var(--rt-esquina);
+  border-bottom-left-radius: var(--rt-esquina);
+}
+
 .rt-codigo__lineas {
   --rt-ancho-marcas: calc(var(--rt-marcas, 0) * 1.7em);
   --rt-ancho-cifras: calc(var(--rt-cifras, 0) * 1ch);
@@ -2425,7 +2446,7 @@ label.rt-casilla,
   min-width: 100%;
   padding: var(--rt-espacio-m) 0;
   counter-reset: rt-linea;
-  background: none;
+  background: linear-gradient(to left, var(--rt-codigo-fondo) 14px, transparent) 100% 0 / 44px 100% no-repeat;
   color: inherit;
   font: inherit;
 }
@@ -2434,11 +2455,10 @@ label.rt-casilla,
   display: block;
   position: relative;
   padding: 0 14px;
-  background: var(--rt-codigo-fondo);
 }
 
 .rt-codigo__linea--nota {
-  background: var(--rt-codigo-resalte);
+  background: var(--rt-codigo-velo);
 }
 
 .rt-codigo__margen {
@@ -2453,9 +2473,13 @@ label.rt-casilla,
   vertical-align: top;
   padding-right: calc(var(--rt-ancho-cifras) + 1.4ch);
   padding-left: 14px;
-  background: inherit;
+  background: var(--rt-codigo-fondo);
   text-indent: 0;
   white-space: normal;
+}
+
+.rt-codigo__linea--nota > .rt-codigo__margen {
+  background: var(--rt-codigo-resalte);
 }
 
 .rt-codigo--numeros .rt-codigo__margen::after {
@@ -3332,6 +3356,11 @@ label.rt-casilla,
 
   .rt-codigo__lineas > code {
     width: auto;
+    background: none;
+  }
+
+  .rt-codigo__marco > .rt-caja {
+    background: none;
   }
 
   .rt-codigo__linea {

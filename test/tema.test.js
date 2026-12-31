@@ -1,4 +1,4 @@
-import { CODIGO, contraste, DESTACADOS, GRIS_ICONO } from "../src/colores.js";
+import { CODIGO, contraste, DESTACADOS, GRIS_ICONO, mezclar } from "../src/colores.js";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -91,10 +91,18 @@ test("los destacados con color propio son los mismos en el tema y en la plantill
 test("los colores del código son los mismos en el tema y al calcular, y todos se leen", () => {
   assert.deepEqual(valores("--rt-gris-icono"), [GRIS_ICONO]);
   for (const [nombre, prefijo] of [["claro", "--rt-codigo-"], ["oscuro", "--rt-oscuro-"]]) {
-    const colores = CODIGO[nombre];
+    const colores = { ...CODIGO[nombre] };
     for (const [parte, color] of Object.entries(colores)) assert.deepEqual(valores(prefijo + parte), [color], prefijo + parte);
+    // El velo de una línea señalada y la sombra son transparentes: se comprueba el color que dan encima de los demás.
+    const poner = (parte, fondo) => {
+      const [, color, alfa] = new RegExp(`${prefijo}${parte}: (#[0-9a-f]{6})([0-9a-f]{2});`).exec(tema);
+      return mezclar(fondo, color, parseInt(alfa, 16) / 255);
+    };
+    assert.ok(contraste(poner("velo", colores.fondo), colores.resalte) < 1.02, `el velo no da el color de la línea señalada, en ${nombre}`);
+    colores.sombra = poner("sombra", colores.fondo);
+    colores["resalte en sombra"] = poner("sombra", colores.resalte);
     for (const letra of ["tinta", "suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"]) {
-      for (const detras of ["fondo", "franja", "resalte"]) {
+      for (const detras of ["fondo", "franja", "resalte", "sombra", "resalte en sombra"]) {
         assert.ok(contraste(colores[letra], colores[detras]) >= 4.5, `${letra} sobre ${detras}, en ${nombre}`);
       }
     }

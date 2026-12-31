@@ -63,13 +63,16 @@ export function textoSobre(fondo, { tinta }) {
 }
 
 /** Mezcla dos códigos. parte es lo que se toma del segundo, de 0 a 1. */
-function mezclar(uno, otro, parte) {
+export function mezclar(uno, otro, parte) {
   const canales = [1, 3, 5].map((i) => {
     const [a, b] = [uno, otro].map((codigo) => parseInt(codigo.slice(i, i + 2), 16));
     return Math.round(a + (b - a) * parte).toString(16).padStart(2, "0");
   });
   return `#${canales.join("")}`;
 }
+
+/** El mismo color con una opacidad de 0 a 1, como #rrggbbaa. Puesto sobre un fondo, da lo mismo que mezclar. */
+const conAlfa = (color, opacidad) => color + Math.round(opacidad * 255).toString(16).padStart(2, "0");
 
 /** Lo que se tiene que diferenciar una mancha de color de su fondo para que se vea. */
 const SE_NOTA = 1.15;
@@ -141,7 +144,7 @@ export const CODIGO = {
     comentario: "#596273", texto: "#0b6646", numero: "#a8321a", clave: "#1746c7", metodo: "#7a2ba6", clase: "#8a4b00",
   },
   oscuro: {
-    fondo: "#0f172a", franja: "#1c2640", borde: "#0f172a", resalte: "#38341f", tinta: "#e6ebf5", suave: "#a3aec2", marca: "#8fb4ff",
+    fondo: "#0f172a", franja: "#1c2640", borde: "#0f172a", resalte: "#3a372d", tinta: "#e6ebf5", suave: "#a3aec2", marca: "#8fb4ff",
     comentario: "#a3aec2", texto: "#8fdcae", numero: "#ff9f88", clave: "#8fb4ff", metodo: "#e3a3f2", clase: "#f2bd7d",
   },
 };
@@ -162,17 +165,26 @@ export function codigoSobre(fondo, paleta) {
   const modelo = CODIGO[temaPara(tinta)];
   const contrario = contraste(tinta, BLANCO) > contraste(tinta, CASI_NEGRO) ? BLANCO : CASI_NEGRO;
   // Si la mezcla quita demasiado contraste, los demás colores no tendrían sitio: se aleja el fondo del texto, que lo aumenta.
-  const tono = (color, partes, minimo) =>
-    partes.map((parte) => mezclar(fondo, color, parte)).find((mezcla) => contraste(mezcla, fondo) >= minimo && contraste(tinta, mezcla) >= HOLGADO) ??
-    mezclar(fondo, contrario, 0.25);
-  const franja = tono(tinta, [0.05, 0.08, 0.12], 1.05);
-  const resalte = tono("#ffc83d", [0.2, 0.3, 0.4], SE_NOTA);
+  const tono = (color, partes, minimo) => {
+    const parte = partes.find((una) => {
+      const mezcla = mezclar(fondo, color, una);
+      return contraste(mezcla, fondo) >= minimo && contraste(tinta, mezcla) >= HOLGADO;
+    });
+    return parte ? [color, parte] : [contrario, 0.25];
+  };
+  const franja = mezclar(fondo, ...tono(tinta, [0.05, 0.08, 0.12], 1.05));
+  const velo = tono("#ffc83d", [0.2, 0.3, 0.4], SE_NOTA);
+  const resalte = mezclar(fondo, ...velo);
+  // Una sombra negra quita contraste a un texto oscuro. Si apenas le queda, se aclara el borde en vez de oscurecerlo.
+  const oscura = [CASI_NEGRO, contrario === CASI_NEGRO ? 0.6 : 0.08];
+  const sombra = [fondo, resalte].every((detras) => seLee(tinta, mezclar(detras, ...oscura))) ? oscura : [BLANCO, 0.4];
+  const fondos = [fondo, franja, resalte, mezclar(fondo, ...sombra), mezclar(resalte, ...sombra)];
   const leer = (color) => {
     const tonos = [0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9].map((parte) => mezclar(color, tinta, parte));
-    return tonos.find((uno) => [fondo, franja, resalte].every((detras) => seLee(uno, detras))) ?? tinta;
+    return tonos.find((uno) => fondos.every((detras) => seLee(uno, detras))) ?? tinta;
   };
   const deTexto = ["suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"];
-  return { fondo, franja, borde: fondo, resalte, tinta, ...Object.fromEntries(deTexto.map((nombre) => [nombre, leer(modelo[nombre])])) };
+  return { fondo, franja, borde: fondo, resalte, velo: conAlfa(...velo), sombra: conAlfa(...sombra), tinta, ...Object.fromEntries(deTexto.map((nombre) => [nombre, leer(modelo[nombre])])) };
 }
 
 /** Color del icono de un destacado: el suyo, si lo tiene, o el que destaca sobre ese fondo. */

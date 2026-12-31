@@ -13,6 +13,7 @@ import {
   grisSobre,
   iconoSobre,
   leerPaleta,
+  mezclar,
   marcadorSobre,
   resolverColor,
   signoSobre,
@@ -131,8 +132,10 @@ test("los colores del código y el gris de un icono se leen sobre cualquier fond
     const fondo = `#${r}${g}${b}`;
     assert.ok(contraste(grisSobre(fondo, paleta), fondo) >= 3, `gris sobre ${fondo}`);
     const colores = codigoSobre(fondo, paleta);
+    const conSombra = (detras) => mezclar(detras, colores.sombra.slice(0, 7), parseInt(colores.sombra.slice(7), 16) / 255);
+    Object.assign(colores, { sombra: conSombra(colores.fondo), "resalte en sombra": conSombra(colores.resalte) });
     for (const letra of ["tinta", "suave", "marca", "comentario", "texto", "numero", "clave", "metodo", "clase"]) {
-      for (const detras of ["fondo", "franja", "resalte"]) {
+      for (const detras of ["fondo", "franja", "resalte", "sombra", "resalte en sombra"]) {
         assert.ok(contraste(colores[letra], colores[detras]) >= 4.5, `${letra} sobre ${detras}, con ${fondo}`);
       }
     }

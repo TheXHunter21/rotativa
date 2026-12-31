@@ -28,6 +28,8 @@
   --rt-codigo-franja: #f3f5fb;
   --rt-codigo-borde: #d5dae6;
   --rt-codigo-resalte: #fff0c7;
+  --rt-codigo-velo: #ffc83d47;
+  --rt-codigo-sombra: #10182b14;
   --rt-codigo-tinta: #1b2233;
   --rt-codigo-suave: #596273;
   --rt-codigo-marca: #1746c7;
@@ -40,7 +42,9 @@
   --rt-oscuro-fondo: #0f172a;
   --rt-oscuro-franja: #1c2640;
   --rt-oscuro-borde: #0f172a;
-  --rt-oscuro-resalte: #38341f;
+  --rt-oscuro-resalte: #3a372d;
+  --rt-oscuro-velo: #ffc83d2e;
+  --rt-oscuro-sombra: #00000099;
   --rt-oscuro-tinta: #e6ebf5;
   --rt-oscuro-suave: #a3aec2;
   --rt-oscuro-marca: #8fb4ff;
