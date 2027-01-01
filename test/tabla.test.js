@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { tabla } from "../src/rotativa.js";
 
 test("tabla dibuja su título, la cabecera y el nombre de cada fila", () => {
@@ -67,4 +68,16 @@ test("sin cabecera, los anchos van en la primera fila", () => {
 
 test("un salto de línea dentro de una celda se respeta", () => {
   assert.match(tabla({ filas: [["A"], ["uno\ndos"]] }), /<th scope="row">uno<br>dos<\/th>/);
+});
+
+test("la sombra de una tabla que se desplaza va encima, a los dos lados, y no sale en papel", () => {
+  const css = readFileSync(new URL("../src/rotativa.css", import.meta.url), "utf8");
+  const inicio = css.indexOf("@supports (animation-timeline: scroll())");
+  const regla = css.slice(inicio, css.indexOf("\n}\n", inicio));
+  assert.match(regla, /^@supports [^{]+\{\s+@media screen \{/);
+  assert.doesNotMatch(regla, /@media (?!screen)/);
+  // Sin desplazamiento, la animación no actúa y queda esta opacidad.
+  assert.match(regla, /opacity: 0;\s+pointer-events: none;/);
+  for (const lado of ["before", "after"]) assert.match(regla, new RegExp(`::${lado} \\{\\s+(left|right): 0;[^}]+var\\(--rt-tinta\\)`));
+  assert.equal(css.split(".rt-tabla > .rt-caja::after").length - 1, 2);
 });

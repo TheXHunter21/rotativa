@@ -2152,6 +2152,65 @@ label.rt-casilla,
   }
 }
 
+/* Una sombra avisa de que la tabla sigue por ese lado. La del código va detrás y aquí la taparían los fondos de las celdas,
+   así que son dos capas encima de la tabla, quietas al desplazarla. Su opacidad depende de cuánto falta para el final de ese
+   lado; si la tabla cabe entera, no hay desplazamiento y no salen. Llevan el color del texto, que se distingue sobre
+   cualquier fondo. Un navegador que no lo conozca no las dibuja. */
+@supports (animation-timeline: scroll()) and (animation-range: 0 24px) {
+  @media screen {
+    .rt-tabla > .rt-caja {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .rt-tabla > .rt-caja > .rt-tabla__tabla {
+      grid-area: 1 / 1;
+    }
+
+    .rt-tabla__titulo > span {
+      z-index: 2;
+    }
+
+    .rt-tabla > .rt-caja::before,
+    .rt-tabla > .rt-caja::after {
+      content: "";
+      position: sticky;
+      z-index: 1;
+      grid-area: 1 / 1;
+      width: 22px;
+      opacity: 0;
+      pointer-events: none;
+      animation: rt-sombra linear both;
+      animation-timeline: scroll(inline);
+    }
+
+    .rt-tabla > .rt-caja::before {
+      left: 0;
+      justify-self: start;
+      background: linear-gradient(to right, color-mix(in srgb, var(--rt-tinta) 24%, transparent), transparent);
+      animation-range: 0 24px;
+    }
+
+    .rt-tabla > .rt-caja::after {
+      right: 0;
+      justify-self: end;
+      background: linear-gradient(to left, color-mix(in srgb, var(--rt-tinta) 24%, transparent), transparent);
+      animation-direction: reverse;
+      animation-range: calc(100% - 24px) 100%;
+    }
+  }
+}
+
+@keyframes rt-sombra {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 .rt-tabla__nota,
 .rt-grafica__nota {
   margin: 10px 0 0;
