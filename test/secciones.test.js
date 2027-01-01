@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { FUENTES } from "../src/fuentes.js";
 import { renderizar, validar } from "../src/rotativa.js";
 
@@ -124,7 +125,7 @@ test("cada fuente tiene familia con alternativas, peso y dirección de Google Fo
   }
 });
 
-test("solo una sección larga puede partirse entre dos hojas", () => {
+test("una sección larga lleva su clase, para los navegadores que solo parten esas", () => {
   const larga = (bloque, columnas = [12]) => /rt-seccion--larga/.test(renderizar(edicion([seccion({ columnas, contenido: [[{ id: "a", ...bloque }]] })])));
   const texto = (letras) => ({ tipo: "texto", datos: { texto: "a ".repeat(letras / 2) } });
   const tabla = (filas) => ({ tipo: "tabla", datos: { filas: Array(filas).fill(["a", "b"]) } });
@@ -133,6 +134,45 @@ test("solo una sección larga puede partirse entre dos hojas", () => {
   assert.equal(larga(texto(1200), [3, 9]), true);
   assert.equal(larga({ tipo: "codigo", datos: { codigo: "a\n".repeat(40) } }), true);
   assert.equal(larga({ tipo: "foto", datos: { alternativo: "A", imagen: `data:image/png;base64,${"A".repeat(90000)}` } }), false);
+});
+
+/** Lo que hay dentro del primer bloque de llaves que empieza así. */
+function bloqueCss(inicio) {
+  const css = readFileSync(new URL("../src/rotativa.css", import.meta.url), "utf8");
+  const desde = css.indexOf(inicio);
+  assert.ok(desde >= 0, `Falta ${inicio}`);
+  let abiertas = 0;
+  for (let i = css.indexOf("{", desde); i < css.length; i++) {
+    if (css[i] === "{") abiertas++;
+    if (css[i] === "}" && --abiertas === 0) return css.slice(desde, i);
+  }
+  assert.fail(`${inicio} no se cierra`);
+}
+
+// Las pruebas no abren un navegador: estas vigilan que no se pierdan las reglas de las que depende el corte de las hojas.
+test("al imprimir, las secciones se pueden partir solo donde el navegador sabe hacerlo bien", () => {
+  const css = bloqueCss("@supports (box-decoration-break: clone) and (not (-moz-appearance: none))");
+  assert.match(css, /@media print \{\s+\.rt-seccion\.rt-seccion \{\s+break-inside: auto;/);
+  // El aire, en las columnas: en la sección, Chrome dejaría una franja de color vacía al pie.
+  assert.match(css, /\.rt-seccion:not\(\.rt-seccion--fondos\) \{\s+padding-block: 0;/);
+  assert.match(css, /\.rt-seccion:not\(\.rt-seccion--fondos\) > \.rt-seccion__columna \{\s+padding-block: var\(--rt-aire\);/);
+  assert.match(css, /\.rt-seccion\[style\*="--rt-papel"\] > \.rt-seccion__columna,\s+\.rt-seccion--fondos > \.rt-seccion__columna \{\s+box-decoration-break: clone;/);
+  assert.match(css, /\.rt-secciones \.rt-titular \{\s+break-inside: avoid;/);
+  assert.doesNotMatch(css, /@media (?!print)/);
+  // Los demás conservan la regla de antes.
+  assert.match(bloqueCss("  /* Sin lo que hace falta para partirla bien"), /\.rt-seccion:not\(\.rt-seccion--larga\) \{\s+break-inside: avoid;/);
+});
+
+test("una sección con color, y solo ella, lleva el atributo con el que el CSS repite su aire", () => {
+  const abre = (cambios) => /<section[^>]*>/.exec(renderizar(edicion([seccion(cambios)])))[0];
+  assert.match(abre({ fondo: "secundario" }), /style="[^"]*--rt-papel/);
+  assert.doesNotMatch(abre({}), /--rt-papel/);
+  assert.match(abre({ fondosColumnas: ["secundario"] }), /rt-seccion--fondos/);
+});
+
+test("al imprimir, un código va entero con sus notas, también en Firefox", () => {
+  const regla = /\.rt-codigo:has\(\.rt-codigo__nota\):not\(:has\(\.rt-codigo__linea:nth-child\(46\)\)\) \{\s+break-inside: avoid;/;
+  for (const inicio of ["@supports (box-decoration-break: clone) and", "@supports (-moz-appearance: none)"]) assert.match(bloqueCss(inicio), regla);
 });
 
 test("un bloque de letra grande dice cuántas letras tiene su palabra más larga", () => {

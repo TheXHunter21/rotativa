@@ -390,7 +390,7 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 - En un `titular` con `forma`, la letra encoge hasta que cabe la palabra más larga, con 12 píxeles como mínimo (9 puntos al imprimir). Solo se parte la palabra que ni así cabe. Sin `forma`, solo encoge al imprimir.
 - En la forma `linea`, la línea sigue a la última palabra. Si no queda sitio, va debajo. Con el texto en el centro o a la derecha y varios renglones, va siempre debajo.
-- Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
+- Una `tabla` ancha se desplaza dentro de su caja, sin ensanchar la página, con una sombra en cada lado por el que quede contenido. Al imprimir, su letra baja hasta que quepa, con 9 puntos como mínimo; si ni así cabe, se parten las palabras.
 - Una `formula` que no cabe reduce su letra hasta un 25 %; si no basta, se desplaza. Un `codigo` ancho se desplaza, con una sombra en el borde mientras quede algo a la derecha, sin cambiar de letra; solo la reduce si los números y las notas no dejaran sitio al código. Al imprimir, los dos siguen en la línea de abajo, menos una matriz, que no se puede partir. En el código, cada renglón que continúa una línea va con sangría y un gancho, y sin número.
 - Con nombres largos o muchos datos, las barras de una `grafica` se tumban, con cada nombre encima de su barra, y los textos de una línea se giran. Una línea de muchos datos se desplaza dentro de su caja; si no cabe al imprimir, o tiene unos 30 datos o más, se dibuja con barras tumbadas.
 
@@ -434,8 +434,9 @@ for (const direccion of fuentesDe(edicion)) {
 La plantilla `secciones` se imprime en A4 vertical, con las columnas en su sitio, los fondos de color hasta el borde y el número de página. No hay que cambiar nada en el diálogo de impresión.
 
 - La letra baja al 80 % para que quepa lo mismo que en pantalla, pero nunca de 9 puntos. Los exponentes y subíndices de una fórmula sí son menores.
-- Una sección corta no se parte entre dos hojas; una larga, sí. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros, los destacados, las definiciones ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
+- Una sección se parte entre dos hojas si en la primera caben el título y el primer elemento de cada columna; si no, pasa entera a la siguiente. Un código va con sus notas si caben juntos en una hoja. Nunca se parten las imágenes, las gráficas, las fórmulas, los recuadros, los destacados, las definiciones ni las filas de una tabla, y la cabecera de la tabla se repite en cada hoja.
 - Un `plegable` sale siempre abierto.
+- En Firefox solo se parten así las secciones de una columna y sin color que empiezan con un título y un texto o una lista. En Safari, solo las largas.
 - El número de página y el color del papel en los márgenes de la hoja solo salen, por ahora, en Chrome y Edge.
 
 **En Firefox,** algunas hojas, a partir de la segunda, pierden los márgenes de la publicación: el contenido se estrecha y los fondos no llegan al borde. Se arregla cargando también `src/papel.css`, que da los mismos márgenes a toda la página:
