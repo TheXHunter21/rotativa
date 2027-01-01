@@ -3581,7 +3581,7 @@ label.rt-casilla,
     background: var(--rt-papel);
   }
 
-  /* Una sección corta pasa entera a la hoja siguiente. Una larga se parte, y repite su aire en cada hoja. */
+  /* Sin lo que hace falta para partirla bien, más abajo, una sección corta pasa entera a la hoja siguiente. */
   .rt-parte,
   .rt-seccion:not(.rt-seccion--larga) {
     break-inside: avoid;
@@ -3740,5 +3740,100 @@ label.rt-casilla,
   /* Una sección que solo tiene un título, y como mucho un filete, va con la siguiente. */
   .rt-seccion:not(:has(.rt-bloque > :not(.rt-titular, .rt-filete), .rt-bloque + .rt-bloque + .rt-bloque)) {
     break-after: avoid;
+  }
+}
+
+/* Dónde se parte una sección al imprimir. Empieza en una hoja si caben el título y el primer elemento de cada columna.
+
+   El aire de arriba y de abajo pasa de la sección a sus columnas: si es de la sección, Chrome pinta ese aire al pie de una
+   hoja aunque no quepa nada debajo, y deja una franja de color vacía.
+
+   Firefox no parte una cuadrícula que empieza a media hoja: tiene su propia regla, más abajo.
+
+   Safari solo conoce la propiedad con prefijo, no une un título a lo que sigue y corta el texto a ras del color: se queda
+   con las reglas de antes. */
+@supports (box-decoration-break: clone) and (not (-moz-appearance: none)) {
+  @media print {
+    .rt-seccion.rt-seccion {
+      break-inside: auto;
+      box-decoration-break: slice;
+    }
+
+    .rt-seccion:not(.rt-seccion--fondos) {
+      padding-block: 0;
+    }
+
+    .rt-seccion:not(.rt-seccion--fondos) > .rt-seccion__columna {
+      padding-block: var(--rt-aire);
+      box-decoration-break: slice;
+    }
+
+    /* Con color, el aire se repite en cada hoja. Sin él, basta el margen de la hoja. */
+    .rt-seccion[style*="--rt-papel"] > .rt-seccion__columna,
+    .rt-seccion--fondos > .rt-seccion__columna {
+      box-decoration-break: clone;
+    }
+
+    /* La línea entre columnas no ocupa el aire. */
+    .rt-seccion--linea:not(.rt-seccion--fondos) > .rt-seccion__columna {
+      border-left-color: transparent;
+      background: linear-gradient(var(--rt-tinta), var(--rt-tinta)) 0 var(--rt-aire) / var(--rt-filete-fino) calc(100% - 2 * var(--rt-aire)) no-repeat border-box;
+    }
+
+    .rt-seccion--linea:not(.rt-seccion--fondos, .rt-seccion--central) > .rt-seccion__columna:first-child,
+    .rt-seccion--linea.rt-seccion--central:not(.rt-seccion--fondos) > .rt-seccion__columna:nth-child(2) {
+      background: none;
+    }
+
+    .rt-secciones .rt-titular {
+      break-inside: avoid;
+    }
+
+    /* Un código con notas va entero con ellas. Uno de más de 45 líneas no cabría en una hoja y se parte donde toque. */
+    .rt-secciones .rt-codigo:has(.rt-codigo__nota):not(:has(.rt-codigo__linea:nth-child(46))) {
+      break-inside: avoid;
+    }
+
+    /* Ni una línea ni una fila sueltas al partir un código o una tabla. */
+    .rt-secciones :is(.rt-codigo__linea:nth-child(-n + 2), .rt-tabla__tabla tbody tr:first-child) {
+      break-after: avoid;
+    }
+
+    .rt-secciones :is(.rt-codigo__linea:nth-last-child(-n + 2), .rt-codigo__pie, .rt-codigo__explicacion, .rt-tabla__tabla tbody tr:last-child, .rt-tabla__nota) {
+      break-before: avoid;
+    }
+  }
+}
+
+/* Firefox no parte una cuadrícula que empieza a media hoja, ni sabe unir un título a lo que sigue. Una sección de una columna
+   y sin color, con un título y un texto o una lista debajo, deja de ser una cuadrícula: el título reserva el sitio de unos
+   renglones y lo recupera con un margen negativo. Las demás secciones pasan enteras a la hoja siguiente. */
+@supports (-moz-appearance: none) {
+  @media print {
+    .rt-seccion:not([style*="--rt-papel"], .rt-seccion--fondos, :has(> :nth-child(2), .rt-bloque:not(:first-child) > .rt-titular)):has(.rt-bloque:first-child > .rt-titular):has(.rt-bloque:nth-child(2) > :is(.rt-texto, .rt-lista)) {
+      --rt-junto: avoid;
+      --rt-reserva-titulo: 5em;
+      display: block;
+      break-inside: auto;
+    }
+
+    .rt-seccion .rt-bloque:first-child:has(> .rt-titular) {
+      break-inside: avoid;
+      margin-bottom: calc(-1 * var(--rt-reserva-titulo, 0px));
+    }
+
+    .rt-seccion .rt-bloque:first-child:has(> .rt-titular)::after {
+      content: "";
+      display: block;
+      height: var(--rt-reserva-titulo, 0px);
+    }
+
+    .rt-seccion :is(.rt-codigo, .rt-tabla, .rt-referencias) {
+      break-inside: var(--rt-junto, auto);
+    }
+
+    .rt-secciones .rt-codigo:has(.rt-codigo__nota):not(:has(.rt-codigo__linea:nth-child(46))) {
+      break-inside: avoid;
+    }
   }
 }

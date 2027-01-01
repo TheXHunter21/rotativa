@@ -27,7 +27,11 @@ function leerAnchos(columnas, contenido) {
   return valen ? columnas : Array(Math.min(Math.max(contenido.length, 1), MAX_COLUMNAS_SECCION)).fill(1);
 }
 
-/** Renglones que caben, más o menos, en media hoja A4, y letras en un renglón a todo el ancho. */
+/**
+ * Renglones que caben, más o menos, en media hoja A4, y letras en un renglón a todo el ancho. Una sección que pasa de ellos es
+ * larga. Solo importa en Safari, que no sabe repetir el aire de una sección en cada hoja y solo parte las largas, y en las
+ * secciones de Firefox que no puede partir mejor. Chrome no lo mira: decide el CSS.
+ */
 const RENGLONES = 28;
 const LETRAS = 105;
 const LETRAS_CODIGO = 90;
