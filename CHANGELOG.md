@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.4.1
+
+Las ediciones guardadas siguen siendo válidas y su HTML es el mismo. En pantalla solo cambia la sombra de las tablas.
+
+- Al imprimir la plantilla `secciones` en Chrome y Edge, las hojas ya no quedan medio vacías: una sección se parte si en la hoja caben el título y el primer elemento de cada columna. Con color, el aire se repite en cada hoja y no quedan franjas vacías. En Firefox solo se parten las secciones de una columna, sin color, que empiezan con un título y un texto o una lista. En Safari se imprime como antes.
+- Un código no se separa de sus notas si caben juntos en una hoja. En una publicación con muchos códigos con notas puede salir una hoja más que antes.
+- Un título de dos renglones ya no se parte entre dos hojas.
+- Una sombra avisa de que una tabla sigue a la derecha o a la izquierda, y desaparece al llegar al final de ese lado.
+
 ## 0.4.0
 
 Diseños nuevos para los bloques que ya había, y tres bloques más. Todos están en el «Catálogo de diseños» de la demo.
