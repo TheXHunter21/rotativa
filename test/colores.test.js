@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import {
   bandaSobre,
   bordeSobre,
@@ -15,8 +16,10 @@ import {
   leerPaleta,
   mezclar,
   marcadorSobre,
+  pideHueco,
   resolverColor,
   signoSobre,
+  sombraSobre,
   textoSobre,
 } from "../src/colores.js";
 
@@ -117,7 +120,9 @@ test("los iconos de un destacado, los bordes, las cajas y las filas se distingue
       assert.ok(contraste(iconoSobre(icono, fondo, paleta), fondo) >= 3, `${icono} sobre ${fondo}`);
     }
     assert.ok(contraste(cajaSobre(fondo, paleta), fondo) >= 1.15, `caja sobre ${fondo}`);
-    assert.ok(contraste(bordeSobre(fondo, "#ffffff", "#1746c7", paleta), fondo) >= 3, `borde sobre ${fondo}`);
+    // Hay parejas de fondos en las que ningún color llega a 3:1 con los dos.
+    const borde = bordeSobre(fondo, "#ffffff", "#1746c7", paleta);
+    for (const lado of [fondo, "#ffffff"]) assert.ok(contraste(borde, lado) >= 2.5, `borde ${borde} de ${fondo} junto a ${lado}`);
     const texto = textoSobre(fondo, paleta);
     const { alterna, resaltada } = filasSobre(fondo, texto, paleta);
     for (const [fila, minimo] of [[alterna, 1.1], [resaltada, 1.25]]) {
@@ -153,4 +158,34 @@ test("los colores automáticos dejan leer el texto con cualquier paleta en la qu
     const { alterna, resaltada } = filasSobre(fondo, texto, paleta);
     for (const color of [marcadorSobre(fondo, texto, paleta), alterna, resaltada]) assert.ok(contraste(color, texto) >= 4.5, `${fondo} ${texto} ${color}`);
   }
+});
+
+const PALETAS = readdirSync(new URL("../demo/ejemplos", import.meta.url)).map((archivo) => [
+  archivo,
+  leerPaleta(JSON.parse(readFileSync(new URL(`../demo/ejemplos/${archivo}`, import.meta.url))).colores),
+]);
+
+test("la sombra y el borde de un recuadro se ven con cada paleta de la demo, cada fondo y cada página", () => {
+  for (const [archivo, colores] of PALETAS) {
+    for (const [nombreDentro, dentro] of Object.entries(colores)) {
+      for (const [nombreFuera, fuera] of Object.entries(colores)) {
+        const donde = `${archivo}: ${nombreDentro} sobre ${nombreFuera}`;
+        const sombra = sombraSobre(dentro, fuera, colores);
+        assert.ok(contraste(sombra, fuera) >= 3, `sombra ${sombra}, ${donde}`);
+        // El hueco es del color de fuera: tiene que notarse junto al recuadro.
+        if (pideHueco(sombra, dentro)) assert.ok(contraste(fuera, dentro) >= 1.5, `hueco, ${donde}`);
+        for (const preferido of [colores.tinta, colores.principal]) {
+          const borde = bordeSobre(dentro, fuera, preferido, colores);
+          assert.ok(Math.min(contraste(borde, dentro), contraste(borde, fuera)) >= 2.5, `borde ${borde}, ${donde}`);
+        }
+      }
+    }
+  }
+});
+
+test("un borde o una sombra que ya contrastaban con los dos lados usan el color preferido", () => {
+  assert.equal(sombraSobre("#ffffff", "#ffffff", paleta), "#1746c7");
+  assert.equal(sombraSobre("#ffe9a8", "#ffffff", paleta), "#1746c7");
+  assert.equal(sombraSobre("#10182b", "#10182b", paleta), "#ffffff");
+  assert.equal(bordeSobre("#ffe9a8", "#ffffff", "#10182b", paleta), "#10182b");
 });

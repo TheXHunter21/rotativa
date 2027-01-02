@@ -3,7 +3,7 @@
 import { leerPaleta, resolverColor } from "./colores.js";
 import * as componentes from "./componentes.js";
 import { ErrorRotativa, esObjeto, esTexto, escapar, escribirEstilo, falta, mostrar } from "./datos.js";
-import { ajustesDeTabla, temaDeCodigo, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
+import { ajustesDeTabla, aspectoDeCirculo, temaDeCodigo, variablesBloque, variablesCabecera, variablesColor, variablesPagina } from "./estilo.js";
 import { CON_MARCAS, ESTILOS, plantillaDe, SECRETOS, TEMAS, TIPOS_BLOQUE } from "./formato.js";
 import { clasica, ficha as fichaClasica } from "./plantillas/clasica.js";
 import { ficha as fichaSecciones, secciones } from "./plantillas/secciones.js";
@@ -150,6 +150,7 @@ function dibujarSecciones(edicion) {
         const segunEstilo = {
           ...(bloque.tipo === "titular" ? { lado: ladoDe(bloque) } : {}),
           ...(bloque.tipo === "tabla" && bloque.estilo?.resaltarFila === true ? { resaltable: true } : {}),
+          ...(bloque.tipo === "recuadro" ? { aspecto: aspectoDeCirculo(bloque, edicion.fuentes) } : {}),
           ...(bloque.tipo === "codigo" ? aspectoDeCodigo(bloque.estilo, paleta) : {}),
         };
         const pintado = bloque.tipo === "referencias" ? { ...bloque, datos: conColores(bloque.datos, paleta) } : bloque;

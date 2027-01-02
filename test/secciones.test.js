@@ -389,3 +389,18 @@ test("con una fuente solo para títulos, el antetítulo toma la de los textos, y
   assert.deepEqual(antetitulos(html({ titulos: "bangers", textos: "lexend" }, titular({ fuente: "bodoni" }))), [textos, "initial"]);
   assert.deepEqual(antetitulos(html({ textos: "lexend" }, { ...breve("a"), estilo: { fuente: "bangers" } })), []);
 });
+
+test("la sombra de un recuadro se ve sobre la página, y un hueco la separa si se parece a él", () => {
+  const con = (estilo, datos = {}) =>
+    renderizar({
+      version: 1, plantilla: "secciones", colores: { principal: "#1d3d6b", secundario: "#dcd8cc", papel: "#efeeea", tinta: "#161616" },
+      secciones: [{ id: "s", columnas: [12], contenido: [[{ id: "b", tipo: "recuadro", datos: { titulo: "T", forma: "sombra", contenido: [{ texto: "T" }], ...datos }, estilo }]] }],
+    });
+  assert.match(con({ fondo: "principal" }), /--rt-color-sombra:#161616;--rt-hueco-sombra:#efeeea/);
+  assert.match(con({ fondo: "papel" }), /--rt-color-sombra:#1d3d6b[;"]/);
+  assert.doesNotMatch(con({ fondo: "papel" }), /hueco-sombra/);
+  assert.match(con({ colorSombra: "secundario" }), /--rt-color-sombra:#dcd8cc/);
+  assert.match(con({ colorSombra: "#b42318", fondo: "principal" }), /--rt-color-sombra:#b42318;--rt-hueco-sombra/);
+  assert.doesNotMatch(con({ colorSombra: "principal" }, { forma: "fino" }), /sombra/);
+  assert.doesNotMatch(con({ colorSombra: "red;}" }), /red/);
+});

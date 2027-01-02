@@ -28,7 +28,7 @@ import { escribirTramos } from "./formulas.js";
 import { dibujarIcono, ICONOS } from "./iconos.js";
 import { colorear, lenguajeDe, separarLineas } from "./lexico.js";
 import { AYUDA_ENLACE, aplicarMarcas, esEnlaceAdmitido, separarParrafos, sinMarcas } from "./marcas.js";
-import { CIRCULARES, CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga } from "./medidas.js";
+import { CIRCULARES, CIRCULOS, elegirCirculo, loQueSeVe, mayor, medirLetras, palabraMasLarga, unirEntrada } from "./medidas.js";
 
 /** Las formas de la 0.1, que también se pueden escribir en "tipo". */
 export const TIPOS_FILETE = ["fino", "grueso", "doble", "corto", "adorno"];
@@ -562,6 +562,7 @@ const SIN_LINEA_CORTA = ["titulo", "cuaderno", ...CIRCULARES];
  * @param {{titulo?: string, texto: string}[]} datos.contenido
  * @param {string} [datos.forma="doble"] una de FORMAS_RECUADRO
  * @param {boolean} [datos.marco=true] con false no se dibuja la línea, pero se conserva la silueta de la forma
+ * @param {object} [datos.aspecto] la letra y el grosor de un círculo, para saber si cabe el texto. Lo pone renderizar()
  * @returns {string} HTML
  */
 export function recuadro(datos) {
@@ -594,7 +595,7 @@ export function recuadro(datos) {
 
   const clases = `rt-recuadro rt-recuadro--forma rt-recuadro--${forma}${marco ? "" : " rt-recuadro--sin-marco"}`;
   if (CIRCULARES.includes(forma)) {
-    const ancho = elegirCirculo(forma, titulo, parrafos.map(({ entrada, texto }) => `${entrada} ${texto}`.trim()));
+    const ancho = elegirCirculo(forma, titulo, parrafos.map(({ entrada, texto }) => unirEntrada(entrada, texto)), datos.aspecto);
     const circulo = ancho === null ? "" : ` rt-recuadro--circulo-${CIRCULOS.indexOf(ancho) + 1}`;
     return `<section class="${clases}${circulo}"><div class="rt-recuadro__disco">${cabeza}${contenido}</div></section>`;
   }

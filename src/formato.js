@@ -138,7 +138,7 @@ export const BLOQUES = {
   recuadro: {
     titulo: obligatorio(texto),
     contenido: obligatorio(objetos({ titulo: texto, texto: obligatorio(texto) })),
-    forma: con("circular y parche son para unas 20 palabras como mucho: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
+    forma: con("circular y parche son para unas 15 palabras en una columna estrecha y 30 en una ancha: si no caben, salen como redondeado", opcion(FORMAS_RECUADRO)),
     marco: con("false quita la línea, pero conserva la silueta de la forma", booleano),
   },
   destacado: {
@@ -335,6 +335,7 @@ export function estiloDe(tipo) {
     ...(CON_BORDE.includes(tipo) || desconocido
       ? { colorBorde: con("El de la línea del marco", color), grosor: con("El de la línea del marco", numero(GROSORES_BORDE)) }
       : {}),
+    ...(tipo === "recuadro" || desconocido ? { colorSombra: con("Solo con la forma sombra. Si falta, se elige uno que se vea", color) } : {}),
     ...(tipo === "tabla" || desconocido ? DE_TABLA : {}),
     ...(tipo === "codigo" || desconocido ? DE_CODIGO : {}),
     ...(tipo === "grafica" || desconocido ? { colorDatos: con("Solo para las barras o la línea, no para los textos", color) } : {}),

@@ -1,6 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { recuadro } from "../src/rotativa.js";
+import { readFileSync } from "node:fs";
+import { CIRCULOS } from "../src/medidas.js";
+import { recuadro, renderizar } from "../src/rotativa.js";
 
 test("recuadro dibuja su título y cada parte del contenido", () => {
   const html = recuadro({
@@ -43,7 +45,7 @@ test("recuadro escapa el HTML malicioso", () => {
 });
 
 const NOTA = { titulo: "Idea clave", contenido: [{ texto: "Una pila devuelve lo último que entró." }] };
-const LARGA = { titulo: "Idea clave", contenido: [{ texto: "Una pila guarda datos y devuelve primero el último que entró. ".repeat(3) }] };
+const LARGA = { titulo: "Idea clave", contenido: [{ texto: "Una pila guarda datos y devuelve primero el último que entró. ".repeat(5) }] };
 
 test("recuadro sin forma, o con la doble, se dibuja como siempre", () => {
   assert.equal(recuadro({ ...NOTA, forma: "doble" }), recuadro(NOTA));
@@ -77,4 +79,47 @@ test("un círculo crece con su texto y, si no cabe, no lleva tamaño: sale como 
   assert.equal(circulo(LARGA, "parche"), undefined);
   assert.equal(circulo({ titulo: "Electroencefalografista", contenido: [{ texto: "Una" }] }), undefined);
   assert.equal(circulo(NOTA, "redondeado"), undefined);
+});
+
+const circuloDe = (datos) => recuadro(datos).match(/rt-recuadro--circulo-(\d)/)?.[1];
+const AGENDA = {
+  titulo: "Agenda de la semana",
+  contenido: [{ texto: "Lunes: club de lectura\nMiércoles: segunda ronda de ajedrez\nJueves: cine fórum\nViernes: concierto en el patio" }],
+};
+
+test("los dos círculos mayores admiten un texto de unas 20 palabras con saltos de línea", () => {
+  assert.equal(circuloDe({ ...AGENDA, forma: "circular" }), "5");
+  assert.equal(circuloDe({ ...AGENDA, forma: "parche" }), "6");
+});
+
+test("cada tamaño de círculo tiene su ancho y su consulta en la hoja de estilos", () => {
+  const css = readFileSync(new URL("../src/rotativa.css", import.meta.url), "utf8");
+  CIRCULOS.forEach((ancho, i) => {
+    assert.ok(css.includes(`.rt-recuadro--circulo-${i + 1} {\n  --rt-diametro: ${ancho}em;`), `ancho ${ancho}`);
+    assert.ok(css.includes(`@container (width < ${ancho}em) {\n  .rt-recuadro.rt-recuadro--circulo-${i + 1} >`), `consulta ${ancho}`);
+  });
+});
+
+test("el círculo cuenta los saltos de línea del texto, pero no los del título, que no se dibujan", () => {
+  const con = (texto, titulo = "Lista") => Number(circuloDe({ titulo, forma: "circular", contenido: [{ texto }] }));
+  const lineas = ["A: uno", "B: dos", "C: tres", "D: seis", "E: diez", "F: once"];
+  assert.ok(con(lineas.join("\n")) > con(lineas.join(" ")));
+  assert.equal(con(lineas.join("\r\n")), con(lineas.join("\n")));
+  assert.ok(con("Uno\n\n\n\nDos") > con("Uno\nDos"));
+  assert.equal(con("Uno", "Mi\nlista"), con("Uno", "Mi lista"));
+  assert.equal(circuloDe({ titulo: "Lista", forma: "circular", contenido: [{ texto: "uno\n".repeat(20) + "dos" }] }), undefined);
+});
+
+test("una letra ancha, en negrita o con la línea gruesa necesita un círculo mayor", () => {
+  const con = (estilo, forma = "circular") =>
+    Number(
+      renderizar({ version: 1, plantilla: "secciones", secciones: [{ id: "s", columnas: [12], contenido: [[{ id: "b", tipo: "recuadro", datos: { ...NOTA, forma }, estilo }]] }] })
+        .match(/rt-recuadro--circulo-(\d)/)?.[1] ?? Infinity
+    );
+  assert.equal(con({}), 2);
+  assert.ok(con({ fuente: "press-start" }) > con({ fuente: "jetbrains-mono" }));
+  assert.ok(con({ fuente: "jetbrains-mono" }) > con({}));
+  assert.ok(con({ grosor: 12 }, "parche") > con({}, "parche"));
+  // Un aspecto mal escrito no cambia nada.
+  for (const aspecto of [null, "x", [], { letra: "2", tamano: null, grosor: -1 }]) assert.equal(circuloDe({ ...NOTA, forma: "circular", aspecto }), "2");
 });

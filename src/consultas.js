@@ -2,12 +2,13 @@
 // Ninguna lanza errores: lo que está mal escrito se ignora, porque de eso avisa validar().
 
 import { CONTRASTE_DIBUJO, contraste, leerPaleta, resolverColor, textoSobre } from "./colores.js";
+import { TAMANOS } from "./componentes.js";
 import { enLimites, esObjeto, falta, mostrar } from "./datos.js";
-import { fondoDeForma, fondoPropio } from "./estilo.js";
+import { aspectoDeCirculo, fondoDeForma, fondoPropio } from "./estilo.js";
 import { CON_MARCAS, plantillaDe } from "./formato.js";
 import { buscarFuente, DIRECCION_CODIGO, DIRECCION_FORMULAS, direccionesClasica, leerFuentes } from "./fuentes.js";
 import { CODIGO, esEnlaceAdmitido } from "./marcas.js";
-import { circuloDe } from "./medidas.js";
+import { circuloDe, TAMANO_RECUADRO } from "./medidas.js";
 
 const objetos = (valor) => (Array.isArray(valor) ? valor.filter(esObjeto) : []);
 const id = (valor) => (typeof valor === "string" || typeof valor === "number" ? valor : null);
@@ -95,7 +96,12 @@ const OTROS_COLORES = {
     return [fuera && avisoDeColor("El nombre, que va fuera del globo, se lee mal", estilo.color, fondo, paleta, CONTRASTE)];
   },
   // Un borde es un adorno: basta con que se note por dentro o por fuera.
-  recuadro: avisoDeBorde,
+  recuadro(partes) {
+    const { datos, estilo, fondo, paleta } = partes;
+    // La sombra, en cambio, cae fuera: ahí es donde se tiene que ver.
+    const sombra = datos.forma === "sombra" && avisoDeColor("La sombra casi no se ve", estilo.colorSombra, fondo, paleta, CONTRASTE_FILETE);
+    return [...avisoDeBorde(partes), sombra];
+  },
   definicion: avisoDeBorde,
   destacado: ({ estilo, detras, paleta }) => [avisoDeIcono(estilo.colorIcono, detras, paleta)],
   filete: ({ datos, estilo, fondo, paleta }) => [datos.forma === "icono" && avisoDeIcono(estilo.colorIcono, fondo, paleta)],
@@ -124,26 +130,41 @@ const PAGINA = { ancho: 980, escala: 1 };
 const FOLIO = { ancho: 794, escala: 0.8 };
 const LADO = 44;
 const HUECO = 36;
-const LETRA = { recuadro: 16.5, minima: 12 };
+const LETRA_MINIMA = 12;
 
 /** Ancho útil de una columna, en letras de ese tamaño. Con fondos por columna, cada una lleva su propio aire. */
 function anchoDeColumna({ columnas, i, conFondos }, { ancho, escala }, letra) {
   const parte = columnas[i] / columnas.reduce((suma, columna) => suma + columna, 0);
   const util = conFondos ? ancho * parte - 2 * LADO : (ancho - 2 * LADO - HUECO * (columnas.length - 1)) * parte;
-  return util / Math.max(letra * escala, LETRA.minima);
+  return util / Math.max(letra * escala, LETRA_MINIMA);
 }
 
-/** Un círculo que no cabe sale como un recuadro redondeado. sitio dice en qué columna está, o null si no se sabe. */
-function avisoDeCirculo({ tipo, datos, estilo }, sitio) {
+/**
+ * Un círculo que no cabe sale como un recuadro redondeado. sitio dice en qué columna está, o null si no se sabe. fuentes
+ * son las de la edición, o null en la plantilla clasica, que no deja elegir la letra de un bloque.
+ */
+function avisoDeCirculo(bloque, sitio, fuentes) {
+  const { tipo, datos } = bloque;
   if (tipo !== "recuadro" || !esObjeto(datos)) return null;
-  const circulo = circuloDe(datos);
+  const aspecto = fuentes ? aspectoDeCirculo(bloque, fuentes) : null;
+  const circulo = circuloDe(datos, aspecto);
   if (circulo === undefined) return null;
-  if (circulo === null) return "El texto no cabe en un círculo y sale en un recuadro redondeado. Acórtalo: unas 20 palabras como mucho.";
-  const letra = enLimites(estilo?.tamano, { min: 1, max: Infinity }) ? estilo.tamano : LETRA.recuadro;
-  const cabeEn = (hoja) => sitio === null || anchoDeColumna(sitio, hoja, letra) >= circulo;
+  if (circulo === null) {
+    return "El texto no cabe en un círculo y sale en un recuadro redondeado. Acórtalo: unas 30 palabras como mucho, o 25 en un parche, y menos si tiene saltos de línea o una letra ancha.";
+  }
+  if (sitio === null) return null;
+  const letra = aspecto?.tamano ?? TAMANO_RECUADRO;
+  const cabeEn = (hoja, tamano = letra) => {
+    const ancho = circuloDe(datos, { ...aspecto, tamano });
+    return ancho !== null && anchoDeColumna(sitio, hoja, tamano) >= ancho;
+  };
   if (cabeEn(PAGINA) && cabeEn(FOLIO)) return null;
   const donde = cabeEn(PAGINA) ? "En papel, el círculo" : "El círculo";
-  return `${donde} no cabe en su columna y sale como un recuadro redondeado. Acorta el texto o ponlo en una columna más ancha.`;
+  // El círculo se mide en letras: con una más pequeña, en la misma columna caben más.
+  let menor = Math.ceil(letra) - 1;
+  while (menor >= TAMANOS.min && !(cabeEn(PAGINA, menor) && cabeEn(FOLIO, menor))) menor -= 1;
+  const consejo = menor >= TAMANOS.min ? `Baja la letra a ${menor}, acorta el texto` : "Acorta el texto";
+  return `${donde} no cabe en su columna y sale como un recuadro redondeado. ${consejo} o ponlo en una columna más ancha.`;
 }
 
 /** Campos que solo se dibujan con algunas formas, y cuáles son. Sin ellas no hay error, pero no se verían. */
@@ -153,12 +174,19 @@ const SOLO_CON_FORMA = {
   cita: { imagen: ["globo", "globo-borde"] },
 };
 
-function avisosDeForma({ tipo, datos }) {
+/** Lo mismo para los campos del estilo. */
+const ESTILO_SOLO_CON_FORMA = { recuadro: { colorSombra: ["sombra"] } };
+
+const avisoDeCampo = (campo, formas) => `El campo ${campo} no se ve: solo sale con la forma ${formas.join(", ").replace(/, ([^,]*)$/, " o $1")}.`;
+
+function avisosDeForma({ tipo, datos, estilo }) {
   if (tipo === "articulo" && esObjeto(datos?.cita)) return avisosDeForma({ tipo: "cita", datos: datos.cita });
-  if (typeof tipo !== "string" || !Object.hasOwn(SOLO_CON_FORMA, tipo) || !esObjeto(datos)) return [];
-  return Object.entries(SOLO_CON_FORMA[tipo])
-    .filter(([campo, formas]) => !falta(datos[campo]) && !formas.includes(datos.forma))
-    .map(([campo, formas]) => `El campo ${campo} no se ve: solo sale con la forma ${formas.join(", ").replace(/, ([^,]*)$/, " o $1")}.`);
+  if (typeof tipo !== "string" || !esObjeto(datos)) return [];
+  const sobran = (tabla, partes) =>
+    Object.hasOwn(tabla, tipo) && esObjeto(partes)
+      ? Object.entries(tabla[tipo]).filter(([campo, formas]) => !falta(partes[campo]) && !formas.includes(datos.forma))
+      : [];
+  return [...sobran(SOLO_CON_FORMA, datos), ...sobran(ESTILO_SOLO_CON_FORMA, estilo)].map(([campo, formas]) => avisoDeCampo(campo, formas));
 }
 
 /** Campos que no son texto para leer, o donde unos corchetes son normales: a[i], [0, x]. */
@@ -249,7 +277,7 @@ export function avisos(edicion) {
       otros({ datos, estilo, fondo, detras, paleta }).forEach((mensaje) => avisar(bloque.id, "contraste", mensaje));
       avisar(bloque.id, "fuente", CON_TEXTO_LARGO.includes(bloque.tipo) && avisoDeFuente(estilo.fuente));
     }
-    avisar(bloque.id, "forma", avisoDeCirculo(bloque, sitio));
+    avisar(bloque.id, "forma", avisoDeCirculo(bloque, sitio, esSecciones ? edicion.fuentes ?? {} : null));
     avisosDeForma(bloque).forEach((mensaje) => avisar(bloque.id, "forma", mensaje));
     const imagen = bloque.tipo === "foto" ? datos : bloque.tipo === "articulo" && esObjeto(datos.foto) ? datos.foto : null;
     if (imagen) avisosDeImagen(imagen, "La imagen").forEach((mensaje) => avisar(bloque.id, "imagen", mensaje));

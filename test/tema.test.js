@@ -52,7 +52,7 @@ test("la hoja de estructura solo usa variables definidas y clases que empiezan p
     "antes", "despues", "comillas-posicion", "cita-inclinacion", "comillas-hueco", "forma-fondo", "forma-tinta", "color-icono", "rotulador", "sintesis", "ancho-letra",
     "interlineado", "largo", "relleno-banda", "fuente-antetitulo",
     "cifras", "color-variacion",
-    "color-borde", "grosor-borde", "color-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",
+    "color-borde", "grosor-borde", "color-sombra", "hueco-sombra", "cabecera-fondo", "cabecera-tinta", "columna-fondo", "columna-tinta",
     "fila-alterna", "fila-resaltada", "codigo-letra", "marcas"];
   const definidas = new Set([...`${tema}${estructura}`.matchAll(/(--rt-[\w-]+):/g)].map(([, nombre]) => nombre));
   for (const nombre of escritas) definidas.add(`--rt-${nombre}`);

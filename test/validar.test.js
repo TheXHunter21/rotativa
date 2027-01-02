@@ -197,6 +197,7 @@ const VALIDAS = {
   "recuadro completo": suelto("recuadro", {
     datos: { ...DATOS.recuadro, forma: "circular", marco: false }, estilo: { colorBorde: "principal", grosor: 12, fondo: "tinta" },
   }),
+  "recuadro con sombra de color": suelto("recuadro", { datos: { ...DATOS.recuadro, forma: "sombra" }, estilo: { colorSombra: "#b42318" } }),
   "recuadro con vacíos": suelto("recuadro", { datos: { ...DATOS.recuadro, forma: "" }, estilo: { colorBorde: "", grosor: null } }),
   "destacado completo": suelto("destacado", { datos: { texto: "T", icono: "atomo" }, estilo: { fondo: "tinta", colorIcono: "papel", secreto: "hueco" } }),
   "plegable completo": bloque("plegable", { contenido: [{ titulo: "T", texto: "T", abierto: true }, { titulo: 3, texto: 4, abierto: null }] }),
@@ -303,6 +304,8 @@ const INVALIDAS = {
   "gráfica con fondo": suelto("grafica", { estilo: { fondo: "principal" } }),
   "recuadro con forma desconocida": bloque("recuadro", { forma: "nube" }),
   "borde sin grosor": suelto("recuadro", { estilo: { grosor: 0 } }),
+  "sombra en otro bloque": suelto("definicion", { estilo: { colorSombra: "principal" } }),
+  "sombra con un color mal escrito": suelto("recuadro", { estilo: { colorSombra: "red" } }),
   "borde en otro bloque": suelto("cita", { estilo: { colorBorde: "principal" } }),
   "destacado sin texto": bloque("destacado", { texto: "" }),
   "destacado con icono desconocido": bloque("destacado", { icono: "nube" }),

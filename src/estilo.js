@@ -15,9 +15,11 @@ import {
   grisSobre,
   iconoSobre,
   marcadorSobre,
+  pideHueco,
   resolverColor,
   seLee,
   signoSobre,
+  sombraSobre,
   temaPara,
   textoSobre,
 } from "./colores.js";
@@ -25,6 +27,7 @@ import { ALINEACIONES, GROSORES_BORDE, TAMANOS, TEMAS_CODIGO } from "./component
 import { enLimites, esObjeto, falta } from "./datos.js";
 import { CON_MARCAS, estiloDe, tieneFondo } from "./formato.js";
 import { buscarFuente, familiaDeTexto, leerFuentes } from "./fuentes.js";
+import { CIRCULARES, LETRA, TAMANO_RECUADRO } from "./medidas.js";
 
 /** Valor de una tabla para una clave que viene de la edición, y por tanto puede ser cualquier cosa. */
 const buscarEn = (tabla, clave) => (typeof clave === "string" && Object.hasOwn(tabla, clave) ? tabla[clave] : undefined);
@@ -172,6 +175,27 @@ export function fondoPropio({ tipo, datos, estilo }, fondo, paleta) {
 
 const iconoDe = (datos) => (typeof datos?.icono === "string" && !falta(datos.icono) ? datos.icono : "informacion");
 
+/** Lo que se ensancha una letra en negrita. */
+const NEGRITA = 1.08;
+
+/** Lo que necesita elegirCirculo() del estilo de un recuadro, o null si su forma no es un círculo. */
+export function aspectoDeCirculo({ tipo, datos, estilo }, fuentes) {
+  if (tipo !== "recuadro" || !CIRCULARES.includes(datos?.forma)) return null;
+  const fuente = buscarFuente(estilo?.fuente) ?? leerFuentes(fuentes).textos;
+  const conNegrita = estilo?.negrita === true && !fuente.unGrosor;
+  return {
+    letra: (fuente.letra ?? LETRA) * (conNegrita ? NEGRITA : 1),
+    tamano: enLimites(estilo?.tamano, TAMANOS) ? estilo.tamano : TAMANO_RECUADRO,
+    ...(enLimites(estilo?.grosor, GROSORES_BORDE) ? { grosor: estilo.grosor } : {}),
+  };
+}
+
+/** Variables de la sombra de un recuadro. Si se confunde con él, se separan con un hueco del color de fuera. */
+function variablesSombra(elegida, dentro, fuera, paleta) {
+  const color = elegida ?? sombraSobre(dentro, fuera, paleta);
+  return { "color-sombra": color, ...(pideHueco(color, dentro) ? { "hueco-sombra": fuera } : {}) };
+}
+
 /** Variables del borde de un recuadro o de una definición. El doble de siempre no las necesita. */
 function variablesBorde({ tipo, datos, estilo }, dentro, fuera, paleta) {
   if (!["recuadro", "definicion"].includes(tipo)) return {};
@@ -179,12 +203,14 @@ function variablesBorde({ tipo, datos, estilo }, dentro, fuera, paleta) {
   const elegido = resolverColor(estilo.colorBorde, paleta);
   const preferido = ["redondeado", "circular"].includes(forma) ? paleta.principal : paleta.tinta;
   // Estas tres sacan su línea de los colores del bloque: solo cambian si se pide.
-  const automatico = ["doble", "cuaderno", "doblada"].includes(forma) ? null : bordeSobre(dentro, fuera, preferido, paleta);
+  // El pespunte de un parche va por dentro: lo de fuera no lo toca.
+  const alLado = forma === "parche" ? dentro : fuera;
+  const automatico = ["doble", "cuaderno", "doblada"].includes(forma) ? null : bordeSobre(dentro, alLado, preferido, paleta);
   const color = elegido ?? automatico;
   return {
     ...(color ? { "color-borde": color } : {}),
     ...(enLimites(estilo.grosor, GROSORES_BORDE) ? { "grosor-borde": `${estilo.grosor}px` } : {}),
-    ...(forma === "sombra" ? { "color-sombra": bordeSobre(dentro, fuera, paleta.principal, paleta) } : {}),
+    ...(forma === "sombra" ? variablesSombra(resolverColor(estilo.colorSombra, paleta), dentro, fuera, paleta) : {}),
   };
 }
 

@@ -87,6 +87,7 @@ En móvil las columnas se apilan en orden. Si hay tres y la central es la más a
 | `fondo` | un color. Solo en `recuadro`, `destacado`, `definicion`, `tabla`, `codigo`, `titular` y `cita`. En una `tabla` abarca su título y su nota. En un `codigo` es el de su caja. En un `titular` es el de la banda o el del rotulador, y en una `cita`, el del globo o el de la forma `color`. Sin una de esas formas no se ve |
 | `colorIcono` | un color para el icono de un `filete` o de un `destacado`. Sin él, el de la línea o el que le toca a ese icono |
 | `colorBorde`, `grosor` | color y grosor, de 1 a 12 píxeles, de la línea de un `recuadro` o de una `definicion`. En las formas `cuaderno` y `doblada`, `colorBorde` es el de los renglones y el del pliegue |
+| `colorSombra` | un color para la sombra de un `recuadro` con la forma `sombra`. Sin él, uno de la edición que se vea sobre lo que hay fuera. Si se parece al del recuadro, los separa un hueco fino, también si lo eliges tú |
 | `resaltarFila`, `lineasFilas`, `lineasColumnas`, `borde`, `colorCabecera`, `colorColumna`, `filasAlternas` | [los ajustes de una `tabla`](#los-ajustes-de-una-tabla) |
 | `colorDatos` | un color para las barras o la línea. Solo en `grafica`. Sin él, usan `color` o, si tampoco está, el `principal` si se lee bien |
 | `colorVariacion` | un color para la variación de una `cifra` y su flecha. Sin él, el del texto |
@@ -299,7 +300,15 @@ En una casilla que se marca, si el punto lleva un secreto o un enlace, solo resp
 ### Formas de un recuadro
 
 - `titulo` pone el título en el borde; `esquinas` dibuja solo dos; `cuaderno` lleva renglones; `doblada`, una esquina doblada; `recortable`, unas tijeras.
-- `circular` y `parche` son un círculo, para unas 20 palabras como mucho. El círculo crece con el texto, entre cuatro tamaños. Si el texto no cabe en el mayor, o el círculo no cabe en su columna, sale un recuadro redondeado: el texto nunca se corta. `avisos` lo dice.
+- `circular` y `parche` son un círculo que crece con el texto, entre seis tamaños: de 9,5 a 21 veces el de su letra. Si el texto no cabe en el mayor, o el círculo no cabe en su columna, sale un recuadro redondeado: el texto nunca se corta ni toca la línea. `avisos` lo dice.
+
+  | Columna de la plantilla `secciones` | `circular` | `parche` |
+  |---|---|---|
+  | de 4, hasta el cuarto tamaño | unas 15 palabras | unas 10 |
+  | de 5 o más, los seis tamaños | unas 30 palabras | unas 25 |
+
+  Son para un título de dos o tres palabras. Caben menos con saltos de línea, que se dibujan (unos siete renglones cortos en `circular` y seis en `parche`), con una letra ancha, como `jetbrains-mono`, en negrita o con una línea gruesa.
+- Bajar el `tamano` ayuda si lo que falta es columna, porque el círculo se mide en letras: con una más pequeña, encoge. En papel, la letra no baja de 12 píxeles. Si el texto no cabe ni en el círculo mayor, no sirve: hay que acortarlo.
 - `doblada` y `parche` se ven por su color: sin `fondo`, usan el secundario.
 
 ### Los ajustes de una tabla
@@ -411,8 +420,8 @@ Son dibujos propios de la librería y toman el color del texto: `estrella`, `ato
 
 | `tipo` | Qué avisa |
 |---|---|
-| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono`, también el de una obra, o un `colorDatos` con menos de 3:1 y un `filete` o un `colorBorde` que casi no se ven, con menos de 1,5:1. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
-| `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel; o un campo que no se ve porque necesita otra `forma`, como `segundo` en `cifra` |
+| `contraste` | un `color` elegido que se lee mal sobre su fondo: menos de 4,5:1, o de 3:1 si `tamano` es 24 o más. También un `colorVariacion` con menos de 4,5:1, un `colorIcono`, también el de una obra, o un `colorDatos` con menos de 3:1 y un `filete`, un `colorBorde` o un `colorSombra` que casi no se ven, con menos de 1,5:1. La sombra se mide solo sobre lo que hay fuera del recuadro. Con una banda, un rotulador o un globo se mira la letra de dentro y la de fuera |
+| `forma` | un círculo que no cabe y sale como un recuadro redondeado, en pantalla o solo en papel; o un campo que no se ve porque necesita otra `forma`, como `segundo` en `cifra` o `colorSombra` en `recuadro` |
 | `fuente` | una fuente que es solo para títulos en un texto largo |
 | `imagen` | una imagen o un logotipo sin poner o sin descripción. La de una `cita` es opcional: solo se pide su descripción si está puesta |
 | `hueco` | texto entre corchetes sin completar, como `[tu nombre]`. No cuenta los enlaces, el código ni las fórmulas |

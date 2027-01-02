@@ -198,10 +198,36 @@ export function iconoSobre(icono, fondo, paleta) {
   return propio ? acercar(propio, fondo, paleta, CONTRASTE_DIBUJO) : destacadoSobre(fondo, paleta);
 }
 
-/** Color para un borde: el preferido, u otro de la edición, que se vea sobre lo que hay dentro y sobre lo que hay fuera. */
+/** Tonos de un fondo a otro, sin llegar a ninguno de los dos. */
+const intermedios = (uno, otro) => Array.from({ length: 19 }, (_, i) => mezclar(uno, otro, (i + 1) / 20));
+
+/**
+ * Color para un borde: el preferido, u otro de la edición, que se vea sobre lo que hay dentro y sobre lo que hay fuera.
+ * Si ninguno contrasta con los dos, como entre un fondo muy oscuro y un papel claro, el tono que más se distingue de
+ * ambos: uno que solo contrasta con el de dentro se confundiría con el de fuera.
+ */
 export function bordeSobre(dentro, fuera, preferido, paleta) {
-  const seVe = (color) => [dentro, fuera].every((fondo) => contraste(color, fondo) >= CONTRASTE_DIBUJO);
-  return [preferido, paleta.tinta, paleta.principal].find(seVe) ?? textoSobre(dentro, paleta);
+  const menor = (color) => Math.min(contraste(color, dentro), contraste(color, fuera));
+  const { principal, secundario, papel, tinta } = paleta;
+  const elegido = [preferido, tinta, principal, textoSobre(dentro, paleta), secundario, papel].find((color) => menor(color) >= CONTRASTE_DIBUJO);
+  if (elegido) return elegido;
+  return [BLANCO, CASI_NEGRO, ...intermedios(dentro, fuera)].reduce((mejor, color) => (menor(color) > menor(mejor) ? color : mejor));
+}
+
+/** Indica si la sombra de un recuadro se confunde con él y necesita un hueco entre los dos. */
+export const pideHueco = (sombra, dentro) => contraste(sombra, dentro) < CONTRASTE_DIBUJO;
+
+/**
+ * Color para la sombra de un recuadro. Cae fuera, así que ahí se tiene que ver siempre. Se prefiere uno que también se
+ * distinga del recuadro; si no lo hay, el que más se le acerque, y pideHueco() dice que hay que separarlos.
+ */
+export function sombraSobre(dentro, fuera, paleta) {
+  const { principal, secundario, papel, tinta } = paleta;
+  const visibles = [principal, tinta, textoSobre(fuera, paleta), secundario, papel].filter((color) => contraste(color, fuera) >= CONTRASTE_DIBUJO);
+  return (
+    visibles.find((color) => !pideHueco(color, dentro)) ??
+    visibles.reduce((mejor, color) => (contraste(color, dentro) > contraste(mejor, dentro) ? color : mejor))
+  );
 }
 
 /** Fondos suaves para las filas de una tabla: el de una de cada dos y el de la que se señala, que se nota más. */

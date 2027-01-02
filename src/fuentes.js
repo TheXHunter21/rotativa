@@ -15,6 +15,7 @@ const google = (familia) => `https://fonts.googleapis.com/css2?family=${familia}
  *   larga quepa en su columna.
  * - interlineado: la separación mínima de sus renglones, en partes de su tamaño. Es el alto de una Ñ más lo que
  *   baja una g, para que no choquen. Las primeras once no lo llevan: usan el de cada componente.
+ * - letra: lo que ocupa de media una letra en un texto corrido, si es ancha. Sirve para saber si cabe en un círculo.
  * - banda: el relleno por arriba y por abajo de la forma banda, si con el normal quedan rendijas entre líneas.
  *
  * Las quince añadidas en la 0.4, desde jetbrains-mono, tienen licencia libre OFL.
@@ -28,12 +29,14 @@ export const FUENTES = {
   bodoni: {
     familia: '"Bodoni Moda", Didot, "Bodoni MT", serif',
     peso: 600,
+    letra: 0.51,
     direccion: google("Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700"),
   },
   caslon: {
     familia: '"Libre Caslon Display", "Big Caslon", Georgia, serif',
     deTexto: '"Libre Caslon Text", "Big Caslon", Georgia, serif',
     peso: 400,
+    letra: 0.53,
     direccion: google("Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400"),
   },
   garamond: {
@@ -49,6 +52,7 @@ export const FUENTES = {
   literata: {
     familia: "Literata, Georgia, serif",
     peso: 700,
+    letra: 0.52,
     direccion: google("Literata:ital,opsz,wght@0,7..72,400..700;1,7..72,400..700"),
   },
   stix: {
@@ -59,6 +63,7 @@ export const FUENTES = {
   schibsted: {
     familia: '"Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif',
     peso: 800,
+    letra: 0.53,
     direccion: google("Schibsted+Grotesk:ital,wght@0,400..800;1,400..800"),
   },
   bricolage: {
@@ -80,18 +85,21 @@ export const FUENTES = {
     familia: '"JetBrains Mono", ui-monospace, Consolas, monospace',
     peso: 700,
     interlineado: 1.22,
+    letra: 0.64,
     direccion: google("JetBrains+Mono:ital,wght@0,400..700;1,400..700"),
   },
   "space-mono": {
     familia: '"Space Mono", ui-monospace, Consolas, monospace',
     peso: 700,
     interlineado: 1.22,
+    letra: 0.65,
     direccion: google("Space+Mono:ital,wght@0,400;0,700;1,400;1,700"),
   },
   lexend: {
     familia: "Lexend, Verdana, sans-serif",
     peso: 700,
     interlineado: 1.24,
+    letra: 0.56,
     direccion: google("Lexend:wght@400..700"),
   },
   "patrick-hand": {
@@ -106,6 +114,7 @@ export const FUENTES = {
     familia: '"Bungee Shade", Impact, sans-serif',
     peso: 400,
     interlineado: 1.28,
+    letra: 0.78,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.86,
@@ -115,6 +124,7 @@ export const FUENTES = {
     familia: '"Bungee Inline", Impact, sans-serif',
     peso: 400,
     interlineado: 1.14,
+    letra: 0.68,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.76,
@@ -124,6 +134,7 @@ export const FUENTES = {
     familia: '"Rampart One", Impact, sans-serif',
     peso: 400,
     interlineado: 1.35,
+    letra: 0.59,
     unGrosor: true,
     soloTitulos: true,
     ancho: 0.7,
@@ -133,6 +144,7 @@ export const FUENTES = {
     familia: '"Press Start 2P", ui-monospace, Consolas, monospace',
     peso: 400,
     interlineado: 1.25,
+    letra: 1.07,
     banda: 0.13,
     unGrosor: true,
     soloTitulos: true,
@@ -143,6 +155,7 @@ export const FUENTES = {
     familia: '"Cutive Mono", "Courier New", monospace',
     peso: 400,
     interlineado: 1.12,
+    letra: 0.65,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Cutive+Mono"),
@@ -192,6 +205,7 @@ export const FUENTES = {
     familia: 'Righteous, "Trebuchet MS", sans-serif',
     peso: 400,
     interlineado: 1.22,
+    letra: 0.53,
     unGrosor: true,
     soloTitulos: true,
     direccion: google("Righteous"),

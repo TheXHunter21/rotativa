@@ -1028,7 +1028,10 @@
 
 .rt-recuadro--sombra {
   margin: 0 7px 7px 0;
-  box-shadow: 7px 7px 0 var(--rt-color-sombra, var(--rt-acento));
+  /* La primera es un hueco del color de fuera, para cuando la sombra se confundiría con el recuadro. */
+  box-shadow:
+    2px 2px 0 var(--rt-hueco-sombra, transparent),
+    7px 7px 0 var(--rt-color-sombra, var(--rt-acento));
 }
 
 .rt-recuadro--sin-marco {
@@ -1196,10 +1199,14 @@
 
 .rt-recuadro--circular {
   --rt-linea: var(--rt-grosor-borde, 3px);
+  --rt-orla: var(--rt-linea);
 }
 
+/* El pespunte va por dentro del filo, a 8px: ese borde de la tela no es sitio para el texto. */
 .rt-recuadro--parche {
   --rt-tono: var(--rt-color-borde, var(--rt-tinta));
+  --rt-pespunte: calc(8px + var(--rt-linea));
+  --rt-orla: var(--rt-pespunte);
 }
 
 .rt-recuadro--sin-marco:is(.rt-recuadro--circular, .rt-recuadro--parche) {
@@ -1222,27 +1229,33 @@
   border-radius: var(--rt-parche, 12px);
 }
 
+/* Los saltos del texto se dibujan en las dos plantillas: elegirCirculo cuenta con ellos. */
+.rt-recuadro__disco > .rt-recuadro__texto {
+  white-space: pre-line;
+}
+
 .rt-recuadro__disco > .rt-recuadro__texto + .rt-recuadro__texto {
   margin-top: 0.3em;
   padding-top: 0;
   border-top: 0;
 }
 
-/* Un cuadrado inscrito mide 0,707 veces el ancho del círculo: ese es el sitio del texto, y por eso no toca la línea. Si
-   una letra muy ancha ocupa más de lo previsto, el círculo se alarga en vez de cortarla. Los anchos son los de
-   CIRCULOS, en medidas.js.
+/* Un cuadrado inscrito mide 0,707 veces el ancho del círculo, sin contar su orla: ese es el sitio del texto, y por eso no
+   toca la línea. Si una letra muy ancha ocupa más de lo previsto, el círculo se alarga en vez de cortarla. El radio es una
+   medida y no un 50 %: así sus dos puntas siguen siendo medio círculo y el texto tampoco toca la línea. Los anchos son los
+   de CIRCULOS, en medidas.js.
    El círculo es lo normal y la consulta lo quita, no al revés: al imprimir, Firefox no recoloca lo que cambia una
    consulta. */
 .rt-recuadro[class*="--circulo-"] > .rt-recuadro__disco {
-  --rt-parche: 50%;
+  --rt-parche: calc(var(--rt-diametro) / 2);
   display: flex;
   flex-direction: column;
   justify-content: center;
   width: min(100%, var(--rt-diametro));
   aspect-ratio: 1;
   margin-inline: auto;
-  padding: calc(var(--rt-diametro) * 0.1465);
-  border-radius: 50%;
+  padding: calc((var(--rt-diametro) - 2 * var(--rt-orla)) * 0.1465 + var(--rt-pespunte, 0px));
+  border-radius: calc(var(--rt-diametro) / 2);
   text-align: center;
   text-wrap: balance;
 }
@@ -1261,6 +1274,14 @@
 
 .rt-recuadro--circulo-4 {
   --rt-diametro: 16em;
+}
+
+.rt-recuadro--circulo-5 {
+  --rt-diametro: 18.5em;
+}
+
+.rt-recuadro--circulo-6 {
+  --rt-diametro: 21em;
 }
 
 @container (width < 9.5em) {
@@ -1298,6 +1319,28 @@
 
 @container (width < 16em) {
   .rt-recuadro.rt-recuadro--circulo-4 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+@container (width < 18.5em) {
+  .rt-recuadro.rt-recuadro--circulo-5 > .rt-recuadro__disco {
+    --rt-parche: 12px;
+    width: auto;
+    aspect-ratio: auto;
+    padding: var(--rt-aire-parche, var(--rt-espacio-l));
+    border-radius: 18px;
+    text-align: inherit;
+  }
+}
+
+@container (width < 21em) {
+  .rt-recuadro.rt-recuadro--circulo-6 > .rt-recuadro__disco {
     --rt-parche: 12px;
     width: auto;
     aspect-ratio: auto;

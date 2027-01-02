@@ -276,6 +276,19 @@
       ]
     },
     {
+      "id": "s17b",
+      "columnas": [6, 6],
+      "contenido": [
+        [
+          { "id": "e95b", "tipo": "recuadro", "datos": { "titulo": "Forma circular, en una columna ancha", "forma": "circular", "contenido": [{ "texto": "Lunes: club de lectura\nMiércoles: ronda de ajedrez\nJueves: cine fórum\nViernes: concierto en el patio" }] }, "estilo": { "fondo": "secundario" } }
+        ],
+        [
+          { "id": "e95c", "tipo": "recuadro", "datos": { "titulo": "Forma sombra, con fondo", "forma": "sombra", "marco": false, "contenido": [{ "texto": "La sombra se elige sola: se ve sobre la página y, si se parece al recuadro, los separa un hueco." }] }, "estilo": { "fondo": "principal" } },
+          { "id": "e95d", "tipo": "recuadro", "datos": { "titulo": "Forma sombra, con su color", "forma": "sombra", "contenido": [{ "texto": "Esta la elige el estilo del bloque." }] }, "estilo": { "colorSombra": "#0f8a6b" } }
+        ]
+      ]
+    },
+    {
       "id": "s18",
       "columnas": [12],
       "espacio": "justo",

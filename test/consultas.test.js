@@ -253,7 +253,7 @@ test("avisa de un círculo que no cabe, por su texto o por su columna", () => {
   const circulo = (texto, estilo, forma = "circular") => bloque("recuadro", { titulo: "Idea clave", contenido: [{ texto }], forma }, estilo);
   const mensajes = (datos, seccion) => avisos(edicion([datos], seccion)).map(({ tipo, mensaje }) => [tipo, mensaje]);
   const corto = "Una pila devuelve lo último que entró.";
-  const largo = "Una pila guarda datos y devuelve primero el último que entró. ".repeat(3);
+  const largo = "Una pila guarda datos y devuelve primero el último que entró. ".repeat(5);
   const cuatro = { columnas: [3, 3, 3, 3] };
   assert.deepEqual(mensajes(circulo(corto)), []);
   assert.deepEqual(mensajes(circulo(largo, undefined, "redondeado")), []);
@@ -275,4 +275,26 @@ test("avisos señala los campos que no se ven porque les falta su forma", () => 
   assert.equal(de("articulo", { parrafos: ["Hola"], cita: { texto: "Hola", imagen: "img/a.svg" } }).length, 1);
   assert.deepEqual(de("cifra", { valor: "9", segundo: "10", forma: "rango" }), []);
   assert.deepEqual(de("filete", { texto: "Parte II", forma: "texto" }), []);
+});
+
+test("avisa de una sombra elegida que casi no se ve fuera del recuadro, y de la que no se dibuja", () => {
+  const con = (estilo, forma = "sombra") => tipos([bloque("recuadro", { titulo: "T", contenido: [{ texto: "T" }], forma }, estilo)]);
+  assert.deepEqual(con({ fondo: "principal" }), []);
+  assert.deepEqual(con({ colorSombra: "principal" }), []);
+  assert.deepEqual(con({ colorSombra: "secundario" }), ["b contraste"]);
+  // Aunque contraste con el recuadro, lo que cuenta es lo de fuera.
+  assert.deepEqual(con({ colorSombra: "papel", fondo: "principal" }), ["b contraste"]);
+  // Como el recuadro: un hueco los separa.
+  assert.deepEqual(con({ colorSombra: "principal", fondo: "principal" }), []);
+  assert.deepEqual(con({ colorSombra: "principal" }, "fino"), ["b forma"]);
+});
+
+test("avisa de que bajar la letra ayuda solo si con ella el círculo cabe en su columna", () => {
+  const texto = "Lunes: club de lectura\nMiércoles: segunda ronda de ajedrez\nJueves: cine fórum\nViernes: concierto en el patio";
+  const mensaje = (forma, estilo, columnas) =>
+    String(avisos(edicion([bloque("recuadro", { titulo: "Agenda de la semana", contenido: [{ texto }], forma }, estilo)], { columnas })).map((aviso) => aviso.mensaje));
+  assert.match(mensaje("circular", {}, [4, 8]), /no cabe en su columna.*Baja la letra a 15, /);
+  assert.equal(mensaje("circular", { tamano: 15 }, [4, 8]), "");
+  assert.equal(mensaje("circular", {}, [6, 6]), "");
+  assert.match(mensaje("parche", {}, [4, 8]), /no cabe en su columna.* Acorta el texto o/);
 });

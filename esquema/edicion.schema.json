@@ -3840,6 +3840,10 @@
                           }
                         ]
                       },
+                      "colorSombra": {
+                        "description": "Solo con la forma sombra. Si falta, se elige uno que se vea",
+                        "$ref": "#/$defs/color"
+                      },
                       "alineacion": {
                         "anyOf": [
                           {
@@ -5796,7 +5800,7 @@
           "minItems": 1
         },
         "forma": {
-          "description": "circular y parche son para unas 20 palabras como mucho: si no caben, salen como redondeado",
+          "description": "circular y parche son para unas 15 palabras en una columna estrecha y 30 en una ancha: si no caben, salen como redondeado",
           "anyOf": [
             {
               "$ref": "#/$defs/vacio"

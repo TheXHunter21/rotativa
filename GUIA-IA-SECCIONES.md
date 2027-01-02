@@ -99,6 +99,7 @@ Usa como mucho una de las que son solo para títulos.
 | `fondo` | un color. Solo en `recuadro`, `definicion`, `tabla`, `codigo`, `destacado` (ya trae el suyo), `titular` (con la forma `"banda"` o `"marcador"`) y `cita` (con un globo o `"color"`) |
 | `colorIcono` | color del icono, en `filete` y `destacado` |
 | `colorBorde`, `grosor` | color y grosor (de `1` a `12`) de la línea, en `recuadro` y `definicion` |
+| `colorSombra` | color de la sombra de un `recuadro` con la forma `"sombra"`. No lo pongas: el programa elige uno que se ve |
 | `colorDatos` | color de las barras o la línea de una `grafica`. Debe distinguirse bien del fondo |
 | `colorVariacion` | color de la `variacion` de una `cifra`, por ejemplo verde si es buena |
 | `secreto` | cómo se ve `||…||`: `"tapado"` (por defecto), `"difuminado"` o `"hueco"` |
@@ -252,7 +253,7 @@ Sale en cursiva; `"cursiva": false` en `estilo` la quita.
 |---|---|
 | `titulo` * | texto (2 a 5 palabras) |
 | `contenido` * | lista de `{ "titulo": "1844", "texto": "…" }`; `titulo` es opcional (1 a 5 elementos de 8 a 25 palabras) |
-| `forma` | `"doble"` (por defecto), `"fino"`, `"redondeado"`, `"discontinuo"`, `"sombra"`, `"titulo"` (el título, en el borde), `"esquinas"`, `"cuaderno"`, `"doblada"` (una esquina), `"recortable"` (con tijeras), `"circular"` o `"parche"`. Las dos últimas son un círculo, para un texto de hasta 12 palabras en una columna de 4 o más |
+| `forma` | `"doble"` (por defecto), `"fino"`, `"redondeado"`, `"discontinuo"`, `"sombra"`, `"titulo"` (el título, en el borde), `"esquinas"`, `"cuaderno"`, `"doblada"` (una esquina), `"recortable"` (con tijeras), `"circular"` o `"parche"`. Las dos últimas son un círculo, para un texto de hasta 12 palabras en una columna de 4, o de hasta 30 (25 en `"parche"`) en una de 5 o más; menos si lleva `\n`. Si no cabe, sale un recuadro redondeado: acorta el texto o, si lo que falta es columna, baja `tamano` a `14` |
 | `marco` | `false` quita la línea |
 
 ### destacado: un truco, un aviso o una nota
