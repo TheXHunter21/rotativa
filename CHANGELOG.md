@@ -1,5 +1,28 @@
 # Cambios
 
+## 0.5.0
+
+Las ediciones guardadas siguen siendo válidas y no hay que tocar nada.
+
+### Qué cambia de aspecto
+
+Solo cambian los recuadros y las definiciones. Lo que ya contrastaba por dentro y por fuera queda igual en todas las paletas de la demo.
+
+| Qué cambia | Por qué | Cómo dejarlo como antes |
+|---|---|---|
+| La **sombra** automática de un `recuadro` se ve siempre sobre lo que hay fuera. Si se parece al color del recuadro, los separa un hueco de 2 píxeles | Con un fondo oscuro sobre papel claro, o al revés, salía del color del papel | El color de antes, en `colorSombra` |
+| El **borde** automático de un `recuadro` o de una `definicion` con fondo toma un tono intermedio si ningún color de la edición contrasta con el fondo y con la página | Salía blanco sobre papel claro: no se veía y el recuadro parecía más pequeño | El color de antes, en `colorBorde` |
+| Un texto que no cabía en un **círculo** y salía en un recuadro redondeado puede salir ahora en un círculo, si su columna es ancha | Hay dos tamaños más | `"forma": "redondeado"` |
+| Un **círculo** con saltos de línea, con una letra ancha, en negrita o con la línea gruesa puede salir mayor o, si ya no cabe, como un recuadro redondeado | No se contaban: el círculo se alargaba como un huevo y, a veces, el texto tocaba la línea | No se puede |
+| En la plantilla `clasica`, un `circular` o un `parche` dibujan los saltos de línea del texto | Ya lo hacían en la plantilla `secciones` | Quita los saltos |
+
+### Lo nuevo
+
+- `recuadro`: en su `estilo`, `colorSombra`, solo para la forma `sombra`. `avisos` dice si casi no se ve, o si el recuadro tiene otra forma.
+- `circular` y `parche`: dos tamaños más, de 18,5 y 21 veces su letra. Caben unas 30 palabras en un círculo y unas 25 en un parche, en una columna de 5 o más.
+- `avisos` propone un `tamano` menor cuando con él el círculo cabría en su columna.
+- Las guías y la referencia dicen cuántas palabras caben de verdad.
+
 ## 0.4.1
 
 Las ediciones guardadas siguen siendo válidas y su HTML es el mismo. En pantalla solo cambia la sombra de las tablas.
