@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<!-- La abren "npm run revisar" y "npm run laminas". No es parte de la demo. -->
+<html lang="es">
+<meta charset="utf-8">
+<title>Revisión de rotativa</title>
+<link rel="stylesheet" href="/fuentes.css">
+<link rel="stylesheet" href="/src/temas/clasico.css">
+<link rel="stylesheet" href="/src/rotativa.css">
+<style>
+  body { margin: 0; background: #fff; }
+  .lamina { display: grid; gap: 18px 22px; align-items: start; padding: 20px; }
+  .lamina > * { min-width: 0; }
+  /* Las secciones van sin aire: en una lámina solo se mira el bloque. */
+  .lamina { --rt-seccion-lado-ancho: 14px; --rt-seccion-normal: 14px; }
+  .rotulo { margin: 0 0 4px; color: #111; background: #fff; font: 12px/1.3 system-ui, sans-serif; }
+</style>
+<div id="hoja"></div>
+<script type="module">
+  window.lista = import("./pagina.js");
+  window.lista.catch((error) => document.body.append(String(error)));
+</script>
+</html>

@@ -31,7 +31,9 @@
   "scripts": {
     "test": "node --test",
     "demo": "node demo/servidor.js",
-    "esquema": "node herramientas/esquema.js"
+    "esquema": "node herramientas/esquema.js",
+    "revisar": "node herramientas/revisar.js",
+    "laminas": "node herramientas/laminas.js"
   },
   "keywords": [
     "periodico",

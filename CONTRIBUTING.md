@@ -13,6 +13,15 @@ npm test
 npm run demo
 ```
 
+Otros dos comandos, más lentos, necesitan un navegador:
+
+| Comando | Qué hace |
+|---|---|
+| `npm run revisar` | Mide cada variante en Chromium, Firefox y WebKit: que nada se corte ni se solape, que `avisos()` diga qué formas no salen y que no haya dos iguales. Con `npm run revisar -- firefox`, solo en ese |
+| `npm run laminas` | Dibuja todas las variantes juntas en la carpeta `laminas/`, que no se sube |
+
+No instalan nada: usan los controladores `chromedriver`, `geckodriver` y `WebKitWebDriver` (`safaridriver` en Mac). Si no están en el `PATH`, pon su ruta en `CHROMEDRIVER`, `GECKODRIVER` o `WEBKITDRIVER`, y la del navegador en `CHROME`, `FIREFOX` o `WEBKIT`. En Mac hay que permitirlo antes con `safaridriver --enable`; en Linux sin pantalla, WebKit se abre con `xvfb-run`.
+
 ## Mapa del código
 
 Cada archivo solo importa de los que tiene encima, para evitar dependencias circulares.
@@ -40,6 +49,11 @@ Cada archivo solo importa de los que tiene encima, para evitar dependencias circ
 | `src/papel.css` | Opcional: márgenes de la hoja para toda la página |
 | `src/temas/*.css` | Solo variables `--rt-…` y las opciones de `estilo` |
 | `herramientas/esquema.js` | Genera `esquema/edicion.schema.json` |
+| `herramientas/revisar.js`, `herramientas/laminas.js` | Los comandos `npm run revisar` y `npm run laminas` |
+| `herramientas/revision/variantes.js` | Cada bloque con cada forma y opción, y las paletas con las que se prueban |
+| `herramientas/revision/piezas.js` | Qué piezas de un bloque tienen que distinguirse y cuánto |
+| `herramientas/revision/hoja.js`, `colores.js` | Calculan los colores del CSS sin navegador, para `npm test` |
+| `herramientas/revision/navegador.js`, `pagina.*`, `marco.html`, `png.js` | Abren los navegadores, miden en ellos y comparan capturas |
 | `demo/ejemplos/*.json` | Publicaciones completas de la plantilla `secciones`. `catalogo.json` enseña cada forma y cada fuente |
 
 ## Reglas del código
@@ -68,9 +82,10 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 4. **`src/plantillas/clasica.js`**: un tipo nuevo se admite solo en todas las zonas. Revisa si hay que excluirlo de `EN_FILA` y si debe estar en `SE_SEPARAN` (línea de separación encima) o en `ABREN` (sin línea debajo).
 5. **`src/rotativa.css`**: estilos con la clase `.rt-encuesta`, para móvil primero y con `@media (min-width: 901px)` para escritorio. Las medidas nuevas van como variables en **todos** los temas; los tamaños de letra, con `calc(16 * var(--rt-unidad))`. Una palabra larguísima no debe salirse, y al imprimir la pieza no debe partirse (`@media print`).
 6. **`npm run esquema`**: actualiza el esquema. No lo edites a mano.
-7. **`test/encuesta.test.js`**: al menos un caso normal, uno con opcionales vacíos, uno por obligatorio que falte y uno con HTML malicioso en todos los textos. En `test/validar.test.js`, añade el ejemplo mínimo a `DATOS` y los casos dudosos a `VALIDAS` e `INVALIDAS`.
-8. **Demo**: un ejemplo suelto en `demo/componentes.html` con `mostrar("encuesta", […])`, y el bloque dentro de alguna publicación de `demo/ejemplos`. **Cada tipo debe salir en alguna publicación de la demo**, para verlo colocado junto a otros y no solo aislado, y cada `forma`, al menos en `catalogo.json`; `test/coherencia.test.js` lo exige. `demo/edicion.json` no se amplía: es la portada de la 0.1.
-9. **Documentos**: `GUIA-IA.md` y `GUIA-IA-SECCIONES.md` (sección `### encuesta: …`, con longitudes recomendadas), `docs/REFERENCIA.md` (ejemplo y tabla de opciones) y `CHANGELOG.md`.
+7. **`herramientas/revision/variantes.js`**: añade sus datos a `DATOS` y, a `OPCIONES`, las opciones que cambien su dibujo. `npm test` lo exige.
+8. **`test/encuesta.test.js`**: al menos un caso normal, uno con opcionales vacíos, uno por obligatorio que falte y uno con HTML malicioso en todos los textos. En `test/validar.test.js`, añade el ejemplo mínimo a `DATOS` y los casos dudosos a `VALIDAS` e `INVALIDAS`.
+9. **Demo**: un ejemplo suelto en `demo/componentes.html` con `mostrar("encuesta", […])`, y el bloque dentro de alguna publicación de `demo/ejemplos`. **Cada tipo debe salir en alguna publicación de la demo**, para verlo colocado junto a otros y no solo aislado, y cada `forma`, al menos en `catalogo.json`; `test/coherencia.test.js` lo exige. `demo/edicion.json` no se amplía: es la portada de la 0.1.
+10. **Documentos**: `GUIA-IA.md` y `GUIA-IA-SECCIONES.md` (sección `### encuesta: …`, con longitudes recomendadas), `docs/REFERENCIA.md` (ejemplo y tabla de opciones) y `CHANGELOG.md`.
 
 ## Añadir una opción de estilo
 
@@ -106,6 +121,12 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 5. `etiquetas` describe el uso de la plantilla. La librería todavía no la utiliza.
 6. Pruebas, demo, una guía para IA completa por sí sola (añadida a `files` en `package.json`), `docs/REFERENCIA.md` y `CHANGELOG.md`.
 
+## Corregir un fallo
+
+**Cada fallo corregido deja una prueba de toda su familia**, no solo del caso que se vio. Si una sombra no se ve con un fondo, se prueba con todas las formas, fondos y paletas. Casi siempre basta con ampliar `herramientas/revision/variantes.js` o `piezas.js`; si solo se nota en un navegador, `herramientas/revision/pagina.js`.
+
+`PENDIENTES`, en `test/variantes.test.js`, son los fallos de color conocidos y sin arreglar. Al arreglar uno, la prueba pide quitarlo. No se añaden nuevos para que pase.
+
 ## Antes de enviar un cambio
 
 - `npm run esquema` actualiza el esquema y `npm test` pasa entero. Las pruebas avisan si falta algún paso.
@@ -118,7 +139,8 @@ Ejemplo: `encuesta`. Conviene acordar antes, en una incidencia, la llamada, los 
 
 Se usa versionado semántico: un arreglo sube el parche; un añadido compatible, la menor; una ruptura, la mayor (o la menor mientras empiece por 0).
 
-1. Actualizar la versión en `package.json` y en las instrucciones de instalación de `README.md` y `demo/pagina.html`.
-2. Crear la etiqueta `vX.Y.Z` en GitHub.
+1. Ejecutar `npm run revisar` y `npm run laminas`, y **abrir las láminas y mirarlas todas**. Las pruebas solo encuentran lo que alguien ya pensó en buscar.
+2. Actualizar la versión en `package.json` y en las instrucciones de instalación de `README.md` y `demo/pagina.html`.
+3. Crear la etiqueta `vX.Y.Z` en GitHub.
 
 `package.json` lleva `"private": true` para evitar una publicación accidental en npm. Al publicar allí por primera vez hay que quitarlo, y cambiar en el README la instalación desde GitHub por `npm install rotativa`.
